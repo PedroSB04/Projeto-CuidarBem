@@ -60,8 +60,15 @@ if ($Component -in @('Jdk', 'All')) {
 }
 
 if ($Component -in @('Flutter', 'All')) {
-    $zip = Get-VerifiedArchive $config.flutter.url "flutter-$($config.flutter.version)-windows.zip" $config.flutter.sha256
-    if (-not (Test-Path -LiteralPath (Join-Path $toolsPath 'flutter\bin\flutter.bat'))) {
+    $flutterVersionFile = Join-Path $toolsPath 'flutter\bin\cache\flutter.version.json'
+    if ((Test-Path -LiteralPath (Join-Path $toolsPath 'flutter\bin\flutter.bat')) -and (Test-Path -LiteralPath $flutterVersionFile)) {
+        $installedFlutter = Get-Content -LiteralPath $flutterVersionFile -Raw | ConvertFrom-Json
+        if ($installedFlutter.frameworkVersion -ne $config.flutter.version) {
+            throw 'Versao Flutter instalada diverge de toolchain.json; revisar antes de substituir o SDK.'
+        }
+        Write-Host "Flutter $($config.flutter.version) ja instalado; nao baixar o arquivo ZIP novamente."
+    } else {
+        $zip = Get-VerifiedArchive $config.flutter.url "flutter-$($config.flutter.version)-windows.zip" $config.flutter.sha256
         # O zip Flutter já contém a pasta flutter.
         Expand-LocalArchive $zip $toolsPath
     }

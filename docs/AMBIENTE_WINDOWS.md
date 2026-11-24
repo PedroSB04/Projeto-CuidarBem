@@ -15,7 +15,7 @@ Nesse processo, execute:
 . .\scripts\Enter-DevEnvironment.ps1
 ```
 
-Este passo é necessário em cada terminal novo. As alterações desaparecem ao fechá-lo. Não usar `setx PATH` nem `git config --global safe.directory`.
+Este passo é necessário em cada terminal novo. As alterações desaparecem ao fechá-lo. APPDATA, LOCALAPPDATA e XDG_CONFIG_HOME desses processos apontam para `.tools/` para isolar preferências/caches; não abrir programas pessoais por esse terminal. Não usar `setx PATH` nem `git config --global safe.directory`.
 
 ## Instalações portáteis
 
@@ -39,13 +39,14 @@ Para ler/aceitar interativamente em outro ambiente:
 sdkmanager.bat --sdk_root="$env:ANDROID_HOME" --licenses
 ```
 
-Depois do aceite, instalar plataforma/build-tools compatíveis com o Flutter fixado. As versões executadas serão registradas no progresso. Exemplo de forma do comando (usar as versões registradas, não escolher uma plataforma aleatoriamente):
+Depois do aceite, instalar os componentes compatíveis com as dependências fixadas pelo script: plataformas 36 e 37.0, build-tools 37.0.0 e NDK 28.2.13676358. O emulador usa API 36; a compilação do plugin de notificações requer API 37:
 
 ```powershell
-sdkmanager.bat --sdk_root="$env:ANDROID_HOME" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+.\scripts\Initialize-AndroidSdk.ps1 -AcceptLicenses -IncludeEmulator
 ```
 
 O Android Studio é opcional para builds pela CLI. A ausência dele pode aparecer no doctor mesmo com toolchain Android funcional.
+Command-line Tools 23 usa a nova Android CLI. O script chama essa CLI diretamente com caminhos `/`, métricas desabilitadas e verificação de `package.xml`. O wrapper legado retornou 0 sem instalar pacotes e também não conseguiu instalar automaticamente o NDK durante o primeiro build; por isso o NDK é preparado explicitamente.
 
 ## Emulador
 - Usar SDK Emulator e imagem estável compatível; dados AVD em `.tools/android-avd`.
@@ -53,6 +54,8 @@ O Android Studio é opcional para builds pela CLI. A ausência dele pode aparece
 - Se faltar virtualização/Windows Hypervisor Platform, a habilitação é uma alteração global e NÃO está autorizada automaticamente. Documentar a necessidade antes de qualquer mudança ou reinício.
 - Para configurar manualmente, abrir “Ativar ou desativar recursos do Windows”, verificar “Plataforma de Hipervisor do Windows” e seguir a documentação do fabricante para virtualização. Não alterar BIOS/Windows sem decisão do usuário.
 - Um emulador não comprova audibilidade, telefonia real, comportamento de fabricantes ou economia de energia de celulares físicos.
+- O helper inicia em modo headless e sem áudio. Para revisão manual com janela/áudio, após encerrar a instância de teste, execute por sua própria sessão ativada: `emulator -avd cuidarbem_api36 -port 5560 -no-snapshot -gpu swiftshader -memory 1536 -cores 2`. Depois use `flutter run -d emulator-5560` no diretório do diagnóstico. Essa revisão manual não substitui aparelhos físicos.
+- Nesta máquina foi observada carga de RAM de 88% durante os testes. O System UI inicialmente apresentou ANR; liberar o daemon Gradle do projeto e aguardar a recuperação permitiu revisar a interface. Não encerrar processos de outros projetos para contornar isso.
 
 ## Alternativa: celular Android
 1. Habilitar opções do desenvolvedor tocando sete vezes no número da versão nas configurações do aparelho.

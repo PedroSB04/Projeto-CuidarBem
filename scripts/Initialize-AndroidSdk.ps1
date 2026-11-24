@@ -8,6 +8,8 @@ if (-not $AcceptLicenses) {
 if (-not (Get-Command sdkmanager.bat -ErrorAction SilentlyContinue)) { throw 'Command-line Tools ausentes.' }
 $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'toolchain.json') -Raw | ConvertFrom-Json
 $packages = @('platform-tools', "platforms;android-$($config.android.platform)", "build-tools;$($config.android.buildTools)")
+$packages += "platforms;android-$($config.android.compilePlatform)"
+$packages += "ndk;$($config.android.ndk)"
 if ($IncludeEmulator) { $packages += @('emulator', $config.android.systemImage) }
 $logs = Join-Path $CuidarBemRoot 'artifacts\local'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null

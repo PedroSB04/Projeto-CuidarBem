@@ -23,7 +23,9 @@
   },
   "android": {
     "platform": "36",
-    "buildTools": "36.0.0",
+    "compilePlatform": "37.0",
+    "ndk": "28.2.13676358",
+    "buildTools": "37.0.0",
     "systemImage": "system-images;android-36;google_apis;x86_64"
   }
 }

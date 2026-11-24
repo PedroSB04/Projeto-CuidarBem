@@ -20,7 +20,7 @@ Escopo: etapa 0 e etapa 1. Etapa 2 não autorizada. Sem deploy, publicação, fa
 ### Erros encontrados
 - Consulta WMI do Windows negada pelo ambiente; versão obtida via .NET, sem alterar permissões do sistema.
 - Primeira consulta de rede no sandbox falhou; solicitada execução com rede autorizada.
-- URL inicial dos metadados Flutter retornou 404; corrigir caminho para `/flutter_infra_release/flutter/releases_windows.json`.
+- URLs antigas dos metadados Flutter com `/flutter/` retornaram 404; resolvido usando o índice atual em `/flutter_infra_release/releases/releases_windows.json`.
 - Espaço livre reportado pelo PSDrive dentro do sandbox não é confiável; verificar por DriveInfo fora dessa restrição antes de downloads grandes.
 
 ### Preparação validada (etapa 0)
@@ -45,16 +45,53 @@ Escopo: etapa 0 e etapa 1. Etapa 2 não autorizada. Sem deploy, publicação, fa
 - Emulador `emulator-5560`: `getprop sys.boot_completed` retornou `1`, inicialização concluída.
 - Atributos Git ajustados para preservar os bytes do prompt; seus espaços Markdown originais não serão corrigidos para satisfazer `diff --check`.
 
-### Em andamento
-- Emulador local criado e processo iniciado em modo headless, sem áudio do host; boot ainda em acompanhamento.
-- Etapa 0 validada quanto a ferramentas/Android SDK e diagnóstico; provas de execução no dispositivo pertencem à etapa 1.
-- Etapa 1 autorizada: políticas testáveis e diagnóstico isolado de plataforma. Etapa 2 continua não autorizada.
+### Etapa 1 — implementado
+- Contrato funcional em `CONTRATO_FUNCIONAL.md`, mantendo as decisões aprovadas e delimitando o que ainda exige backend.
+- Pacote reutilizável `packages/cuidarbem_domain`: snapshots UTC, estados, prazos de atraso, limite de adiamentos, tarefas obsoletas, repetição de confirmação e formato/expiração de convites.
+- Diagnóstico Flutter isolado `probes/platform_probe`: plugins reais de notificações, TTS e áudio; ponte nativa de fuso/permissões/telefonia, permissões individuais, agendamento/cancelamento e navegação acessível.
+- Fonte de sinal sonoro original e script reproduzível; nenhum paciente, credencial ou projeto Firebase simulado no diagnóstico.
+- Emulador API 36 iniciado em modo headless; boot confirmado por `sys.boot_completed = 1`. Sem áudio do host e sem alteração de virtualização.
+- Código Swift preservado e ponte escrita para futura verificação em Mac; build iOS não executado.
 
-### Testes
-Nenhum teste do aplicativo executado até este registro. CT-01 a CT-13: não executados.
+### Testes executados
+- `dart analyze --fatal-infos`: aprovado, nenhum apontamento no domínio.
+- `dart test --reporter=expanded`: **26 aprovados** na última execução.
+- `flutter analyze --fatal-infos`: aprovado, nenhum apontamento, incluindo o driver de integração na verificação final.
+- `flutter test --reporter=expanded`: **13 aprovados** (8 de estado e 5 de widgets).
+- Widgets: três páginas em tela lógica 320×640 com escalas lineares 1, 2, 3,2 e 4; alvos >=56 e rótulo/ações semânticas.
+- Primeiro teste com escala 4 encontrou overflow de 68 pixels. Navegação passou a usar largura total com fonte ampliada; nova execução aprovada sem limitar a escala.
+- Teste de semântica inicialmente falhou por handle de teste não liberado a tempo. Corrigido com `try/finally`, mantendo as verificações de rótulo, toque e foco.
+- Corrigida ambiguidade de localizações após extração do Material no Flutter atual. Aplicados apontamentos de estilo sem desabilitar lints.
+- Analyzer tentou gravar cache em LOCALAPPDATA pessoal: isolado em `.tools/local-appdata`, com nova análise aprovada.
+- `flutter build apk --debug --target-platform android-x64`: **aprovado**, APK gerado. A primeira tentativa falhou na conexão Gradle do sandbox e a seguinte no instalador automático de NDK. Resolvido com NDK 28.2.13676358 instalado explicitamente pela CLI oficial, sem remover a exigência.
+- Durante o build, as dependências instalaram também plataforma Android 35 e CMake 3.22.1 no SDK local, com a licença já autorizada.
+- `flutter drive --driver=test_driver/integration_driver.dart --target=integration_test/platform_probe_test.dart --device-id=emulator-5560`: **aprovado**, um cenário real com múltiplas verificações (o contador do runner inclui teardown).
+- Integração observou agendamento/cancelamento nativos, bloqueio de número inválido sem chamada, pedidos de áudio/voz offline aceitos e notificação após background. Notificação observada 1.473 ms após o instante previsto. Voz/som **não têm audibilidade verificada**.
+- `Test-ProbeLockedAlarm.ps1`: **aprovado**, agendamento em armazenamento nativo, processo encerrado e tela desligada antes da entrega. Notificação observada 61,6 s após o toque que agenda um minuto. Tela cheia desautorizada para testar a alternativa; som não verificado.
+- A primeira tentativa dessa prova foi corretamente reprovada porque `am kill` manteve o processo ativo. O teste passou a confirmar o encerramento usando `run-as` no próprio UID do diagnóstico, sem root e sem force-stop entre agendamento e entrega.
+- Evidências JSON preservadas em `docs/evidencias/`. APK manual preservado em `artifacts/local/cuidarbem-diagnostico-android-x64.apk`, separado do APK que executa a integração.
+- Abertura visual revisada em emulador. Inicialmente houve ANR do System UI sob carga do host; liberado o daemon Gradle do projeto e aguardada a recuperação. A interface abriu corretamente. Não confundir o incidente do sistema com teste aprovado sem revisão.
+- XML Android (8 arquivos), Info.plist e sintaxe dos scripts PowerShell verificados. Swift/iOS não compilado.
+- CT-01 a CT-13 completos: **não executados** no aplicativo final. Políticas e diagnóstico são cobertura parcial, não aprovação dos cenários integrais.
 
-### Próximos passos
-1. Preparar ferramentas locais e executar doctor.
-2. Resolver requisitos manuais de Android sem aceitar licenças pelo usuário.
-3. Implementar/validar somente a primeira etapa quando os requisitos de ferramentas permitirem.
-4. Atualizar este documento com comandos, resultados, pendências e commits reais.
+### Compatibilidade e segurança
+- Dependências fixadas/resolvidas: flutter_bloc 9.1.1, flutter_local_notifications 23.0.4, timezone 0.11.2, flutter_tts 4.2.5, audioplayers 6.8.1 e material_ui 1.1.0; lockfiles versionáveis.
+- Inspeção do código Gradle do plugin revelou compileSdk 37. Instalados SDK estável 37.0 e build-tools 37.0.0; NDK 28.2.13676358 corresponde à exigência do Flutter fixado.
+- `npm audit` do Firebase CLI 15.37.0: **14 alertas moderados**, nenhum alto/crítico no relatório observado. Referem-se à ferramenta local, não ao APK.
+- `npm audit fix --ignore-scripts` executado sem force: continuou com 14 alertas (exit 1). Downgrade incompatível para CLI 13.11.2 sugerido pelo npm não foi aplicado. **Auditoria não aprovada**; reavaliar antes de serviços reais ou entradas não confiáveis.
+- Nenhum login Firebase, projeto real, deploy, cobrança, publicação ou configuração global realizado.
+- Commit da etapa 0: `2bccd88`.
+- Aviso de compatibilidade futura: flutter_tts 4.2.5 ainda usa KGP. O build com Flutter 3.50.1 passou; antes de atualizar Flutter, exigir migração do plugin para Built-in Kotlin. Não foi alterado o cache do pacote nem ocultado o aviso.
+- ZIP já extraído do Flutter removido com autorização, recuperando 1.869.410.092 bytes; SDK instalado preservado. Instalador agora evita baixar novamente o SDK correto já instalado.
+- SHA-256 do APK manual x64: `23F434E2C14939FC5F08209DD19FF7726A13FFDBF84E97D86DB2C724302C5A60`.
+
+### Encerramento desta entrega
+- Etapa 0 e frente Android automatizável da etapa 1 validadas. Relatório em `RELATORIO_ETAPA1.md` e matriz em `MATRIZ_TESTES.md`.
+- Abertura manual do APK conferida também pela árvore de acessibilidade: estado pronto e botão de agendamento presentes. Captura local em `artifacts/local/cuidarbem_stage1.png`.
+- Liberados o daemon Gradle do projeto e o emulador iniciado nesta tarefa ao terminar as provas. SDK, AVD e dados preservados. O console retornou erro para `adb emu kill`; na verificação posterior, o PID do emulador já estava encerrado. Nenhum processo de outro projeto foi encerrado.
+- Conferidos o hash original do prompt, sintaxe PowerShell, JSONs de evidência e arquivos ignorados antes do commit.
+
+### Próxima etapa e pendências
+- Aguardar autorização explícita antes da etapa 2: estrutura do aplicativo final e ambientes Firebase locais. Nenhuma funcionalidade Firebase foi substituída definitivamente pelo diagnóstico.
+- Provas externas pendentes: iOS/AlarmKit, telefonia real, audibilidade, TalkBack/VoiceOver, fabricantes, reinício/parada forçada e cenários completos do aplicativo.
+- Auditoria do CLI e requisitos de serviços externos permanecem como documentados. Nenhuma credencial externa é necessária para rever o diagnóstico local.

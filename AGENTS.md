@@ -39,7 +39,7 @@
 
 ## Ambiente, validação e versionamento
 - Instalar ferramentas preferencialmente em `.tools/`, ignorada pelo Git, com caches locais. Não alterar PATH/registro/configurações globais sem autorização.
-- Não aceitar licenças Android, configurar virtualização ou autorizar aparelho em nome do usuário. Documentar os passos manuais necessários.
+- O usuário autorizou expressamente em 24/11/2026 o aceite das licenças dos componentes Android estáveis necessários à instalação local. Não alterar virtualização nem autorizar aparelho físico automaticamente. Documentar passos manuais quando necessários.
 - Conferir versões e hashes de downloads oficiais. Fixar versões resolvidas das dependências.
 - Nunca habilitar faturamento, serviços pagos, fazer deploy/publicar ou mudar arquitetura para contornar custo sem autorização explícita.
 - Finalidade comunitária não elimina pré-requisitos de implantação do provedor. Emuladores não equivalem a Functions/FCM/Tasks em produção.

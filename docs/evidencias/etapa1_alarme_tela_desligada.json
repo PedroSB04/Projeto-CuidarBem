@@ -1,0 +1,11 @@
+{
+    "platform":  "Android API 36 emulator",
+    "package":  "local.cuidarbem.cuidarbem_platform_probe",
+    "scheduledInNativeStorage":  true,
+    "processTerminatedBeforeDelivery":  true,
+    "screenOffBeforeDelivery":  true,
+    "fullScreenAllowed":  false,
+    "notificationObserved":  true,
+    "elapsedSinceTapSeconds":  61.6,
+    "audibleSound":  "not verified; emulator headless"
+}

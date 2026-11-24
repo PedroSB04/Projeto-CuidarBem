@@ -18,6 +18,7 @@ $env:DEBUG = ''
 # SDKs gravam preferencias/telemetria em APPDATA no Windows. Isolar somente
 # os processos deste terminal evita alterar configuracoes existentes do usuario.
 $env:APPDATA = Join-Path $CuidarBemTools 'appdata'
+$env:LOCALAPPDATA = Join-Path $CuidarBemTools 'local-appdata'
 $env:XDG_CONFIG_HOME = Join-Path $CuidarBemTools 'config'
 $CuidarBemJdk = Get-ChildItem -LiteralPath (Join-Path $CuidarBemTools 'jdk') -Directory -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($CuidarBemJdk) { $env:JAVA_HOME = $CuidarBemJdk.FullName }
