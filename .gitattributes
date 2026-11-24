@@ -1,0 +1,14 @@
+* text=auto
+*.md text eol=lf
+*.json text eol=lf
+*.dart text eol=lf
+*.yaml text eol=lf
+*.ps1 text eol=crlf
+*.kt text eol=lf
+*.swift text eol=lf
+*.sh text eol=lf
+*.wav binary
+.gitignore text eol=lf
+.gitattributes text eol=lf
+# Especificacao original deve ser preservada byte a byte, inclusive CRLF.
+prompt.md -text !eol

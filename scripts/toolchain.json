@@ -1,0 +1,29 @@
+{
+  "flutter": {
+    "version": "3.50.1",
+    "dart": "3.14.0",
+    "url": "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_3.50.1-stable.zip",
+    "sha256": "33c1e3d4dd08f1136ddb9c7976cfd2b0ab20296f1565b78ba176a4cbb4e140eb"
+  },
+  "node": {
+    "version": "22.23.5"
+  },
+  "jdk": {
+    "version": "21.0.13.1+2",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip",
+    "sha256": "bbebea1469996b276683c9299c227b294f85c847039c82633218186a4ad4fbf2"
+  },
+  "androidCommandLine": {
+    "version": "23.0",
+    "url": "https://dl.google.com/android/repository/commandlinetools-win-16111833_latest.zip",
+    "sha1": "57d04f2d75eb8e8fffc5000a987e5de4b5a63e9d"
+  },
+  "firebaseCli": {
+    "version": "15.37.0"
+  },
+  "android": {
+    "platform": "36",
+    "buildTools": "36.0.0",
+    "systemImage": "system-images;android-36;google_apis;x86_64"
+  }
+}
