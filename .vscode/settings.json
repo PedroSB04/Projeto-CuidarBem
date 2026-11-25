@@ -1,0 +1,35 @@
+{
+  "gradle.autoDetect": "off",
+  "gradle.nestedProjects": [
+    "probes/platform_probe/android"
+  ],
+  "gradle.autoDetect": "off",
+  "gradle.nestedProjects": [
+    "probes/platform_probe/android"
+  ],
+  "java.import.exclusions": [
+    "**/node_modules/**",
+    "**/.metadata/**",
+    "**/archetype-resources/**",
+    "**/META-INF/maven/**",
+    "**/.tools/**",
+    "**/.dart_tool/**",
+    "**/build/**"
+  ],
+  "java.project.resourceFilters": [
+    "node_modules",
+    "\\.git",
+    "\\.tools",
+    "\\.dart_tool",
+    "build"
+  ],
+  "files.watcherExclude": {
+    "**/.tools/**": true,
+    "**/node_modules/**": true
+  },
+  "search.exclude": {
+    "**/.tools/**": true,
+    "**/.dart_tool/**": true,
+    "**/build/**": true
+  }
+}

@@ -39,23 +39,37 @@ Para ler/aceitar interativamente em outro ambiente:
 sdkmanager.bat --sdk_root="$env:ANDROID_HOME" --licenses
 ```
 
-Depois do aceite, instalar os componentes compatíveis com as dependências fixadas pelo script: plataformas 36 e 37.0, build-tools 37.0.0 e NDK 28.2.13676358. O emulador usa API 36; a compilação do plugin de notificações requer API 37:
+Depois do aceite, instalar os componentes de compilação compatíveis com as dependências fixadas pelo script: plataformas 36 e 37.0, build-tools 37.0.0 e NDK 28.2.13676358. A compilação do plugin de notificações requer API 37. Não inclui emulador nem imagem Android:
 
 ```powershell
-.\scripts\Initialize-AndroidSdk.ps1 -AcceptLicenses -IncludeEmulator
+.\scripts\Initialize-AndroidSdk.ps1 -AcceptLicenses
 ```
 
 O Android Studio é opcional para builds pela CLI. A ausência dele pode aparecer no doctor mesmo com toolchain Android funcional.
 Command-line Tools 23 usa a nova Android CLI. O script chama essa CLI diretamente com caminhos `/`, métricas desabilitadas e verificação de `package.xml`. O wrapper legado retornou 0 sem instalar pacotes e também não conseguiu instalar automaticamente o NDK durante o primeiro build; por isso o NDK é preparado explicitamente.
 
-## Emulador
-- Usar SDK Emulator e imagem estável compatível; dados AVD em `.tools/android-avd`.
-- Executar `emulator -accel-check` antes de criar/iniciar o aparelho virtual.
-- Se faltar virtualização/Windows Hypervisor Platform, a habilitação é uma alteração global e NÃO está autorizada automaticamente. Documentar a necessidade antes de qualquer mudança ou reinício.
-- Para configurar manualmente, abrir “Ativar ou desativar recursos do Windows”, verificar “Plataforma de Hipervisor do Windows” e seguir a documentação do fabricante para virtualização. Não alterar BIOS/Windows sem decisão do usuário.
-- Um emulador não comprova audibilidade, telefonia real, comportamento de fabricantes ou economia de energia de celulares físicos.
-- O helper inicia em modo headless e sem áudio. Para revisão manual com janela/áudio, após encerrar a instância de teste, execute por sua própria sessão ativada: `emulator -avd cuidarbem_api36 -port 5560 -no-snapshot -gpu swiftshader -memory 1536 -cores 2`. Depois use `flutter run -d emulator-5560` no diretório do diagnóstico. Essa revisão manual não substitui aparelhos físicos.
-- Nesta máquina foi observada carga de RAM de 88% durante os testes. O System UI inicialmente apresentou ANR; liberar o daemon Gradle do projeto e aguardar a recuperação permitiu revisar a interface. Não encerrar processos de outros projetos para contornar isso.
+## Emulador externo, gerenciado pelo usuário
+Em 25/11/2026 foram removidos o emulador local, a imagem API 36 e o AVD. Os scripts não os reinstalam nem iniciam. A licença previamente aceita não autoriza recriar esse ambiente contra a preferência atual.
+
+1. Instale o [Android Studio oficial](https://developer.android.com/studio) fora da pasta do projeto. Avalie o espaço antes de baixar: emulador, imagem e disco virtual continuam consumindo vários GB mesmo instalados por fora. Se houver outro disco com espaço, escolha-o nas configurações do SDK/armazenamento. Não selecione `.tools/android-sdk` como destino do emulador.
+2. Abra o Android Studio pelo Windows, fora do terminal com variáveis isoladas do projeto. Na tela inicial, escolha **More Actions → Virtual Device Manager**. Com projeto aberto, use **View → Tool Windows → Device Manager**, **+ → Create Virtual Device**.
+3. Escolha um telefone e uma única imagem estável compatível (API 36 Google APIs x86_64 permite repetir o alvo anterior). Confira os destinos e tamanhos antes de baixar; evite várias imagens e SDKs duplicados.
+4. Crie e inicie o dispositivo pelo Device Manager. Se houver erro de virtualização, siga a documentação oficial com sua própria decisão sobre mudanças no Windows/BIOS; nenhuma será feita automaticamente aqui.
+5. Em um novo terminal do projeto, execute:
+
+```powershell
+. .\scripts\Enter-DevEnvironment.ps1
+flutter devices
+cd probes/platform_probe
+flutter run
+```
+
+Se houver vários dispositivos, use `flutter run -d ID`, substituindo `ID` pelo identificador realmente listado. Não há ID fixo nem descoberta de AVDs locais exigida: o emulador já deve estar iniciado externamente. Se ele não aparecer, confira também `adb devices` antes de tentar compilar. O script de ativação não altera o PATH permanente.
+
+Um emulador não comprova audibilidade, telefonia real, comportamento de fabricantes ou economia de energia de celulares físicos. Instruções oficiais de [criação e gerenciamento de dispositivos](https://developer.android.com/studio/run/managing-avds).
+
+## VS Code e importações de SDK
+As extensões Java/Gradle estavam tentando importar projetos internos do SDK Flutter em `.tools/flutter/engine`. As exclusões de Java, busca e observação em `.vscode/settings.json` evitam tratar ferramentas como fonte do aplicativo; a descoberta Gradle fica limitada ao Android do diagnóstico, com detecção automática de tarefas desligada. Execute **Developer: Reload Window** para recarregar a configuração. A aplicação efetiva na interface do VS Code não foi validada automaticamente. O build Flutter usa seu próprio wrapper, independente da descoberta de tarefas da extensão.
 
 ## Alternativa: celular Android
 1. Habilitar opções do desenvolvedor tocando sete vezes no número da versão nas configurações do aparelho.

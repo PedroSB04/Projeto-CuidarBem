@@ -2,6 +2,8 @@
 
 Data: 24/11/2026. Escopo autorizado respeitado: ambiente Windows/Android e primeira etapa. Etapa 2 não iniciada. A frente Android automatizável foi validada; homologações iOS/físicas continuam pendentes. O diagnóstico não é o aplicativo final integrado ao Firebase.
 
+Atualização de 25/11/2026: relatório histórico. Por pedido do usuário, foram removidos emulador, imagem API 36, AVD, scripts específicos de controle da VM, builds e artefatos locais. Código, testes e JSONs de evidência foram preservados. A execução futura usará um dispositivo externo iniciado pelo usuário; não há nova homologação Android após essa remoção. Ver [ambiente atual](AMBIENTE_WINDOWS.md).
+
 ## Funcionalidades implementadas
 - Políticas reutilizáveis de dose: estados, UTC, prazos, até dois adiamentos, versão de tarefas, confirmação repetida/tardia e proteção de snapshots inconsistentes.
 - Validação de formato ASCII/normalização e expiração/consumo/revogação de convites como política pura; resgate seguro no backend será implementado na etapa 3.
@@ -60,8 +62,8 @@ Os CT-01 a CT-13 completos permanecem sem aprovação no aplicativo final, ainda
 - System UI do emulador apresentou ANR sob carga. Após liberar o daemon Gradle local e recuperar o sistema, a abertura visual foi revisada com sucesso.
 - `am kill` não encerrou processo com bindings: teste foi inicialmente reprovado, depois usou `run-as` no próprio UID debug para comprovar encerramento sem root nem force-stop durante a espera do alarme.
 
-## Artefato para revisão
-`artifacts/local/cuidarbem-diagnostico-android-x64.apk` — APK debug para emulador x64, não para publicação ou instalação em celular ARM.
+## Artefato histórico
+`artifacts/local/cuidarbem-diagnostico-android-x64.apk` — APK debug x64 gerado na etapa, removido em 25/11/2026 para liberar espaço. O hash abaixo identifica a execução histórica; o arquivo não está mais disponível nesse caminho. Para revisão, recompilar o diagnóstico em um dispositivo externo conforme `AMBIENTE_WINDOWS.md`.
 
 SHA-256: `23F434E2C14939FC5F08209DD19FF7726A13FFDBF84E97D86DB2C724302C5A60`.
 

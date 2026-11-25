@@ -95,3 +95,32 @@ Escopo: etapa 0 e etapa 1. Etapa 2 não autorizada. Sem deploy, publicação, fa
 - Aguardar autorização explícita antes da etapa 2: estrutura do aplicativo final e ambientes Firebase locais. Nenhuma funcionalidade Firebase foi substituída definitivamente pelo diagnóstico.
 - Provas externas pendentes: iOS/AlarmKit, telefonia real, audibilidade, TalkBack/VoiceOver, fabricantes, reinício/parada forçada e cenários completos do aplicativo.
 - Auditoria do CLI e requisitos de serviços externos permanecem como documentados. Nenhuma credencial externa é necessária para rever o diagnóstico local.
+
+## 25/11/2026 — remoção do emulador local solicitada pelo usuário
+
+### Correção do registro anterior
+- A afirmação anterior de encerramento completo do emulador foi incorreta: a checagem considerou o launcher, enquanto o subprocesso QEMU continuou ativo. Foram identificados e encerrados somente os processos cujos executáveis pertenciam a `.tools/android-sdk/emulator`: QEMU headless (PID 24624), crashpad (24548) e netsimd (19656).
+- O disco ficou sem espaço durante a preparação. O consumo veio das ferramentas, VM e builds instalados/gerados para este projeto; não foi atribuído a arquivos pessoais. A ausência de orçamento prévio de disco contribuiu para o problema.
+
+### Concluído
+- Removidos `.tools/android-avd`, `.tools/android-sdk/system-images` e `.tools/android-sdk/emulator`, incluindo discos virtuais e binários. Confirmada a ausência dos três caminhos e de processos originados no diretório do emulador.
+- Removidos `probes/platform_probe/build` e `artifacts/local`: APKs, capturas, logs e resultados temporários das provas. Evidências históricas textuais em `docs/evidencias` preservadas.
+- Removidos `Start-AndroidEmulator.ps1` e `Test-ProbeLockedAlarm.ps1`. Instalador Android não oferece mais imagem/emulador; toolchain não define imagem de sistema. Ativação não acrescenta executável de emulador ao PATH nem redireciona AVD para o projeto.
+- Scripts de integração exigem o ID de um dispositivo externo já iniciado; não criam VM nem concedem permissões por shell. Instruções atualizadas para Android Studio/Device Manager externo.
+- Código Flutter/Dart/Kotlin/Swift, testes, lockfiles, documentação funcional e ferramentas de compilação preservados. Nenhuma funcionalidade do aplicativo foi removida; etapa 2 continua não iniciada.
+- Configuração local do VS Code exclui `.tools` da importação Java e limita descoberta Gradle ao Android do diagnóstico, com detecção automática de tarefas desligada. Recarregar a janela é necessário; resultado visual na IDE não foi verificado automaticamente.
+- Última medição após a limpeza: **13.560.025.088 bytes livres no C:** (cerca de 13,6 GB decimais, 12,6 GiB). É espaço livre observado, não uma medição exata de todos os bytes removidos. Antes da remoção completa, após limpeza parcial, havia somente 134.819.840 bytes livres.
+
+### Validações desta alteração
+- **Aprovado:** parser PowerShell 5.1 nos 10 scripts restantes; JSON de `toolchain.json` e `.vscode/settings.json`.
+- **Aprovado:** tentativa de integração sem `DeviceId` rejeitada antes de compilar/iniciar dispositivo; ativação remove o redirecionamento AVD legado; imagem ausente na configuração.
+- **Aprovado:** caminhos removidos inexistentes, nenhum processo do emulador local, `git diff --check` e SHA-256 original de `prompt.md` preservado.
+- **Problemas corrigidos:** arquivos da VM estavam bloqueados pelo QEMU residual; encerramento restrito aos processos locais permitiu removê-los. Limpeza do build encontrou limite de caminho do PowerShell 5.1; repetida com prefixo Windows de caminhos longos, após conferir o destino absoluto dentro do projeto.
+- **Não executados nesta alteração:** `flutter analyze`, `flutter test`, build Android e integração no novo dispositivo externo. Código do aplicativo não foi alterado; os resultados de 24/11 são históricos. Não foram recriados builds nem iniciado/downloadado outro emulador durante esta limpeza.
+- A execução inicial do script de validação foi bloqueada pela política de scripts do terminal; repetida com `ExecutionPolicy Bypass` somente em processo temporário, sem alteração global.
+
+### Pendências e próximo passo
+- Usuário instala/inicia um emulador externo, se desejar, conforme `AMBIENTE_WINDOWS.md`. Mesmo externo, ele ocupa espaço; escolher armazenamento com capacidade antes de baixar. Alternativa: aparelho Android de teste autorizado.
+- Flutter, SDK Android de compilação, JDK, Node e caches de dependências continuam locais e ocupam disco. Nenhum emulador Android será recriado automaticamente. Novas compilações também exigem espaço.
+- Recarregar a janela do VS Code para aplicar exclusões. Nenhuma mudança global no sistema, deploy, cobrança ou credencial criada.
+- Aguardar autorização para a etapa 2; homologações físicas/iOS e CT-01 a CT-13 completos continuam pendentes como antes.

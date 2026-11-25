@@ -8,7 +8,7 @@ Autorizadas as etapas 0 (ambiente Windows/Android) e 1 (contrato funcional, pol�
 - `prompt.md`: especificação original preservada.
 - `packages/cuidarbem_domain`: políticas reais e testes independentes de Flutter/Firebase.
 - `probes/platform_probe`: diagnóstico Flutter com plugins reais de notificações, TTS, áudio e ponte nativa de telefonia; não é o aplicativo final.
-- `scripts`: toolchain local, ativação do terminal, validações e emulador.
+- `scripts`: toolchain de compilação local, ativação do terminal e validações.
 - `docs`: plano, decisões, contrato, resultados e configurações externas.
 
 ## Começar no Windows
@@ -22,16 +22,17 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass
 .\scripts\Test-Stage1.ps1
 ```
 
-Build de diagnóstico x64 para emulador:
+Para abrir o diagnóstico, inicie primeiro seu emulador externo pelo Android Studio (ou conecte um aparelho de teste autorizado). No terminal ativado:
 
 ```powershell
-.\scripts\Build-Probe.ps1
-.\scripts\Start-AndroidEmulator.ps1
+flutter devices
+cd probes/platform_probe
+flutter run
 ```
 
-SDKs/caches ficam em `.tools/`, ignorada pelo Git. Não há PATH persistente, credenciais, publicação ou serviços pagos habilitados.
+Se houver vários dispositivos, use `flutter run -d ID`, substituindo `ID` pelo identificador listado. Orientação de instalação externa em [Ambiente Windows](docs/AMBIENTE_WINDOWS.md).
 
-O APK manual validado fica em `artifacts/local/cuidarbem-diagnostico-android-x64.apk`. A integração usa um APK que executa testes; não confundir com o diagnóstico manual. A prova de tela desligada/processo encerrado pode ser repetida com `scripts/Test-ProbeLockedAlarm.ps1` após instalar o APK manual no emulador.
+O emulador local, sua imagem, AVD, APKs e artefatos temporários foram removidos em 25/11/2026 a pedido do usuário. Código e evidências históricas textuais foram preservados. Flutter, Android SDK de compilação e caches de dependências permanecem em `.tools/`, ignorada pelo Git; não incluem mais um dispositivo virtual. Nenhum script instala ou cria o emulador. Não há PATH persistente, credenciais, publicação ou serviços pagos habilitados. Uma nova compilação recria arquivos de build e exige espaço em disco.
 
 ## Documentação
 - [Plano](docs/PLANO_IMPLEMENTACAO.md)

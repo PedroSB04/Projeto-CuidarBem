@@ -5,7 +5,7 @@ Etapas 0/1 não precisam de conta Firebase, chave APNs, cartão de crédito, pro
 
 ## Android local
 - Licenças do SDK: aceite autorizado na conversa de 24/11/2026 e realizado somente para componentes estáveis selecionados.
-- Emulador local: `.\scripts\Start-AndroidEmulator.ps1`, após ativar ambiente conforme `AMBIENTE_WINDOWS.md`.
+- Emulador externo: instalar/iniciar pelo Android Studio, fora deste repositório, conforme [AMBIENTE_WINDOWS.md](AMBIENTE_WINDOWS.md). O ambiente virtual anterior foi removido; não há criação ou instalação automática pelos scripts.
 - Voz offline: no aparelho/emulador, abrir Configurações → Acessibilidade ou Sistema → Texto para fala → mecanismo e dados de voz. Instalar português do Brasil e selecionar voz que funcione sem rede. A localização varia por versão/fornecedor. Se o mecanismo não estiver instalado, usar um provedor confiável disponível no aparelho. Não instalar APK de origem desconhecida.
 - Alarmes: em Configurações → Aplicativos → Acesso especial, permitir alarmes/lembretes e tela cheia quando disponíveis. No diagnóstico, botões separados abrem as solicitações pertinentes.
 - Som, telefonia real, TalkBack e políticas de fabricantes exigem aparelho físico; emulador headless não substitui essas provas.

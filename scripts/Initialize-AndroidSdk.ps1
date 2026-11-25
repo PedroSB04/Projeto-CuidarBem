@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([switch]$AcceptLicenses, [switch]$IncludeEmulator)
+param([switch]$AcceptLicenses)
 $ErrorActionPreference = 'Stop'
 if (-not $AcceptLicenses) {
     throw 'Leia https://developer.android.com/studio/terms e use -AcceptLicenses somente apos autorizar o aceite dos componentes selecionados.'
@@ -10,7 +10,7 @@ $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'toolchain.json') -R
 $packages = @('platform-tools', "platforms;android-$($config.android.platform)", "build-tools;$($config.android.buildTools)")
 $packages += "platforms;android-$($config.android.compilePlatform)"
 $packages += "ndk;$($config.android.ndk)"
-if ($IncludeEmulator) { $packages += @('emulator', $config.android.systemImage) }
+# Imagens de sistema, AVDs e binarios de emulador nao pertencem ao projeto.
 $logs = Join-Path $CuidarBemRoot 'artifacts\local'
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 $log = Join-Path $logs 'android-sdk-install.txt'

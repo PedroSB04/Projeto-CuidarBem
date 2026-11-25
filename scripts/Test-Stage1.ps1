@@ -1,6 +1,7 @@
 [CmdletBinding()]
-param([switch]$BuildAndroid, [switch]$Integration)
+param([switch]$BuildAndroid, [switch]$Integration, [string]$DeviceId)
 $ErrorActionPreference = 'Stop'
+if ($Integration -and [string]::IsNullOrWhiteSpace($DeviceId)) { throw 'Informe -DeviceId de um dispositivo de teste ja iniciado por voce.' }
 . (Join-Path $PSScriptRoot 'Enter-DevEnvironment.ps1')
 function Invoke-Checked {
     param([string]$Program, [string[]]$Arguments)
@@ -19,5 +20,5 @@ try {
     Invoke-Checked 'flutter.bat' @('analyze', '--fatal-infos')
     Invoke-Checked 'flutter.bat' @('test', '--reporter=expanded')
     if ($BuildAndroid) { Invoke-Checked 'flutter.bat' @('build', 'apk', '--debug', '--target-platform', 'android-x64') }
-    if ($Integration) { Invoke-Checked 'flutter.bat' @('test', 'integration_test/platform_probe_test.dart', '-d', 'emulator-5560', '--reporter=expanded') }
+    if ($Integration) { Invoke-Checked 'flutter.bat' @('test', 'integration_test/platform_probe_test.dart', '-d', $DeviceId, '--reporter=expanded') }
 } finally { Pop-Location }

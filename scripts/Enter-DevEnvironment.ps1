@@ -10,7 +10,9 @@ $env:FIREBASE_EMULATORS_PATH = Join-Path $CuidarBemTools 'firebase-emulators'
 $env:ANDROID_HOME = Join-Path $CuidarBemTools 'android-sdk'
 $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 $env:ANDROID_USER_HOME = Join-Path $CuidarBemTools 'android-user'
-$env:ANDROID_AVD_HOME = Join-Path $CuidarBemTools 'android-avd'
+# Nao criar nem redirecionar dispositivos virtuais para este repositorio.
+$CuidarBemLegacyAvd = Join-Path $CuidarBemTools 'android-avd'
+if ($env:ANDROID_AVD_HOME -eq $CuidarBemLegacyAvd) { Remove-Item Env:\ANDROID_AVD_HOME }
 $env:FLUTTER_SUPPRESS_ANALYTICS = 'true'
 $env:DART_SUPPRESS_ANALYTICS = 'true'
 $env:CI = 'true'
@@ -27,8 +29,7 @@ $CuidarBemBins = @(
     (Join-Path $CuidarBemTools 'flutter\bin'),
     (Join-Path $CuidarBemTools 'firebase-cli\node_modules\.bin'),
     (Join-Path $env:ANDROID_HOME 'cmdline-tools\latest\bin'),
-    (Join-Path $env:ANDROID_HOME 'platform-tools'),
-    (Join-Path $env:ANDROID_HOME 'emulator')
+    (Join-Path $env:ANDROID_HOME 'platform-tools')
 )
 if ($CuidarBemNode) { $CuidarBemBins += $CuidarBemNode.FullName }
 if ($CuidarBemJdk) { $CuidarBemBins += (Join-Path $env:JAVA_HOME 'bin') }

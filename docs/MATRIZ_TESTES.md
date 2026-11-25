@@ -1,6 +1,6 @@
 # Matriz de validação — etapa 1
 
-Atualizada em 24/11/2026. Resultados se referem ao código executado.
+Resultados executados em 24/11/2026. Em 25/11/2026, o ambiente virtual Android e artefatos de build foram removidos a pedido do usuário. As aprovações abaixo são históricas; não representam nova execução após a limpeza. Evidências textuais e testes fonte foram preservados.
 
 ## Execuções locais
 | Verificação | Resultado observado |
@@ -13,7 +13,7 @@ Atualizada em 24/11/2026. Resultados se referem ao código executado.
 | `dart test` | 26 aprovados |
 | `flutter analyze --fatal-infos` | Sem apontamentos, incluindo driver |
 | `flutter test` | 13 aprovados |
-| Build APK Android x64/debug | Aprovado; artefato manual preservado em `artifacts/local/` |
+| Build APK Android x64/debug | Aprovado em 24/11; APK removido na limpeza de 25/11 |
 | Integração Android real | Aprovada: agendar/cancelar, background, pedidos de áudio/voz e rejeição de número inválido |
 | Tela desligada e processo encerrado | Aprovado no diagnóstico: notificação registrada em 61,6 s para agendamento de um minuto |
 | `npm audit` + tentativa sem force | Não aprovado: 14 alertas moderados persistentes no CLI |
@@ -42,16 +42,15 @@ Atualizada em 24/11/2026. Resultados se referem ao código executado.
 - iOS/AlarmKit/APNs: dependentes de Mac, Xcode, iPhone e configurações reais. Não há build iOS executado no Windows.
 
 ## Reprodução
-Após ativar o ambiente na raiz:
+Após ativar o ambiente na raiz, a suíte sem dispositivo pode ser repetida com:
 
 ```powershell
 .\scripts\Test-Stage1.ps1
-.\scripts\Build-Probe.ps1
-.\scripts\Start-AndroidEmulator.ps1
-.\scripts\Run-AndroidProbeIntegration.ps1
-.\scripts\Test-ProbeLockedAlarm.ps1
+flutter devices
 ```
 
-Os resultados reais estão em [integração](evidencias/etapa1_integracao_android.json) e [tela desligada/processo encerrado](evidencias/etapa1_alarme_tela_desligada.json). Scripts configuram permissões somente no pacote do diagnóstico do emulador e usam alternativa sem tela cheia. Som headless não comprova audibilidade e nenhum teste automatizado efetua ligação.
+Para integração, inicie externamente um dispositivo Android de teste, conceda as permissões pelos botões do diagnóstico e execute `scripts/Run-AndroidProbeIntegration.ps1 -DeviceId ID`, substituindo `ID` pelo identificador realmente listado. O script não cria VM, não concede permissões por shell e não efetua ligações. A nova forma de execução precisa ser validada no dispositivo externo; não foi executada após a limpeza.
 
-`flutter drive` gera um APK que executa testes. Antes da prova pela UI, instalar o APK manual preservado em `artifacts/local/cuidarbem-diagnostico-android-x64.apk` ou recompilar o alvo `lib/main.dart`. A limpeza usa force-stop somente depois da observação; não há afirmação de sobrevivência de alarmes a force-stop.
+Os resultados históricos estão em [integração](evidencias/etapa1_integracao_android.json) e [tela desligada/processo encerrado](evidencias/etapa1_alarme_tela_desligada.json). O script específico de controle do emulador/tela desligada foi removido com esse ambiente. Som headless não comprova audibilidade. A prova histórica não demonstrou sobrevivência a force-stop.
+
+`flutter drive` gera um APK que executa testes. Para revisão manual, executar `flutter run` em `probes/platform_probe`, compilando o alvo `lib/main.dart`. Builds e testes recriam arquivos e exigem espaço; nenhum APK anterior está mais preservado em `artifacts/local`.
