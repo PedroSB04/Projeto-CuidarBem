@@ -40,6 +40,7 @@
 ## Ambiente, validação e versionamento
 - Instalar ferramentas preferencialmente em `.tools/`, ignorada pelo Git, com caches locais. Não alterar PATH/registro/configurações globais sem autorização.
 - Por decisão do usuário em 25/11/2026, não instalar, criar ou iniciar emulador Android, imagem de sistema ou AVD neste repositório. Usar dispositivo de teste já iniciado externamente pelo usuário. Preservar ferramentas de compilação; verificar espaço e tamanho antes de novos downloads grandes.
+- Em 26/11/2026 o usuário escolheu celular Android por USB como alvo de testes. Solicitar autorização RSA no próprio aparelho; não conceder permissões via shell nem realizar chamadas automatizadas. Builds avulsos usam ARM64 por padrão; `flutter run -d ID` seleciona a arquitetura do aparelho.
 - O usuário autorizou expressamente em 24/11/2026 o aceite das licenças dos componentes Android estáveis necessários à instalação local. Não alterar virtualização nem autorizar aparelho físico automaticamente. Documentar passos manuais quando necessários.
 - Conferir versões e hashes de downloads oficiais. Fixar versões resolvidas das dependências.
 - Nunca habilitar faturamento, serviços pagos, fazer deploy/publicar ou mudar arquitetura para contornar custo sem autorização explícita.

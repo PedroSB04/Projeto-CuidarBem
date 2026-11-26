@@ -3,7 +3,7 @@
 Diagnóstico Flutter isolado com Android/iOS. Não é o aplicativo final; não possui login, prontuário, estoque, backend ou dados de saúde simulados. Usa plugins reais de notificações, voz e áudio, além de ponte nativa para fuso/permissões/telefonia.
 
 ## Executar
-Inicie um emulador externo pelo Android Studio ou conecte um aparelho de teste autorizado. Nenhum dispositivo virtual é criado neste projeto. Na raiz do repositório, abra PowerShell com execução de scripts permitida somente neste processo e ative o ambiente:
+Conecte um celular Android por USB, ative Depuração USB e autorize este computador no aparelho. Nenhum dispositivo virtual é necessário. Na raiz do repositório, abra PowerShell com execução de scripts permitida somente neste processo e ative o ambiente:
 
 ```powershell
 . .\scripts\Enter-DevEnvironment.ps1

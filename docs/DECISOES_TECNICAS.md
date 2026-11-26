@@ -29,6 +29,7 @@ Referência: análise aprovada na conversa em 24/11/2026, com exceção da autor
 | DT-23 | Sem faturamento/serviços pagos/deploy autorizado | Emuladores para desenvolvimento; implantação de Functions/Tasks permanece dependência externa, sem trocar arquitetura |
 | DT-24 | SDKs/caches locais, PATH de processo; sem mudanças globais | JRE 8 existente não será substituído; licenças e aparelho exigem intervenção |
 | DT-25 | Emulador Android externo, gerenciado pelo usuário; remover VM/imagem/AVD e artefatos gerados locais | Pedido de 25/11/2026 após esgotamento do disco. Não recriar nem iniciar VM automaticamente. Preservar código e ferramentas de compilação; testar em dispositivo externo explicitamente identificado |
+| DT-26 | Testes em celular Android conectado por USB, substituindo a escolha de emulador externo | Pedido de 26/11/2026. Autorização RSA e permissões manuais; execução seleciona aparelho real por ID; APK avulso ARM64 por padrão, ARM32 opcional |
 
 ## Referências primárias
 - [Transações e offline](https://firebase.google.com/docs/firestore/manage-data/transactions)

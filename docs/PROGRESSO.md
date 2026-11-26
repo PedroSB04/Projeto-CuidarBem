@@ -124,3 +124,15 @@ Escopo: etapa 0 e etapa 1. Etapa 2 não autorizada. Sem deploy, publicação, fa
 - Flutter, SDK Android de compilação, JDK, Node e caches de dependências continuam locais e ocupam disco. Nenhum emulador Android será recriado automaticamente. Novas compilações também exigem espaço.
 - Recarregar a janela do VS Code para aplicar exclusões. Nenhuma mudança global no sistema, deploy, cobrança ou credencial criada.
 - Aguardar autorização para a etapa 2; homologações físicas/iOS e CT-01 a CT-13 completos continuam pendentes como antes.
+
+## 26/11/2026 — testes em celular Android por USB
+- Usuário escolheu aparelho físico por USB em lugar de emulador externo. Não foi instalado/iniciado nenhum emulador, imagem, Android Studio ou driver.
+- Scripts `Build-Probe.ps1` e `Test-Stage1.ps1`: retirado alvo fixo x64, acrescentado `TargetPlatform` com ARM64 padrão e ARM32 opcional. Para USB, `flutter run -d ID` detecta arquitetura do aparelho. A integração já recebe ID explícito e preserva permissões manuais.
+- Removido da orientação atual o roteiro de instalação de emulador externo; documentados depuração USB, confirmação RSA, driver oficial quando necessário, diagnóstico de conexão, execução manual/integração e roteiro de homologação no aparelho.
+- Preservados domínio, diagnóstico de plataforma e testes: serão usados no aparelho físico. Ferramentas de compilação e suporte iOS continuam necessários. Não há VM restante a remover; nenhuma pasta de código foi apagada.
+- **Aprovado:** sintaxe dos 10 scripts PowerShell; parâmetros de build e rejeição de arquitetura inválida em ambos os scripts, sem iniciar build; `git diff --check`. A inspeção inicial de parâmetros foi bloqueada pela política de scripts e repetida em processo temporário com Bypass, sem mudança global.
+- **Executado:** `adb devices -l`, saída 0, lista vazia. Nenhum celular foi detectado; não houve instalação nem alteração de permissões no aparelho.
+- **Não executados:** build ARM, `flutter analyze`, `flutter test` e integração/homologação física nesta alteração de scripts/documentação. Nenhum resultado anterior de emulador foi convertido em aprovação física. Código funcional Flutter não foi modificado.
+- Confirmado no SDK fixado: minSdkVersion 24 (Android 7.0). Compatibilidade efetiva, audibilidade, TalkBack e entrega de alarmes dependem de testes após conectar/autorizar o aparelho.
+- `prompt.md` preservado, SHA-256 `883934E104551C4BA4D2372722BE1CE36EFFC455FEC854202E8E093EA92EA272`. Etapa 2 continua aguardando autorização.
+- Próximo passo: usuário conecta cabo de dados, habilita Depuração USB e aceita RSA. Repetir descoberta; então compilar/executar no dispositivo explicitamente selecionado e registrar resultados reais. Não testar chamadas para números de emergência.

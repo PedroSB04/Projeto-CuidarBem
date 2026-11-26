@@ -22,7 +22,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass
 .\scripts\Test-Stage1.ps1
 ```
 
-Para abrir o diagnóstico, inicie primeiro seu emulador externo pelo Android Studio (ou conecte um aparelho de teste autorizado). No terminal ativado:
+Para abrir o diagnóstico, conecte um celular Android por USB, habilite a depuração e autorize este computador no próprio aparelho. No terminal ativado:
 
 ```powershell
 flutter devices
@@ -30,7 +30,7 @@ cd probes/platform_probe
 flutter run
 ```
 
-Se houver vários dispositivos, use `flutter run -d ID`, substituindo `ID` pelo identificador listado. Orientação de instalação externa em [Ambiente Windows](docs/AMBIENTE_WINDOWS.md).
+Use `flutter run -d ID`, substituindo `ID` pelo identificador do celular listado. Configuração USB em [Ambiente Windows](docs/AMBIENTE_WINDOWS.md).
 
 O emulador local, sua imagem, AVD, APKs e artefatos temporários foram removidos em 25/11/2026 a pedido do usuário. Código e evidências históricas textuais foram preservados. Flutter, Android SDK de compilação e caches de dependências permanecem em `.tools/`, ignorada pelo Git; não incluem mais um dispositivo virtual. Nenhum script instala ou cria o emulador. Não há PATH persistente, credenciais, publicação ou serviços pagos habilitados. Uma nova compilação recria arquivos de build e exige espaço em disco.
 

@@ -48,36 +48,39 @@ Depois do aceite, instalar os componentes de compilação compatíveis com as de
 O Android Studio é opcional para builds pela CLI. A ausência dele pode aparecer no doctor mesmo com toolchain Android funcional.
 Command-line Tools 23 usa a nova Android CLI. O script chama essa CLI diretamente com caminhos `/`, métricas desabilitadas e verificação de `package.xml`. O wrapper legado retornou 0 sem instalar pacotes e também não conseguiu instalar automaticamente o NDK durante o primeiro build; por isso o NDK é preparado explicitamente.
 
-## Emulador externo, gerenciado pelo usuário
-Em 25/11/2026 foram removidos o emulador local, a imagem API 36 e o AVD. Os scripts não os reinstalam nem iniciam. A licença previamente aceita não autoriza recriar esse ambiente contra a preferência atual.
+## Celular Android por USB — caminho adotado em 26/11/2026
+O emulador, imagem e AVD locais já foram removidos. Não é necessário instalar Android Studio nem outro emulador para este fluxo; usamos o SDK de compilação existente.
 
-1. Instale o [Android Studio oficial](https://developer.android.com/studio) fora da pasta do projeto. Avalie o espaço antes de baixar: emulador, imagem e disco virtual continuam consumindo vários GB mesmo instalados por fora. Se houver outro disco com espaço, escolha-o nas configurações do SDK/armazenamento. Não selecione `.tools/android-sdk` como destino do emulador.
-2. Abra o Android Studio pelo Windows, fora do terminal com variáveis isoladas do projeto. Na tela inicial, escolha **More Actions → Virtual Device Manager**. Com projeto aberto, use **View → Tool Windows → Device Manager**, **+ → Create Virtual Device**.
-3. Escolha um telefone e uma única imagem estável compatível (API 36 Google APIs x86_64 permite repetir o alvo anterior). Confira os destinos e tamanhos antes de baixar; evite várias imagens e SDKs duplicados.
-4. Crie e inicie o dispositivo pelo Device Manager. Se houver erro de virtualização, siga a documentação oficial com sua própria decisão sobre mudanças no Windows/BIOS; nenhuma será feita automaticamente aqui.
-5. Em um novo terminal do projeto, execute:
+O diagnóstico atual exige Android 7.0/API 24 ou superior, conforme `flutter.minSdkVersion` do SDK fixado. O modelo e a versão do seu aparelho ainda precisam ser conferidos.
+
+1. No celular, abra **Configurações → Sobre o telefone** e toque sete vezes em **Número da versão/compilação**. O caminho varia por fabricante e pode pedir o PIN do aparelho.
+2. Abra **Opções do desenvolvedor** e ative **Depuração USB**. Não é necessário desbloquear bootloader, habilitar root ou depuração sem fio.
+3. Conecte um cabo USB que transfira dados, desbloqueie a tela e, se necessário, selecione transferência de arquivos. Confira e aceite no celular o pedido **Permitir depuração USB** deste computador. Essa autorização não é concedida por script.
+4. Em um terminal na raiz do projeto, execute:
 
 ```powershell
 . .\scripts\Enter-DevEnvironment.ps1
+adb devices -l
 flutter devices
 cd probes/platform_probe
-flutter run
+flutter run -d ID_DO_CELULAR
 ```
 
-Se houver vários dispositivos, use `flutter run -d ID`, substituindo `ID` pelo identificador realmente listado. Não há ID fixo nem descoberta de AVDs locais exigida: o emulador já deve estar iniciado externamente. Se ele não aparecer, confira também `adb devices` antes de tentar compilar. O script de ativação não altera o PATH permanente.
+Substitua `ID_DO_CELULAR` pelo identificador real listado, sem compartilhar esse identificador em logs públicos. `flutter run` compila para a arquitetura detectada e instala somente o diagnóstico. A compilação ainda ocupa espaço no computador.
 
-Um emulador não comprova audibilidade, telefonia real, comportamento de fabricantes ou economia de energia de celulares físicos. Instruções oficiais de [criação e gerenciamento de dispositivos](https://developer.android.com/studio/run/managing-avds).
+5. No diagnóstico, conceda notificações e acesso a alarmes pelos botões próprios; outras permissões são opcionais e devem ser verificadas individualmente. Não conceder tudo via ADB. Em alguns fabricantes, a instalação USB também pede confirmação no aparelho.
+6. Para integração automatizada, após configurar as permissões, volte à raiz e execute `scripts/Run-AndroidProbeIntegration.ps1 -DeviceId ID_DO_CELULAR`. Essa execução instala o APK de testes e pode substituir o diagnóstico manual. Depois, use `flutter run -d ID_DO_CELULAR` novamente para abrir a interface manual. Nenhum teste automatizado faz ligações.
+
+Se `adb devices -l` mostrar `unauthorized`, desbloqueie e aceite a autorização RSA. Se mostrar `offline`, reconecte o cabo. Lista vazia: teste outro cabo/porta; se necessário, instale manualmente o [driver oficial do fabricante](https://developer.android.com/studio/run/oem-usb). Nenhum driver ou configuração global será alterado automaticamente.
+
+Para gerar um APK avulso, `scripts/Build-Probe.ps1` usa ARM64; aparelhos ARM de 32 bits podem usar `-TargetPlatform android-arm`. Para executar por USB, prefira `flutter run`, que detecta a arquitetura. Compatibilidade de versão do Android e recursos será conferida no aparelho real; não foi presumida.
+
+Roteiro manual: agendar alarme, ir à tela inicial e bloquear o celular; verificar entrega, som, abertura e cancelamento; testar voz offline e TalkBack; aumentar a fonte do sistema e percorrer todas as páginas. Registrar versão Android, fabricante, permissões e resultado real. Não presumir pontualidade/tela cheia em todos os aparelhos. Não testar SOS com números de emergência; uma prova manual de chamada requer destinatário de teste consentido. Ao terminar, pode desativar Depuração USB e revogar autorizações no celular.
+
+Referência: [configurar dispositivo Android por USB](https://developer.android.com/studio/run/device).
 
 ## VS Code e importações de SDK
 As extensões Java/Gradle estavam tentando importar projetos internos do SDK Flutter em `.tools/flutter/engine`. As exclusões de Java, busca e observação em `.vscode/settings.json` evitam tratar ferramentas como fonte do aplicativo; a descoberta Gradle fica limitada ao Android do diagnóstico, com detecção automática de tarefas desligada. Execute **Developer: Reload Window** para recarregar a configuração. A aplicação efetiva na interface do VS Code não foi validada automaticamente. O build Flutter usa seu próprio wrapper, independente da descoberta de tarefas da extensão.
-
-## Alternativa: celular Android
-1. Habilitar opções do desenvolvedor tocando sete vezes no número da versão nas configurações do aparelho.
-2. Ativar depuração USB e conectar por cabo de dados.
-3. Autorizar a chave deste computador no aparelho.
-4. Executar `adb devices` e `flutter devices` neste ambiente ativado.
-5. Se necessário, instalar manualmente o driver USB oficial do fabricante; nenhuma instalação de driver será feita automaticamente.
-6. Som e SOS devem usar número de teste consentido, nunca serviços de emergência.
 
 ## Diagnóstico
 
