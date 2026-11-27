@@ -30,6 +30,15 @@ Referência: análise aprovada na conversa em 24/11/2026, com exceção da autor
 | DT-24 | SDKs/caches locais, PATH de processo; sem mudanças globais | JRE 8 existente não será substituído; licenças e aparelho exigem intervenção |
 | DT-25 | Emulador Android externo, gerenciado pelo usuário; remover VM/imagem/AVD e artefatos gerados locais | Pedido de 25/11/2026 após esgotamento do disco. Não recriar nem iniciar VM automaticamente. Preservar código e ferramentas de compilação; testar em dispositivo externo explicitamente identificado |
 | DT-26 | Testes em celular Android conectado por USB, substituindo a escolha de emulador externo | Pedido de 26/11/2026. Autorização RSA e permissões manuais; execução seleciona aparelho real por ID; APK avulso ARM64 por padrão, ARM32 opcional |
+| DT-27 | Etapa 2 autorizada em 26/11/2026; app principal na raiz, namespace apenas de desenvolvimento `local.cuidarbem.cuidarbem` | Identidade de publicação continua pendente. Configuração Firebase via opções reais externas; ausência é estado explícito, sem credenciais fictícias |
+| DT-28 | Servidores Firebase locais em loopback e projeto reservado `demo-cuidarbem`; regras negam tudo nesta etapa | Sem login, deploy, Android virtual ou dados reais. Autorizações específicas serão implementadas/testadas na etapa 3 |
+
+## Compatibilidade das dependências da etapa 2
+Flutter: firebase_core 5.2.0, firebase_auth 7.1.0, cloud_firestore 7.2.0, cloud_functions 7.1.0, flutter_bloc 9.1.2 e material_ui 1.11.1; dependências diretas e lockfile fixados. iOS gerado com mínimo 15.0, correspondente ao podspec do Firebase Core instalado; compilação exige Mac.
+
+Backend Node 22: firebase-functions 7.4.0, firebase-admin 13.7.0, rules-unit-testing 5.0.0 e SDK de testes firebase 12.0.0. Versões mais recentes das bibliotecas cliente passaram a exigir Node 24 em dependências transitivas; pins explícitos de app 0.14.0, app-compat 0.5.0 e database-compat 2.1.0 preservam Node 22. Metadados oficiais npm conferidos, instalação com engine-strict executada.
+
+Overrides de segurança: grpc-js 1.14.7 corrige os alertas encontrados; uuid 11.1.1 é a versão CommonJS corrigida para o alerta de limites de buffer. Este último muda a versão principal transitiva; é um ajuste deliberado de dependência, não uma supressão de auditoria. Inicialização real de Functions e testes de regras foram repetidos após a alteração. A cobertura desta etapa não homologa todas as APIs Admin futuras; repetir testes transacionais quando forem implementadas. Não aplicar `audit fix --force` nem atualizar automaticamente estes pins sem nova validação.
 
 ## Referências primárias
 - [Transações e offline](https://firebase.google.com/docs/firestore/manage-data/transactions)

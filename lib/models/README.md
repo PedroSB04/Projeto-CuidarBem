@@ -1,0 +1,1 @@
+Modelos de persistência serão acrescentados nas etapas das respectivas funcionalidades. Políticas já implementadas estão em `packages/cuidarbem_domain`, dependência do aplicativo. Não duplicar regras de negócio em DTOs Firebase.

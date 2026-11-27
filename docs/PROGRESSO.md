@@ -136,3 +136,15 @@ Escopo: etapa 0 e etapa 1. Etapa 2 não autorizada. Sem deploy, publicação, fa
 - Confirmado no SDK fixado: minSdkVersion 24 (Android 7.0). Compatibilidade efetiva, audibilidade, TalkBack e entrega de alarmes dependem de testes após conectar/autorizar o aparelho.
 - `prompt.md` preservado, SHA-256 `883934E104551C4BA4D2372722BE1CE36EFFC455FEC854202E8E093EA92EA272`. Etapa 2 continua aguardando autorização.
 - Próximo passo: usuário conecta cabo de dados, habilita Depuração USB e aceita RSA. Repetir descoberta; então compilar/executar no dispositivo explicitamente selecionado e registrar resultados reais. Não testar chamadas para números de emergência.
+
+## 26/11/2026 — etapa 2 autorizada e base validada localmente
+- Usuário relatou sucesso na primeira etapa pelo celular e autorizou etapa 2. Não presumidos resultados de som, tela bloqueada, reinício, SOS ou acessibilidade física.
+- Criado aplicativo principal Flutter na raiz com Cubit, domínio reutilizado e bootstrap Firebase real condicionado à configuração externa. Criados Android/iOS, backend modular Node 22 e servidores Firebase locais, regras inicialmente fechadas, lockfiles, testes e scripts de restauração/validação.
+- **Aprovados:** análise Flutter; 7 testes Flutter; 3 unitários Node; 2 testes reais de regras/Function nos serviços locais; auditoria do backend com zero vulnerabilidades reportadas; instalação engine-strict; formatação, sintaxe PowerShell, JSON via Node e diff Git.
+- **Aprovado:** build debug ARM64, APK em `build/app/outputs/flutter-apk/app-debug.apk`, SHA-256 `23350F8C8192C3FC39D0EC77F81AB751062CCDF49DC13A481FEBA80CD0BA9C40`.
+- Corrigidos incompatibilidades transitivas com Node 22 e alertas gRPC/UUID; instalação/auditoria/testes do backend repetidos depois das últimas mudanças. Os problemas iniciais não foram registrados como aprovação. Detalhes e limites em [RELATORIO_ETAPA2.md](RELATORIO_ETAPA2.md).
+- SDK de compilação Android 34 instalado pelos plugins, dentro das licenças previamente aceitas. Emulador Android não recriado. Servidores Firebase foram encerrados pelo runner após os testes.
+- Para recuperar espaço, removidos build antigo do diagnóstico e arquivos ZIP já extraídos, sem alterar código ou SDKs. Última medição: 5.550.510.080 bytes livres no C:; conferir antes de novos builds grandes.
+- `prompt.md` preservado byte a byte, hash original conferido. Configuração Firebase real, dados pessoais, chaves administrativas, login Firebase, deploy, cobrança e publicação ausentes.
+- **Não executados:** novo aplicativo no celular, conexão com projeto Firebase real, build iOS e cenários CT-01 a CT-13 completos. Auth local foi iniciado, sem testes de cadastro/login (etapa 3).
+- A base da etapa 2 passou nas verificações locais disponíveis. Configuração e homologação externas permanecem pendentes, sem representar integração final concluída. Etapa 3 aguarda autorização.

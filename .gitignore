@@ -30,8 +30,14 @@ coverage/
 Thumbs.db
 
 # Credenciais, assinatura, dados privados
+firebase.local.json
+firebase.*.local.json
 .env
+firebase.local.json
+firebase.*.local.json
 .env.*
+firebase.local.json
+firebase.*.local.json
 !.env.example
 **/google-services.json
 **/GoogleService-Info.plist
@@ -54,3 +60,4 @@ emulator-data/
 
 # Relatórios brutos podem conter caminhos e metadados do aparelho
 artifacts/local/
+firebase-export-*/

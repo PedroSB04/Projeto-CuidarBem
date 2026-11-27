@@ -1,5 +1,7 @@
 # Matriz de validação — etapa 1
 
+Etapa 2: resultados próprios em [RELATORIO_ETAPA2.md](RELATORIO_ETAPA2.md): 7 testes Flutter, 3 unitários Node, 2 testes de regras/Function e build ARM64 aprovados. Não representam aprovação dos CT completos nem conexão com projeto Firebase real.
+
 Resultados executados em 24/11/2026. Em 25/11/2026, o ambiente virtual Android e artefatos de build foram removidos a pedido do usuário. As aprovações abaixo são históricas; não representam nova execução após a limpeza. Evidências textuais e testes fonte foram preservados.
 
 ## Execuções locais

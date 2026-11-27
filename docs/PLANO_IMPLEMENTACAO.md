@@ -1,7 +1,7 @@
 # Plano de implementação aprovado — CuidarBem
 
 Data de início: 24/11/2026. Especificação original: `../prompt.md`.
-Autorização vigente: etapa 0 e etapa 1; aguardar autorização antes da etapa 2.
+Autorização vigente: etapas 0/1 e etapa 2 (autorizada em 26/11/2026). Etapa 3 aguarda nova autorização.
 
 ## Restrições vigentes
 - Aplicativo comunitário, sem autorização para habilitar faturamento, serviços pagos, deploy ou publicação.
@@ -28,9 +28,9 @@ Saída: ferramentas verificadas, diagnóstico real e instruções de qualquer in
 - Registrar testes manuais de alarme em tela bloqueada, background, reinício, permissões recusadas e telefonia somente quando aparelho estiver disponível.
 - iOS: preservar interface de plataforma e especificar prova AlarmKit em Mac/iPhone; não afirmar compilação ou homologação pelo Windows.
 
-Critério: políticas testadas e limites por plataforma registrados com evidências. Provas que exigem dispositivo permanecem pendentes até execução. Não iniciar etapa 2 nesta autorização.
+Critério: políticas testadas e limites por plataforma registrados com evidências. Provas que exigem dispositivo permanecem pendentes até execução. Usuário relatou sucesso ao executar o diagnóstico no celular e autorizou a etapa 2; isso não homologa automaticamente som, alarmes ou chamadas.
 
-## Etapas seguintes — NÃO iniciadas
+## Etapa 2 autorizada e etapas futuras
 | Etapa | Entrega | Validação exigida |
 | --- | --- | --- |
 | 2 | Projeto Flutter final, Functions e emuladores, ambientes e dependências fixadas | Análise estática, testes iniciais e builds disponíveis |

@@ -1,7 +1,7 @@
 # Configurações externas e homologação
 
 ## Etapa atual
-Etapas 0/1 não precisam de conta Firebase, chave APNs, cartão de crédito, projeto real ou credencial. SDKs e diagnóstico são locais. Não usar configurações fictícias para aparentar integração Firebase.
+Etapas 0/1 não precisam de conta Firebase, chave APNs, cartão de crédito, projeto real ou credencial. Etapa 2 autorizada: a base compila sem configuração e informa sua ausência; os servidores locais usam apenas projeto de demonstração. Para inicializar o SDK no app com configuração real, seguir [ETAPA2_AMBIENTES.md](ETAPA2_AMBIENTES.md). Não usar valores fictícios para aparentar integração Firebase.
 
 ## Android local
 - Licenças do SDK: aceite autorizado na conversa de 24/11/2026 e realizado somente para componentes estáveis selecionados.

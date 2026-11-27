@@ -3,7 +3,7 @@
 ## Escopo e precedência
 - `prompt.md` é a especificação original: preservar seu conteúdo byte a byte.
 - As decisões aprovadas na conversa e registradas em `docs/DECISOES_TECNICAS.md` prevalecem sobre divergências do prompt.
-- Executar as etapas em ordem. O usuário autorizou a preparação (etapa 0) e a primeira etapa. A segunda etapa exige nova autorização.
+- Executar as etapas em ordem. O usuário autorizou etapas 0/1 e autorizou a etapa 2 em 26/11/2026 após relatar sucesso ao executar o diagnóstico no celular. A etapa 3 aguarda nova autorização.
 - Não apresentar protótipos, testes locais ou mocks como aplicativo final ou homologação em dispositivos.
 
 ## Arquitetura

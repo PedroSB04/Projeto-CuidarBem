@@ -3,9 +3,11 @@
 Aplicativo comunitário de acompanhamento de saúde de idosos e cuidadores, em desenvolvimento com Flutter e Firebase.
 
 ## Estado atual
-Autorizadas as etapas 0 (ambiente Windows/Android) e 1 (contrato funcional, políticas e provas de plataforma). A etapa 2 e a criação do aplicativo final/integrado aguardam nova autorização. O diagnóstico não usa pacientes fictícios para simular uma integração concluída.
+Autorizadas as etapas 0/1 e a etapa 2 (base Flutter/Firebase, em 26/11/2026). O projeto principal está na raiz. Login e funcionalidades de saúde pertencem às próximas etapas; não há dados fictícios simulando uma integração concluída. Veja [ambientes da etapa 2](docs/ETAPA2_AMBIENTES.md).
 
 - `prompt.md`: especificação original preservada.
+- `lib/`, `android/`, `ios/`: aplicativo principal e inicialização Firebase real, condicionada à configuração externa.
+- `functions/`, `firebase.json`, `firestore.rules`: backend e testes locais com acesso inicialmente negado.
 - `packages/cuidarbem_domain`: políticas reais e testes independentes de Flutter/Firebase.
 - `probes/platform_probe`: diagnóstico Flutter com plugins reais de notificações, TTS, áudio e ponte nativa de telefonia; não é o aplicativo final.
 - `scripts`: toolchain de compilação local, ativação do terminal e validações.
@@ -22,7 +24,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass
 .\scripts\Test-Stage1.ps1
 ```
 
-Para abrir o diagnóstico, conecte um celular Android por USB, habilite a depuração e autorize este computador no próprio aparelho. No terminal ativado:
+Para abrir o diagnóstico da etapa 1, conecte um celular Android por USB, habilite a depuração e autorize este computador no próprio aparelho. No terminal ativado:
 
 ```powershell
 flutter devices
@@ -35,6 +37,7 @@ Use `flutter run -d ID`, substituindo `ID` pelo identificador do celular listado
 O emulador local, sua imagem, AVD, APKs e artefatos temporários foram removidos em 25/11/2026 a pedido do usuário. Código e evidências históricas textuais foram preservados. Flutter, Android SDK de compilação e caches de dependências permanecem em `.tools/`, ignorada pelo Git; não incluem mais um dispositivo virtual. Nenhum script instala ou cria o emulador. Não há PATH persistente, credenciais, publicação ou serviços pagos habilitados. Uma nova compilação recria arquivos de build e exige espaço em disco.
 
 ## Documentação
+- [Aplicativo principal e ambientes Firebase](docs/ETAPA2_AMBIENTES.md)
 - [Plano](docs/PLANO_IMPLEMENTACAO.md)
 - [Decisões](docs/DECISOES_TECNICAS.md)
 - [Progresso e evidências](docs/PROGRESSO.md)

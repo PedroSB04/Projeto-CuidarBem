@@ -1,0 +1,27 @@
+name: cuidarbem
+description: "CuidarBem — acompanhamento comunitário de saúde."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  cloud_firestore: 7.2.0
+  cloud_functions: 7.1.0
+  cuidarbem_domain:
+    path: packages/cuidarbem_domain
+  firebase_auth: 7.1.0
+  firebase_core: 5.2.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: 9.1.2
+  material_ui: 1.11.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
