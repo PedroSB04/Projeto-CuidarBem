@@ -148,3 +148,11 @@ Escopo: etapa 0 e etapa 1. Etapa 2 não autorizada. Sem deploy, publicação, fa
 - `prompt.md` preservado byte a byte, hash original conferido. Configuração Firebase real, dados pessoais, chaves administrativas, login Firebase, deploy, cobrança e publicação ausentes.
 - **Não executados:** novo aplicativo no celular, conexão com projeto Firebase real, build iOS e cenários CT-01 a CT-13 completos. Auth local foi iniciado, sem testes de cadastro/login (etapa 3).
 - A base da etapa 2 passou nas verificações locais disponíveis. Configuração e homologação externas permanecem pendentes, sem representar integração final concluída. Etapa 3 aguarda autorização.
+
+## 29/11/2026 — configuração Firebase de desenvolvimento recebida
+- Usuário salvou `android/app/google-services.json` após cadastrar o aplicativo no console. Conferido cliente único correspondente ao applicationId Android de desenvolvimento.
+- Gerado `firebase.local.json` na raiz usando somente os quatro valores reais exigidos pelo bootstrap, extraídos do arquivo recebido. Nenhum valor foi exibido em logs ou copiado para a documentação.
+- **Aprovado:** JSON gerado relido e comparado campo a campo com a origem; campos obrigatórios presentes; ambos os arquivos ignorados e não rastreados pelo Git; hash original do prompt preservado.
+- **Não executados nesta alteração:** nova compilação, inicialização no celular com essa configuração, autenticação e operações Firestore/Functions do projeto real. Validação local do arquivo não comprova conectividade ou autorização na nuvem.
+- Próximo passo: na raiz, com ambiente ativado e celular autorizado, executar `flutter run -d ID_DO_CELULAR --dart-define-from-file=firebase.local.json`, substituindo o ID pelo listado em `flutter devices`. Esperado: estado de inicialização concluída se o SDK aceitar a configuração. Não representa testes de login ou funcionalidades de saúde.
+- Sem deploy, cobrança, publicação ou alteração de regras na nuvem. Etapa 3 continua aguardando autorização.
