@@ -168,3 +168,9 @@ Escopo: etapa 0 e etapa 1. Etapa 2 não autorizada. Sem deploy, publicação, fa
 - **Pendentes:** QR óptico/permissão de câmera recusada, leitores de tela, fonte/teclado reais máximos, iOS e provedores/serviços em nuvem. CT-01/02 digitado passaram localmente; cenários clínicos não foram promovidos a aprovação.
 - Limpos intermediários, preservados código/SDKs/APK. Gradle local encerrado; zero listeners Firebase e nenhum encaminhamento USB remanescente. Nenhuma imagem/AVD Android recriada. Última medição: cerca de 12,5 GB livres.
 - Configurações privadas ignoradas; hash original do prompt preservado. Sem deploy, cobrança, publicação ou mudança global. [Guia de dois terminais](ETAPA3_USO.md). Etapa 4 aguarda autorização.
+
+## 29/11/2026 — preparação do primeiro push GitHub
+- Usuário solicitou revisão das exclusões e push ao repositório criado, público na imagem: PedroSB04/Projeto-CuidarBem. Não foi alterada visibilidade nem iniciada etapa 4.
+- Revisados arquivos rastreados e histórico alcançável: 223 blobs nos 7 commits iniciais, sem arquivos privados/gerados indevidos ou padrões/valores conhecidos de segredos detectados. Nenhum arquivo rastreado já ignorado. Limites da revisão em [REVISAO_GITHUB.md](REVISAO_GITHUB.md).
+- `.gitignore` deduplicado e ampliado para configurações locais, certificados, pacotes de aplicativo, dumps/exportações e bancos locais. Verificadas exclusões dos arquivos Firebase reais, SDKs, builds e logs. Não houve alteração no código do aplicativo; análise Flutter não foi repetida nesta revisão de Git.
+- Destino consultado com `git ls-remote`: acessível e vazio. Preparar branch main/origin e enviar somente após validação, sem credenciais na URL. Resultado do envio será informado após execução efetiva.
