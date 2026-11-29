@@ -1,0 +1,244 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'idoso/qrcode_idoso_screen.dart';
+
+import '../application/session_cubit.dart';
+import '../models/usuario_model.dart';
+import '../models/vinculo_model.dart';
+import '../services/firestore_service.dart';
+import 'cuidador/scanner_vinculo_screen.dart';
+import 'accessible_scroll_view.dart';
+
+class LinksScreen extends StatefulWidget {
+  const LinksScreen({
+    required this.user,
+    required this.repository,
+    required this.title,
+    super.key,
+  });
+  final UsuarioModel user;
+  final LinksRepository repository;
+  final String title;
+  @override
+  State<LinksScreen> createState() => _LinksScreenState();
+}
+
+class _LinksScreenState extends State<LinksScreen> {
+  final code = TextEditingController();
+  Invitation? invitation;
+  String? message, requestId;
+  bool busy = false;
+  late Stream<List<VinculoModel>> stream;
+  Timer? expiry;
+  @override
+  void initState() {
+    super.initState();
+    stream = widget.repository.links(widget.user);
+  }
+
+  @override
+  void dispose() {
+    code.dispose();
+    expiry?.cancel();
+    super.dispose();
+  }
+
+  Future<void> run(Future<void> Function() action) async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      message = null;
+    });
+    try {
+      await action();
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => message = error is SafeFailure ? error.message : 'Não foi possível concluir. Verifique a conexão e tente novamente.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> invite() async {
+    requestId ??= operationId();
+    final result = await widget.repository.invite(requestId!);
+    if (!mounted) return;
+    requestId = null;
+    expiry?.cancel();
+    setState(
+      () =>
+          invitation = result.expiresAt.isAfter(DateTime.now()) ? result : null,
+    );
+    expiry = Timer(
+      result.expiresAt.difference(DateTime.now()).isNegative
+          ? Duration.zero
+          : result.expiresAt.difference(DateTime.now()),
+      () {
+        if (mounted) {
+          setState(() {
+            invitation = null;
+            message = 'Convite expirado. Gere outro para continuar.';
+          });
+        }
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget button(String title, Future<void> Function() action) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: FilledButton(
+        onPressed: busy ? null : () => run(action),
+        child: Text(title),
+      ),
+    );
+    return Scaffold(
+      appBar: MediaQuery.viewInsetsOf(context).bottom > 0
+          ? null
+          : AppBar(
+              title: const Text('CuidarBem'),
+              toolbarHeight: (MediaQuery.textScalerOf(context).scale(22) * 2.5)
+                  .clamp(56, double.infinity),
+            ),
+      body: SafeArea(
+        child: AccessibleScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Olá, ${widget.user.nome}',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const Text(
+                'Os vínculos são gerenciados aqui. Medicamentos e agenda serão disponibilizados nas próximas etapas.',
+              ),
+              Text(
+                widget.title,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              if (widget.user.perfil == 'Idoso') ...[
+                button('Gerar convite para cuidador', invite),
+                if (invitation != null)
+                  QrCodeIdosoScreen(code: invitation!.code),
+              ] else ...[
+                TextField(
+                  controller: code,
+                  maxLength: 6,
+                  textCapitalization: TextCapitalization.characters,
+                  autocorrect: false,
+                  decoration: const InputDecoration(labelText: 'Código'),
+                ),
+                button('Vincular por código', () async {
+                  await widget.repository.redeem(code.text);
+                  code.clear();
+                  if (mounted) {
+                    setState(
+                      () => message = 'Vínculo confirmado pelo servidor.',
+                    );
+                  }
+                }),
+                button('Ler QR Code', () async {
+                  final result = await Navigator.of(context).push<String>(
+                    MaterialPageRoute(
+                      builder: (_) => const ScannerVinculoScreen(),
+                    ),
+                  );
+                  if (result != null && mounted) {
+                    setState(() => code.text = result);
+                  }
+                }),
+              ],
+              const Text('Seus vínculos'),
+              StreamBuilder<List<VinculoModel>>(
+                stream: stream,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return Column(
+                      children: [
+                        const Text(
+                          'Não foi possível atualizar os vínculos. Verifique sua conexão.',
+                        ),
+                        button('Atualizar vínculos', () async {
+                          setState(
+                            () => stream = widget.repository.links(widget.user),
+                          );
+                        }),
+                      ],
+                    );
+                  }
+                  if (!snapshot.hasData) {
+                    return const Text('Aguardando vínculos…');
+                  }
+                  final links = snapshot.data!;
+                  if (links.isEmpty) {
+                    return const Text('Nenhum vínculo cadastrado.');
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: links
+                        .map(
+                          (link) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                '${widget.user.perfil == 'Idoso' ? link.nomeCuidador : link.nomeIdoso}: ${link.ativo ? 'Ativo' : 'Revogado'}',
+                              ),
+                              if (link.ativo)
+                                button('Revogar vínculo', () async {
+                                  final confirmed = await showDialog<bool>(
+                                    context: context,
+                                    builder: (context) => AlertDialog(
+                                      title: const Text('Revogar vínculo?'),
+                                      content: const Text(
+                                        'O vínculo será encerrado para as duas pessoas.',
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(context, false),
+                                          child: const Text('Manter vínculo'),
+                                        ),
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(context, true),
+                                          child: const Text('Revogar'),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                  if (confirmed == true) {
+                                    await widget.repository.revoke(link.id);
+                                  }
+                                }),
+                            ],
+                          ),
+                        )
+                        .toList(),
+                  );
+                },
+              ),
+              if (busy) const Text('Aguarde…'),
+              if (message != null)
+                Semantics(liveRegion: true, child: Text(message!)),
+              button('Sair da conta', () async {
+                invitation = null;
+                code.clear();
+                await context.read<SessionCubit>().run(
+                  context.read<SessionCubit>().repository.logout,
+                );
+              }),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

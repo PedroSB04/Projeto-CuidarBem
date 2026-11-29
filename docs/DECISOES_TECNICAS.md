@@ -55,7 +55,16 @@ Overrides de segurança: grpc-js 1.14.7 corrige os alertas encontrados; uuid 11.
 - [Telefonia Android](https://developer.android.com/guide/components/intents-common#Phone)
 - [Telefonia iOS](https://developer.apple.com/library/archive/featuredarticles/iPhoneURLScheme_Reference/PhoneLinks/PhoneLinks.html)
 
-## Pendências que não são decisões implícitas
+## Etapa 3 — autorização e execução local em 29/11/2026
+- Usuário confirmou inicialização Firebase no celular e autorizou etapa 3. Etapa 4 segue dependente de autorização.
+- Perfil imutável criado por callable após e-mail verificado; regras permitem leitura apenas do próprio perfil e dos vínculos participantes. Escritas administrativas e coleções privadas são exclusivas do backend. Dados clínicos continuam negados até suas etapas.
+- Convites têm validade de dez minutos, aleatoriedade criptográfica, consumo transacional, substituição do anterior e idempotência por requestId. Limites por usuário/instalação/IP são transacionais e contam falhas. Vínculos usam o par determinístico, com auditoria privada de ativação/revogação; replay de convite não reativa vínculo revogado.
+- Modo Android USB usa a API oficial `demoProjectId` do Firebase Core em instância nomeada. A interface Firestore 8.2.0 também consulta a instância padrão ao criar delegates: inicializar essa instância pelo mesmo modo demo e recusar ambiente padrão divergente. Não modificar SDKs em cache nem copiar opções reais para o ambiente demo. Todos os acessos de negócio usam a instância nomeada e endpoints loopback redirecionados por USB.
+- Em nuvem, App Check é obrigatório nas callables e o cliente usa provedores padrão Play Integrity/DeviceCheck. Exceção somente no runtime oficial de Functions local; a flag Flutter local não desliga proteção de um backend publicado.
+- Persistência Firestore em disco desativada durante esta etapa de identidade. Não há ações clínicas pendentes. Na etapa 4 implementar armazenamento offline segregado e filas persistentes conforme contrato, sem tratar cache como autorização vigente.
+- `qr_flutter` 4.1.0, `mobile_scanner` 7.5.0, `shared_preferences` 2.5.6 e `firebase_app_check` 0.5.2 fixados. Podspec instalado do scanner pede iOS 12.0 e App Check pede 15.0; projeto permanece em 15.0. Compilação iOS não foi executada no Windows.
+
+## Pendências após a etapa 3
 - Bundle ID, applicationId e projetos Firebase de publicação: serão fornecidos/definidos com o usuário. Namespaces de diagnósticos locais não são identidades de publicação.
 - Regiões de dados, política de retenção e bases/requisitos de privacidade antes de dados reais.
 - Não remover Tasks, FCM ou função de emergência para tentar tornar produção gratuita.

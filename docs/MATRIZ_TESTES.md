@@ -1,5 +1,7 @@
 # Matriz de validação — etapa 1
 
+Etapa 3 em 29/11/2026: [relatório próprio](RELATORIO_ETAPA3.md). Aprovados 19 testes Flutter, 3 unitários Node, 8 cenários locais de backend/regras e 1 cenário completo no celular USB (incluindo senha e vínculos). CT-01/02 digitado aprovados no Android local; QR óptico, iOS e nuvem pendentes. Cenários clínicos permanecem nas etapas futuras. As tabelas abaixo registram o histórico da etapa 1.
+
 Etapa 2: resultados próprios em [RELATORIO_ETAPA2.md](RELATORIO_ETAPA2.md): 7 testes Flutter, 3 unitários Node, 2 testes de regras/Function e build ARM64 aprovados. Não representam aprovação dos CT completos nem conexão com projeto Firebase real.
 
 Resultados executados em 24/11/2026. Em 25/11/2026, o ambiente virtual Android e artefatos de build foram removidos a pedido do usuário. As aprovações abaixo são históricas; não representam nova execução após a limpeza. Evidências textuais e testes fonte foram preservados.

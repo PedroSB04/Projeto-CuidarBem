@@ -1,7 +1,7 @@
 # Plano de implementação aprovado — CuidarBem
 
 Data de início: 24/11/2026. Especificação original: `../prompt.md`.
-Autorização vigente: etapas 0/1 e etapa 2 (autorizada em 26/11/2026). Etapa 3 aguarda nova autorização.
+Autorização vigente: etapas 0/1/2 e etapa 3 (autorizada em 29/11/2026 após confirmação de inicialização Firebase no celular). Etapa 4 aguarda autorização.
 
 ## Restrições vigentes
 - Aplicativo comunitário, sem autorização para habilitar faturamento, serviços pagos, deploy ou publicação.

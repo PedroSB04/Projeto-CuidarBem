@@ -156,3 +156,15 @@ Escopo: etapa 0 e etapa 1. Etapa 2 não autorizada. Sem deploy, publicação, fa
 - **Não executados nesta alteração:** nova compilação, inicialização no celular com essa configuração, autenticação e operações Firestore/Functions do projeto real. Validação local do arquivo não comprova conectividade ou autorização na nuvem.
 - Próximo passo: na raiz, com ambiente ativado e celular autorizado, executar `flutter run -d ID_DO_CELULAR --dart-define-from-file=firebase.local.json`, substituindo o ID pelo listado em `flutter devices`. Esperado: estado de inicialização concluída se o SDK aceitar a configuração. Não representa testes de login ou funcionalidades de saúde.
 - Sem deploy, cobrança, publicação ou alteração de regras na nuvem. Etapa 3 continua aguardando autorização.
+
+## 29/11/2026 — etapa 3 autorizada e implementada
+- Usuário confirmou inicialização Firebase no celular e autorizou etapa 3. Etapa 4 não iniciada.
+- Implementados cadastro/login, verificação/reenvio e recuperação de senha, perfil imutável via servidor, roteamento, convite digitável/QR, N:M, revogação e auditoria. SDKs reais, regras restritivas e backend transacional, sem dados clínicos fictícios.
+- Modo local usa instâncias demo oficiais, separado de opções reais, com endpoints loopback/USB. Corrigida dependência da instância padrão Firestore sem modificar SDKs. App Check obrigatório nas callables fora do runtime local.
+- **Aprovados:** análise sem apontamentos; 19 testes Flutter; sintaxe Node e 3 unitários; 8 cenários locais de integração/regras/Auth; auditoria do backend com zero vulnerabilidades; formatação e sintaxe PowerShell.
+- **Aprovado no celular:** cadastro, e-mail verificado, dois perfis, convite/resgate digitado, revogação, recuperação/troca de senha, novo login e logout. Contas fictícias, clientes reais e serviços locais, sem chamadas/câmera/permissões automáticas. Samsung SM-G781B, Android 13/API 33.
+- **APK manual compilado e instalado**, SHA-256 `957C68A7799EC0B4D5672D1DC5AA4BDAD7EDDCE0E9AFD38EFF65A9E017B39C32`. Tentativa adicional de checar primeiro plano não concluiu a precondição e foi abortada, sem ler outras telas.
+- Falhas intermediárias de lint, YAML, fechamento de testes, handle de semântica, REST sem chave, cold start e bootstrap demo foram corrigidas e repetidas; não foram contabilizadas como aprovações. [Relatório e limites](RELATORIO_ETAPA3.md).
+- **Pendentes:** QR óptico/permissão de câmera recusada, leitores de tela, fonte/teclado reais máximos, iOS e provedores/serviços em nuvem. CT-01/02 digitado passaram localmente; cenários clínicos não foram promovidos a aprovação.
+- Limpos intermediários, preservados código/SDKs/APK. Gradle local encerrado; zero listeners Firebase e nenhum encaminhamento USB remanescente. Nenhuma imagem/AVD Android recriada. Última medição: cerca de 12,5 GB livres.
+- Configurações privadas ignoradas; hash original do prompt preservado. Sem deploy, cobrança, publicação ou mudança global. [Guia de dois terminais](ETAPA3_USO.md). Etapa 4 aguarda autorização.

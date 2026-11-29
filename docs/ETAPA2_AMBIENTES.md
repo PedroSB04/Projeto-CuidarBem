@@ -1,5 +1,7 @@
 # Etapa 2 — base do aplicativo e backend
 
+Atualização da etapa 3: autenticação e vínculos já têm implementação própria. Para testar no celular com serviços locais, seguir [ETAPA3_USO.md](ETAPA3_USO.md); as limitações descritas abaixo registram o estado histórico da etapa 2.
+
 O aplicativo principal está na raiz (`lib/`, `android/`, `ios/`). O diagnóstico em `probes/platform_probe` continua disponível para homologar recursos de plataforma. Nesta etapa a tela principal informa o estado real de inicialização; não contém login, medicamentos nem dados fictícios.
 
 ## Executar sem credenciais

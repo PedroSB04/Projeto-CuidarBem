@@ -2,7 +2,7 @@
   "name": "cuidarbem-functions", "private": true, "main": "index.js",
   "engines": {"node": "22"},
   "scripts": {
-    "lint": "node --check index.js && node --check src/service-status.js && node --check test/emulators.test.js",
+    "lint": "node --check index.js && node --check src/identity.js && node --check src/service-status.js && node --check test/identity-emulator.test.js && node --check test/identity-rules.test.js",
     "test": "node --test test/foundation.test.js",
     "test:emulators": "node --test test/emulators.test.js"
   },

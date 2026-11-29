@@ -1,6 +1,8 @@
 # Configurações externas e homologação
 
 ## Etapa atual
+
+Etapa 3 autorizada em 29/11/2026: para contas e vínculos no celular sem deploy/cobrança, seguir [ETAPA3_USO.md](ETAPA3_USO.md). Firebase real inicializou no aparelho conforme relato do usuário; isso não publica Functions nem regras. E-mail/senha e App Check reais continuam configurações externas necessárias para uma futura homologação em nuvem autorizada.
 Etapas 0/1 não precisam de conta Firebase, chave APNs, cartão de crédito, projeto real ou credencial. Etapa 2 autorizada: a base compila sem configuração e informa sua ausência; os servidores locais usam apenas projeto de demonstração. Para inicializar o SDK no app com configuração real, seguir [ETAPA2_AMBIENTES.md](ETAPA2_AMBIENTES.md). Não usar valores fictícios para aparentar integração Firebase.
 
 ## Android local

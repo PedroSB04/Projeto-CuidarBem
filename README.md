@@ -3,7 +3,7 @@
 Aplicativo comunitário de acompanhamento de saúde de idosos e cuidadores, em desenvolvimento com Flutter e Firebase.
 
 ## Estado atual
-Autorizadas as etapas 0/1 e a etapa 2 (base Flutter/Firebase, em 26/11/2026). O projeto principal está na raiz. Login e funcionalidades de saúde pertencem às próximas etapas; não há dados fictícios simulando uma integração concluída. Veja [ambientes da etapa 2](docs/ETAPA2_AMBIENTES.md).
+Autorizadas etapas 0/1/2 e etapa 3 (autenticação e vínculos, em 29/11/2026). O aplicativo principal está na raiz. Cadastro, verificação de e-mail, perfis e convites têm integrações reais com Firebase; a nuvem não foi implantada. Para executar no celular com servidores locais, veja [uso da etapa 3](docs/ETAPA3_USO.md). Funcionalidades de saúde pertencem às próximas etapas.
 
 - `prompt.md`: especificação original preservada.
 - `lib/`, `android/`, `ios/`: aplicativo principal e inicialização Firebase real, condicionada à configuração externa.
