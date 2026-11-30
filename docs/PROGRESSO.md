@@ -221,3 +221,8 @@ Escopo: etapa 0 e etapa 1. Etapa 2 não autorizada. Sem deploy, publicação, fa
 - **Aprovados:** `flutter analyze --no-pub --fatal-infos` sem apontamentos e 38 testes Flutter, incluindo três novos testes de regressão para a captura, formato ISO, fim opcional, ano bissexto e datas/intervalos inválidos. Revisão de 268 arquivos sem achados nas verificações de credenciais aplicadas; `git diff --check` e hash original do prompt conferidos.
 - **Não executados nesta correção:** novo build/instalação no celular e cadastro ponta a ponta com os valores completos da captura. O APK instalado continua sendo o da etapa 5; a mensagem nova requer recompilar com `scripts/Run-LocalAndroid.ps1`. Na versão atual, usar início `2026-12-04` e fim `2027-01-04` para as datas mostradas.
 - Etapa 6 não iniciada; sem deploy, push ou mudança de regras de negócio.
+
+## 30/11/2026 — versão atual enviada ao GitHub
+- Usuário solicitou preservar a versão atual antes da reorganização da interface. `git push origin main` executado com sucesso: remoto atualizado de `81a1651` para `6bf52de`, incluindo tratamentos/offline, alarmes/voz e validação das datas.
+- Revisão anterior ao envio: 312 blobs alcançáveis e 13 objetos de metadados examinados, além de 268 arquivos versionáveis, sem achados nas verificações de valores reais conhecidos e padrões de credenciais. Nenhum arquivo já ignorado rastreado; ferramentas, configurações privadas e APKs continuam excluídos. Hash original do prompt preservado.
+- Nenhuma alteração funcional nesta operação: análise/testes não repetidos. Resultados das versões estão registrados acima. Sem deploy ou publicação do aplicativo; melhorias de interface autorizadas ficam para o próximo trabalho.
