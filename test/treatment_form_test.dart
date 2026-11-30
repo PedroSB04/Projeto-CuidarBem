@@ -1,0 +1,102 @@
+import 'package:cuidarbem/services/clinical_service.dart';
+import 'package:cuidarbem/views/app_theme.dart';
+import 'package:cuidarbem/views/treatment_form.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+class FormService implements ClinicalService {
+  Map<String, dynamic>? saved;
+  @override
+  Future<Map<String, dynamic>> call(
+    String name,
+    Map<String, dynamic> data,
+  ) async {
+    saved = data;
+    return {'avisos_fuso': []};
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+void main() {
+  testWidgets(
+    'edicao envia versao, preserva unidade e separa dosagem do consumo',
+    (tester) async {
+      final service = FormService();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: cuidarBemTheme(),
+          home: TreatmentForm(
+            elder: 'elder',
+            service: service,
+            medication: {
+              'id': 'med',
+              'versao': 3,
+              'nome_remedio': 'Receita teste',
+              'dosagem': 'Meio comprimido da receita',
+              'unidade_estoque': 'comprimido',
+              'consumo_milesimos': 500,
+              'estoque_minimo_milesimos': 1000,
+              'horarios': ['08:00'],
+              'dias': [1, 3, 5],
+              'inicio': '2026-11-29',
+              'fim': null,
+              'fuso': 'America/Sao_Paulo',
+            },
+          ),
+        ),
+      );
+      final field = tester.widget<TextField>(
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField &&
+              w.decoration?.labelText ==
+                  'Unidade do estoque (ex.: comprimido, mL)',
+        ),
+      );
+      expect(field.enabled, isFalse);
+      final button = find.text('Salvar tratamento');
+      await tester.ensureVisible(button);
+      await tester.pumpAndSettle();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(service.saved?['expectedVersion'], 3);
+      final data = service.saved!['treatment'] as Map<String, dynamic>;
+      expect(data['consumo_milesimos'], 500);
+      expect(data['estoque_inicial_milesimos'], 0);
+      expect(data['dosagem'], 'Meio comprimido da receita');
+      expect(data['horarios'], ['08:00']);
+      expect(data['dias'], [1, 3, 5]);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets('formulario fonte ampliada tem navegacao visivel e alvos de 56', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: cuidarBemTheme(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(4)),
+          child: child!,
+        ),
+        home: TreatmentForm(elder: 'elder', service: FormService()),
+      ),
+    );
+    expect(find.byTooltip('Rolar para baixo'), findsOneWidget);
+    final button = find.text('Salvar tratamento');
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .getSize(
+            find.ancestor(of: button, matching: find.byType(FilledButton)),
+          )
+          .height,
+      greaterThanOrEqualTo(56),
+    );
+    expect(tester.takeException(), isNull);
+  });
+}

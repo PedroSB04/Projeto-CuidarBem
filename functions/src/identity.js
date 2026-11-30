@@ -143,4 +143,4 @@ function createIdentityService(db, now = Date.now) {
     },
   };
 }
-module.exports = {createIdentityService, identity, invitationCode, generateCode, hash};
+module.exports = {createIdentityService, identity, invitationCode, generateCode, hash, uid, fields};

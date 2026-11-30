@@ -83,3 +83,4 @@ dumps/
 *.db-wal
 .aws/
 .ssh/
+**/.kotlin/

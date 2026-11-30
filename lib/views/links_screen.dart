@@ -9,6 +9,9 @@ import '../application/session_cubit.dart';
 import '../models/usuario_model.dart';
 import '../models/vinculo_model.dart';
 import '../services/firestore_service.dart';
+import '../services/clinical_service.dart';
+import 'clinical_screen.dart';
+import 'operations_screen.dart';
 import 'cuidador/scanner_vinculo_screen.dart';
 import 'accessible_scroll_view.dart';
 
@@ -90,6 +93,20 @@ class _LinksScreenState extends State<LinksScreen> {
     );
   }
 
+  Future<void> openClinical(String elder) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => ClinicalScreen(
+          session: context.read<ClinicalSession>(),
+          actor: widget.user.id,
+          elder: elder,
+          canManage: widget.user.perfil == 'Cuidador',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget button(String title, Future<void> Function() action) => Padding(
@@ -118,13 +135,17 @@ class _LinksScreenState extends State<LinksScreen> {
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const Text(
-                'Os vínculos são gerenciados aqui. Medicamentos e agenda serão disponibilizados nas próximas etapas.',
+                'Gerencie seus vínculos e acompanhe os tratamentos e as doses.',
               ),
               Text(
                 widget.title,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               if (widget.user.perfil == 'Idoso') ...[
+                button(
+                  'Meus tratamentos e doses',
+                  () => openClinical(widget.user.id),
+                ),
                 button('Gerar convite para cuidador', invite),
                 if (invitation != null)
                   QrCodeIdosoScreen(code: invitation!.code),
@@ -191,6 +212,12 @@ class _LinksScreenState extends State<LinksScreen> {
                               Text(
                                 '${widget.user.perfil == 'Idoso' ? link.nomeCuidador : link.nomeIdoso}: ${link.ativo ? 'Ativo' : 'Revogado'}',
                               ),
+                              if (link.ativo &&
+                                  widget.user.perfil == 'Cuidador')
+                                button(
+                                  'Tratamentos de ${link.nomeIdoso}',
+                                  () => openClinical(link.idoso),
+                                ),
                               if (link.ativo)
                                 button('Revogar vínculo', () async {
                                   final confirmed = await showDialog<bool>(
@@ -228,12 +255,24 @@ class _LinksScreenState extends State<LinksScreen> {
               if (busy) const Text('Aguarde…'),
               if (message != null)
                 Semantics(liveRegion: true, child: Text(message!)),
+              button('Ações deste aparelho', () async {
+                final session = context.read<ClinicalSession>();
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => OperationsScreen(
+                      session: session,
+                      actor: widget.user.id,
+                    ),
+                  ),
+                );
+              }),
               button('Sair da conta', () async {
                 invitation = null;
                 code.clear();
-                await context.read<SessionCubit>().run(
-                  context.read<SessionCubit>().repository.logout,
-                );
+                final session = context.read<SessionCubit>();
+                await session.repository.logout();
+                await session.load();
               }),
             ],
           ),

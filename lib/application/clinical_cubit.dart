@@ -1,0 +1,178 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../models/clinical_models.dart';
+import '../services/clinical_store.dart';
+import '../services/clinical_service.dart';
+import '../services/firestore_service.dart';
+import 'dose_sync.dart';
+import 'session_cubit.dart';
+
+class ClinicalState {
+  const ClinicalState({
+    this.snapshot,
+    this.operations = const [],
+    this.online = false,
+    this.busy = false,
+    this.message,
+  });
+  final ClinicalSnapshot? snapshot;
+  final List<DoseOperation> operations;
+  final bool online, busy;
+  final String? message;
+}
+
+class ClinicalCubit extends Cubit<ClinicalState> {
+  ClinicalCubit(this.actor, this.elder, this.local, this.service)
+    : super(const ClinicalState()) {
+    sync = DoseSync(actor, local, service);
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) => refresh());
+  }
+  final String actor, elder;
+  final ClinicalStore local;
+  final ClinicalService service;
+  late final DoseSync sync;
+  Timer? _timer;
+  StreamSubscription<void>? _events;
+  bool _working = false, _disposing = false;
+  Future<void>? _refreshing;
+  Future<void> start() async {
+    final data = await local.read('elder:$elder');
+    if (isClosed || _disposing) {
+      return;
+    }
+    final operations = await local.operations();
+    if (!isClosed && !_disposing) {
+      emit(
+        ClinicalState(
+          snapshot: data == null ? null : ClinicalSnapshot.fromMap(data),
+          operations: operations,
+        ),
+      );
+    }
+    if (isClosed || _disposing) {
+      return;
+    }
+    _events = service
+        .changes(elder)
+        .listen((_) => refresh(), onError: (_) => refresh());
+    await refresh();
+  }
+
+  Future<void> refresh() {
+    if (_disposing || isClosed) return Future.value();
+    return _refreshing ??= _refreshNow().whenComplete(() => _refreshing = null);
+  }
+
+  Future<void> _refreshNow() async {
+    if (_working || isClosed) return;
+    _working = true;
+    var snapshot = state.snapshot;
+    var online = false;
+    String? message;
+    try {
+      if (service.currentActor != actor) {
+        throw const ClinicalFailure('permission-denied');
+      }
+      await sync.sync();
+      snapshot = await service.fetch(elder);
+      // Renovação sob demanda. A rotina autônoma do servidor pertence à etapa 6.
+      for (final med in snapshot.medications.where((m) => m['ativo'] == true)) {
+        await service.call('refreshDoseWindow', {
+          'elder': elder,
+          'medId': med['id'],
+          'expectedVersion': med['versao'],
+        });
+      }
+      snapshot = await service.fetch(elder);
+      if (_disposing || service.currentActor != actor) return;
+      await local.write('elder:$elder', snapshot.toMap());
+      online = true;
+    } on ClinicalFailure catch (error) {
+      if (error.code == 'permission-denied') {
+        await local.remove('elder:$elder');
+        snapshot = null;
+        message = 'Acesso não autorizado. Os dados locais deste acompanhamento foram removidos. Revise as ações rejeitadas.';
+      } else {
+        message = 'Sem atualização do servidor. Ações pendentes permanecem neste aparelho; tente sincronizar novamente.';
+      }
+    } catch (_) {
+      message = 'Não foi possível atualizar com segurança. As ações locais foram preservadas.';
+    } finally {
+      _working = false;
+      if (!isClosed && !_disposing) {
+        emit(
+          ClinicalState(
+            snapshot: snapshot,
+            operations: await local.operations(),
+            online: online,
+            message: message,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> confirm(String dose, String action, String reason) async {
+    if (service.currentActor != actor) {
+      throw const SafeFailure('Entre novamente na conta de origem.');
+    }
+    final id = operationId();
+    try {
+      await local.enqueue(
+        DoseOperation(
+          actor: actor,
+          id: id,
+          data: {
+            'elder': elder,
+            'doseId': dose,
+            'opId': id,
+            'action': action,
+            'declaredAt': DateTime.now().toUtc().toIso8601String(),
+            'reason': reason,
+          },
+        ),
+      );
+    } catch (_) {
+      throw const SafeFailure(
+        'Ação não foi registrada. Confira a fila e o armazenamento antes de tentar novamente.',
+      );
+    }
+    if (!isClosed) {
+      emit(
+        ClinicalState(
+          snapshot: state.snapshot,
+          operations: await local.operations(),
+          online: false,
+          message:
+              'Ação salva neste aparelho. Aguardando confirmação do servidor.',
+        ),
+      );
+    }
+    unawaited(refresh());
+  }
+
+  Future<void> review(String id) async {
+    await local.mark(id, OperationStatus.reviewed);
+    if (!isClosed) {
+      emit(
+        ClinicalState(
+          snapshot: state.snapshot,
+          operations: await local.operations(),
+          online: state.online,
+          message: 'Rejeição reconhecida. A dose não foi confirmada; comunique o responsável.',
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    _disposing = true;
+    _timer?.cancel();
+    await _events?.cancel();
+    await _refreshing;
+    return super.close();
+  }
+}

@@ -6,6 +6,7 @@ import '../application/session_cubit.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
 import '../services/firebase_environment.dart';
+import '../services/clinical_service.dart';
 import 'session_screen.dart';
 import 'app_theme.dart';
 
@@ -26,18 +27,29 @@ class CuidarBemApp extends StatelessWidget {
     home: BlocBuilder<BootstrapCubit, BootstrapStatus>(
       builder: (context, status) {
         if (status == BootstrapStatus.ready) {
-          return BlocProvider(
-            create: (_) => SessionCubit(
-              AuthService(
+          return RepositoryProvider<ClinicalSession>(
+            dispose: (session) => session.dispose(),
+            create: (_) => ClinicalSession(
+              ClinicalService(
                 FirebaseAuth.instanceFor(app: applicationFirebaseApp),
                 FirebaseFirestore.instanceFor(app: applicationFirebaseApp),
                 FirebaseFunctions.instanceFor(app: applicationFirebaseApp),
               ),
             ),
-            child: SessionScreen(
-              links: FirestoreService(
-                FirebaseFirestore.instanceFor(app: applicationFirebaseApp),
-                FirebaseFunctions.instanceFor(app: applicationFirebaseApp),
+            child: BlocProvider(
+              create: (context) => SessionCubit(
+                AuthService(
+                  FirebaseAuth.instanceFor(app: applicationFirebaseApp),
+                  FirebaseFirestore.instanceFor(app: applicationFirebaseApp),
+                  FirebaseFunctions.instanceFor(app: applicationFirebaseApp),
+                  clinical: context.read<ClinicalSession>(),
+                ),
+              ),
+              child: SessionScreen(
+                links: FirestoreService(
+                  FirebaseFirestore.instanceFor(app: applicationFirebaseApp),
+                  FirebaseFunctions.instanceFor(app: applicationFirebaseApp),
+                ),
               ),
             ),
           );

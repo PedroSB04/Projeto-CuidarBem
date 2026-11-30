@@ -2,6 +2,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function verified() { return request.auth != null && request.auth.token.email_verified == true; }
+    function clinicalAccess(elder) {
+      return verified() && get(/databases/$(database)/documents/usuarios/$(elder)).data.tipo_perfil == 'Idoso' &&
+        ((request.auth.uid == elder) ||
+        (get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.tipo_perfil == 'Cuidador' &&
+         get(/databases/$(database)/documents/vinculos/$(elder + '~' + request.auth.uid)).data.status == 'ativo' &&
+         get(/databases/$(database)/documents/vinculos/$(elder + '~' + request.auth.uid)).data.id_idoso == elder &&
+         get(/databases/$(database)/documents/vinculos/$(elder + '~' + request.auth.uid)).data.id_cuidador == request.auth.uid));
+    }
+    match /idosos/{elder}/{area}/{id} {
+      allow read: if area in ['medicamentos','registros_doses','movimentos_estoque','alertas_estoque','auditoria'] && clinicalAccess(elder);
+      allow write: if false;
+    }
     match /usuarios/{id} {
       allow get: if verified() && request.auth.uid == id;
       allow list, write: if false;
@@ -10,7 +22,7 @@ service cloud.firestore {
       allow read: if verified() && (resource.data.id_idoso == request.auth.uid || resource.data.id_cuidador == request.auth.uid);
       allow write: if false;
     }
-    // Convites, limites, tokens privados e dados clinicos seguem inacessiveis.
+    // Convites, limites, tokens e marcadores de processamento permanecem privados.
     match /{document=**} { allow read, write: if false; }
   }
 }

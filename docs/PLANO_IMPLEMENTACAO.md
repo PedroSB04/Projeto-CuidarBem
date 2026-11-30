@@ -1,7 +1,7 @@
 # Plano de implementação aprovado — CuidarBem
 
 Data de início: 24/11/2026. Especificação original: `../prompt.md`.
-Autorização vigente: etapas 0/1/2 e etapa 3 (autorizada em 29/11/2026 após confirmação de inicialização Firebase no celular). Etapa 4 aguarda autorização.
+Autorização vigente: etapas 0/1/2/3 e etapa 4, autorizada em 29/11/2026. Etapa 5 aguarda nova autorização.
 
 ## Restrições vigentes
 - Aplicativo comunitário, sem autorização para habilitar faturamento, serviços pagos, deploy ou publicação.
@@ -53,3 +53,12 @@ Critério: políticas testadas e limites por plataforma registrados com evidênc
 
 ## Controle de avanço
 Atualizar `PROGRESSO.md` em cada etapa; fazer commit somente da unidade validada. Não declarar etapa concluída enquanto provas obrigatórias estiverem pendentes.
+
+## Execução verificável da etapa 4
+1. Validar recorrência, fusos IANA, datas, unidades e quantidades inteiras com escala 1000.
+2. Implementar e testar callables de tratamentos, materialização de sete dias, arquivamento, confirmação e movimentação, com autorização repetida no servidor.
+3. Liberar somente leituras clínicas autorizadas nas regras; manter operações, limites e manutenção privados. Testar revogação e vínculos com campos inconsistentes.
+4. Implementar cache/fila SQLCipher por conta, chave no armazenamento seguro do SO, persistência anterior ao envio, retries e revisão explícita de rejeições; proteger logout.
+5. Integrar telas de tratamentos/estoque/doses e assinaturas Firestore para atualização entre cuidadores.
+6. Executar análise, unitários, widgets, integração/regras locais, build e integração Android USB com SDKs reais. Documentar separadamente os trechos de CT-05/08 referentes a alarmes, que pertencem à etapa 5.
+7. Atualizar documentação, conferir `prompt.md` e segredos/arquivos gerados, e registrar commit após validação. Parar antes da etapa 5.

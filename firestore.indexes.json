@@ -1,1 +1,1 @@
-{"indexes": [], "fieldOverrides": []}
+{"indexes": [{"collectionGroup":"registros_doses","queryScope":"COLLECTION","fields":[{"fieldPath":"id_medicamento","order":"ASCENDING"},{"fieldPath":"cancelado","order":"ASCENDING"},{"fieldPath":"horario_previsto","order":"ASCENDING"}]}], "fieldOverrides": []}

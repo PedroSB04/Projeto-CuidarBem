@@ -4,9 +4,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 import '../application/session_cubit.dart';
 import '../models/usuario_model.dart';
+import 'clinical_service.dart';
 
 class AuthService implements SessionRepository {
-  AuthService(this.auth, this.db, this.functions);
+  AuthService(this.auth, this.db, this.functions, {this.clinical});
+  final ClinicalSession? clinical;
   final FirebaseAuth auth;
   final FirebaseFirestore db;
   final FirebaseFunctions functions;
@@ -19,11 +21,34 @@ class AuthService implements SessionRepository {
     if (!user.emailVerified) {
       return const SessionState(SessionStatus.verifyEmail);
     }
-    final profile = await db
-        .doc('usuarios/${user.uid}')
-        .get(const GetOptions(source: Source.server));
+    DocumentSnapshot<Map<String, dynamic>> profile;
+    try {
+      profile = await db
+          .doc('usuarios/${user.uid}')
+          .get(const GetOptions(source: Source.server));
+    } on FirebaseException catch (error) {
+      if (!['unavailable', 'deadline-exceeded'].contains(error.code) ||
+          clinical == null) {
+        rethrow;
+      }
+      final cached = await (await clinical!.store(user.uid)).read('profile');
+      if (cached == null) rethrow;
+      final model = UsuarioModel.fromMap(user.uid, cached);
+      return SessionState(
+        model.perfil == 'Idoso' ? SessionStatus.idoso : SessionStatus.cuidador,
+        profile: model,
+        message: 'Perfil local. Aguardando o servidor.',
+      );
+    }
     if (!profile.exists) return const SessionState(SessionStatus.chooseProfile);
     final model = UsuarioModel.fromMap(user.uid, profile.data()!);
+    if (clinical != null) {
+      await (await clinical!.store(user.uid)).write('profile', {
+        'id_usuario': model.id,
+        'nome': model.nome,
+        'tipo_perfil': model.perfil,
+      });
+    }
     return SessionState(
       model.perfil == 'Idoso' ? SessionStatus.idoso : SessionStatus.cuidador,
       profile: model,
@@ -97,5 +122,11 @@ class AuthService implements SessionRepository {
     });
   });
   @override
-  Future<void> logout() => auth.signOut();
+  Future<void> logout() async {
+    final user = auth.currentUser;
+    if (user?.emailVerified == true && clinical != null) {
+      await clinical!.beforeLogout(user!.uid);
+    }
+    await auth.signOut();
+  }
 }
