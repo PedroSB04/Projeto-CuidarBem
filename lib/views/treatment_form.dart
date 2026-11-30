@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../application/treatment_dates.dart';
 import '../models/clinical_models.dart';
 import '../services/clinical_service.dart';
 import '../services/firestore_service.dart';
@@ -71,6 +72,7 @@ class _TreatmentFormState extends State<TreatmentForm> {
       message = null;
     });
     try {
+      validateTreatmentDates(fields['inicio']!.text, fields['fim']!.text);
       final data = <String, dynamic>{};
       for (final key in labels.keys) {
         final value = fields[key]!.text.trim();
@@ -111,6 +113,8 @@ class _TreatmentFormState extends State<TreatmentForm> {
         );
       }
       if (mounted) Navigator.pop(context, true);
+    } on FormatException catch (error) {
+      if (mounted) setState(() => message = error.message);
     } catch (_) {
       if (mounted) {
         setState(
