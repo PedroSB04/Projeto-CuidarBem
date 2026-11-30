@@ -29,9 +29,15 @@ class DoseSync {
       }
       try {
         if (operation.isStock) {
-          await transport.stockMovement(operation.data);
+          await transport.stockMovement({
+            ...operation.data,
+            'originActor': operation.actor,
+          });
         } else {
-          await transport.confirm(operation.data);
+          await transport.confirm({
+            ...operation.data,
+            'originActor': operation.actor,
+          });
         }
         await local.mark(operation.id, OperationStatus.processed);
       } on ClinicalFailure catch (error) {

@@ -108,6 +108,8 @@ class _OperationsScreenState extends State<OperationsScreen> {
                     ? 'Movimentação de estoque'
                     : op.data['action'] == 'tomado'
                     ? 'Tomada'
+                    : op.data['action'] == 'adiado'
+                    ? 'Adiamento'
                     : 'Dose não tomada'} — ${switch (op.status) {
                   OperationStatus.pending => 'Pendente',
                   OperationStatus.processed => 'Recebida pelo servidor',

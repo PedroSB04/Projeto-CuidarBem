@@ -9,6 +9,7 @@ import '../application/dose_sync.dart';
 import '../application/session_cubit.dart';
 import '../models/clinical_models.dart';
 import 'clinical_store.dart';
+import 'alarm_coordinator.dart';
 
 class ClinicalService implements DoseTransport {
   ClinicalService(this.auth, this.db, this.functions);
@@ -30,7 +31,10 @@ class ClinicalService implements DoseTransport {
                   timeout: const Duration(seconds: 12),
                 ),
               )
-              .call<Map<String, dynamic>>(data))
+              .call<Map<String, dynamic>>({
+                ...data,
+                'originActor': data['originActor'] ?? currentActor,
+              }))
           .data;
     } on FirebaseFunctionsException catch (error) {
       throw ClinicalFailure(error.code);
@@ -113,12 +117,89 @@ class ClinicalService implements DoseTransport {
 
 /// Uma base por conta; o UID autenticado é revalidado em cada uso e envio.
 class ClinicalSession with WidgetsBindingObserver {
-  ClinicalSession(this.service) {
+  ClinicalSession(this.service, {this.alarms, this.onAlarm}) {
     WidgetsBinding.instance.addObserver(this);
     _timer = Timer.periodic(const Duration(seconds: 20), (_) => synchronize());
+    if (alarms != null) {
+      _alarmTick = Timer.periodic(
+        const Duration(seconds: 1),
+        (_) => _presentDue(),
+      );
+    }
     _authChanges = service.auth.authStateChanges().listen((_) => synchronize());
   }
   final ClinicalService service;
+  final AlarmCoordinator? alarms;
+  final Future<void> Function(ClinicalSession session, String dose)? onAlarm;
+  String? _alarmActor;
+  final Set<String> _shown = {};
+  String? visibleAlarm;
+  Timer? _alarmTick;
+  bool _checking = false;
+  Future<void> updateAlarms() async {
+    final actor = service.currentActor;
+    if (alarms == null || actor == null) return;
+    final local = await store(actor);
+    final profile = await local.read('profile');
+    if (profile?['tipo_perfil'] != 'Idoso') return;
+    final cache = await local.read('elder:$actor');
+    if (cache == null) return;
+    alarms!.native.onOpen = (token) {
+      unawaited(openAlarmToken(token));
+    };
+    await alarms!.reconcile(actor, local, ClinicalSnapshot.fromMap(cache));
+    final launch = alarms!.native.launchToken;
+    if (launch != null) {
+      alarms!.native.launchToken = null;
+      unawaited(openAlarmToken(launch));
+    }
+    await _presentDue();
+  }
+
+  Future<void> _presentDue() async {
+    final actor = service.currentActor;
+    if (_checking ||
+        _disposed ||
+        _loggingOut ||
+        actor == null ||
+        visibleAlarm != null ||
+        onAlarm == null ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
+    _checking = true;
+    try {
+      final local = await store(actor);
+      final entries = await local.read('alarm_registry') ?? {};
+      if (_disposed || _loggingOut || service.currentActor != actor) return;
+      for (final entry in entries.entries) {
+        final value = entry.value as Map;
+        final stamp = value['stamp'] as String?;
+        if (stamp == null) continue;
+        final instant = DateTime.tryParse(value['when'] as String? ?? '');
+        if (instant != null &&
+            !instant.isAfter(DateTime.now()) &&
+            DateTime.now().difference(instant).inMinutes < 2 &&
+            _shown.add('${entry.key}:$stamp')) {
+          unawaited(onAlarm?.call(this, entry.key));
+          break;
+        }
+      }
+    } catch (_) {
+      /* Preservar a fila persistente. */
+    } finally {
+      _checking = false;
+    }
+  }
+
+  Future<void> openAlarmToken(String token) async {
+    final actor = service.currentActor;
+    if (actor == null || alarms == null) return;
+    final local = await store(actor);
+    final id = await alarms!.resolve(local, token);
+    if (id != null) await onAlarm?.call(this, id);
+  }
+
   Timer? _timer;
   StreamSubscription<User?>? _authChanges;
   Future<void>? _sending;
@@ -127,7 +208,32 @@ class ClinicalSession with WidgetsBindingObserver {
   final Map<String, Future<EncryptedClinicalStore>> _stores = {};
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(synchronize());
+    if (state == AppLifecycleState.resumed) unawaited(_resume());
+  }
+
+  Future<void> _resume() async {
+    try {
+      await _sending;
+      final actor = service.currentActor;
+      if (actor != null && alarms != null) {
+        final local = await store(actor);
+        final entries = await local.read('alarm_registry');
+        if (entries != null) {
+          for (final value in entries.values) {
+            final date = DateTime.tryParse(
+              (value as Map)['when'] as String? ?? '',
+            );
+            if (date != null && date.isAfter(DateTime.now())) {
+              value.remove('stamp');
+            }
+          }
+          await local.write('alarm_registry', entries);
+        }
+      }
+      await synchronize();
+    } catch (_) {
+      /* Dados e fila preservados; a interface informa o estado. */
+    }
   }
 
   void draining(Future<void> close) {
@@ -148,9 +254,40 @@ class ClinicalSession with WidgetsBindingObserver {
       _sending ??= _synchronize().whenComplete(() => _sending = null);
   Future<void> _synchronize() async {
     final actor = service.currentActor;
-    if (actor == null || _loggingOut || _disposed) return;
+    if (_loggingOut || _disposed) return;
     try {
+      if (alarms != null && _alarmActor != actor) {
+        await alarms!.native.initialize();
+        await alarms!.native.cancelAll();
+        _alarmActor = actor;
+        if (actor != null) {
+          final local = await store(actor);
+          final entries = await local.read('alarm_registry');
+          if (entries != null) {
+            for (final value in entries.values) {
+              (value as Map).remove('stamp');
+            }
+            await local.write('alarm_registry', entries);
+          }
+        }
+      }
+      if (actor == null) return;
+      await updateAlarms();
       await DoseSync(actor, await store(actor), service).sync();
+      final local = await store(actor);
+      if (alarms != null &&
+          (await local.read('profile'))?['tipo_perfil'] == 'Idoso') {
+        try {
+          final snapshot = await service.fetch(actor);
+          await local.write('elder:$actor', snapshot.toMap());
+        } on ClinicalFailure catch (e) {
+          if (e.code == 'permission-denied') {
+            await local.remove('elder:$actor');
+            await alarms?.native.cancelAll();
+          }
+        }
+      }
+      await updateAlarms();
     } catch (_) {
       /* A fila permanece no armazenamento seguro. */
     }
@@ -185,6 +322,7 @@ class ClinicalSession with WidgetsBindingObserver {
           'Há ações pendentes ou rejeitadas. Abra Tratamentos e doses para sincronizar ou revisar antes de sair.',
         );
       }
+      await alarms?.native.cancelAll();
       await local.database.delete('cache');
       await local.close();
       _stores.remove(actor);
@@ -196,6 +334,7 @@ class ClinicalSession with WidgetsBindingObserver {
   Future<void> dispose() async {
     _disposed = true;
     _timer?.cancel();
+    _alarmTick?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     await _authChanges?.cancel();
     await _sending;

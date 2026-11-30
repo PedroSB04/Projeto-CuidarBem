@@ -10,6 +10,7 @@ import '../services/clinical_service.dart';
 import '../services/firestore_service.dart';
 import 'accessible_scroll_view.dart';
 import 'treatment_form.dart';
+import 'idoso/alarme_modal.dart';
 
 class ClinicalScreen extends StatefulWidget {
   const ClinicalScreen({
@@ -56,6 +57,7 @@ class _ClinicalScreenState extends State<ClinicalScreen>
         widget.elder,
         local,
         widget.session.service,
+        onLocalChange: widget.session.updateAlarms,
       );
       setState(() {
         cubit = next;
@@ -279,9 +281,49 @@ class _ClinicalScreenState extends State<ClinicalScreen>
                           'Última atualização: ${snapshot.receivedAt.toLocal()}. Horários das doses usam o fuso indicado.',
                         ),
                       const Text(
-                        'Doses futuras são renovadas ao atualizar. Os alarmes serão integrados na próxima etapa.',
+                        'Abra os lembretes para conferir as permissões e o período preparado neste aparelho.',
                       ),
                       button('Sincronizar e atualizar', cubit!.refresh),
+                      if (!widget.canManage) ...[
+                        Text(
+                          widget.session.alarms?.status ?? 'Serviço de lembretes indisponível neste ambiente.',
+                        ),
+                        if (widget.session.alarms?.horizon != null)
+                          Text(
+                            'Lembretes preparados até ${widget.session.alarms!.horizon!.toLocal()}. Abra o aplicativo para renovar.',
+                          ),
+                        button('Autorizar notificações', () async {
+                          await widget.session.alarms?.native
+                              .requestNotifications();
+                          await widget.session.updateAlarms();
+                          if (mounted) setState(() {});
+                        }),
+                        button('Autorizar precisão no Android', () async {
+                          await widget.session.alarms?.native.requestExact();
+                          await widget.session.updateAlarms();
+                          if (mounted) setState(() {});
+                        }),
+                        button('Preparar lembretes neste aparelho', () async {
+                          await widget.session.updateAlarms();
+                          if (mounted) setState(() {});
+                        }),
+                        button('Ativar destaque na tela bloqueada', () async {
+                          await widget.session.alarms?.native
+                              .requestFullScreen();
+                          await cubit!.local.write('alarm_settings', {
+                            'full_screen': true,
+                          });
+                          await widget.session.updateAlarms();
+                          if (mounted) setState(() {});
+                        }),
+                        button('Usar apenas notificação padrão', () async {
+                          await cubit!.local.write('alarm_settings', {
+                            'full_screen': false,
+                          });
+                          await widget.session.updateAlarms();
+                          if (mounted) setState(() {});
+                        }),
+                      ],
                       if (state.message != null)
                         Semantics(
                           liveRegion: true,
@@ -302,6 +344,8 @@ class _ClinicalScreenState extends State<ClinicalScreen>
                               ? 'Movimentação de estoque'
                               : op.data['action'] == 'tomado'
                               ? 'Tomada'
+                              : op.data['action'] == 'adiado'
+                              ? 'Adiamento'
                               : 'Dose ignorada'}: ${op.status == OperationStatus.pending ? 'Pendente de confirmação do servidor' : 'Rejeitada pelo servidor; ação não confirmada'}.',
                         ),
                         if (op.status == OperationStatus.rejected)
@@ -384,6 +428,7 @@ class _ClinicalScreenState extends State<ClinicalScreen>
                             !state.operations.any(
                               (o) =>
                                   o.dose == dose['id'] &&
+                                  o.data['action'] != 'adiado' &&
                                   [
                                     OperationStatus.pending,
                                     OperationStatus.rejected,
@@ -425,6 +470,24 @@ class _ClinicalScreenState extends State<ClinicalScreen>
                             },
                           ),
                         ],
+                        if (!widget.canManage &&
+                            dose['cancelado'] != true &&
+                            !['tomado', 'ignorado'].contains(dose['status']))
+                          button(
+                            'Abrir lembrete de ${dose['nome_remedio']} em ${dose['horario_local']}',
+                            () async {
+                              await Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(
+                                  builder: (_) => AlarmeModal(
+                                    session: widget.session,
+                                    dose: dose['id'] as String,
+                                  ),
+                                ),
+                              );
+                              await cubit!.refresh();
+                            },
+                          ),
                         const Divider(),
                       ],
                       if (current > 0)

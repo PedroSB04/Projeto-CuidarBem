@@ -8,6 +8,7 @@ import '../services/clinical_service.dart';
 import '../services/firestore_service.dart';
 import 'dose_sync.dart';
 import 'session_cubit.dart';
+import 'alarm_plan.dart';
 
 class ClinicalState {
   const ClinicalState({
@@ -24,12 +25,18 @@ class ClinicalState {
 }
 
 class ClinicalCubit extends Cubit<ClinicalState> {
-  ClinicalCubit(this.actor, this.elder, this.local, this.service)
-    : super(const ClinicalState()) {
+  ClinicalCubit(
+    this.actor,
+    this.elder,
+    this.local,
+    this.service, {
+    this.onLocalChange,
+  }) : super(const ClinicalState()) {
     sync = DoseSync(actor, local, service);
     _timer = Timer.periodic(const Duration(seconds: 30), (_) => refresh());
   }
   final String actor, elder;
+  final Future<void> Function()? onLocalChange;
   final ClinicalStore local;
   final ClinicalService service;
   late final DoseSync sync;
@@ -89,6 +96,11 @@ class ClinicalCubit extends Cubit<ClinicalState> {
       if (_disposing || service.currentActor != actor) return;
       await local.write('elder:$elder', snapshot.toMap());
       online = true;
+      try {
+        await onLocalChange?.call();
+      } catch (_) {
+        message = 'Dados atualizados. Não foi possível preparar os lembretes; confira as permissões.';
+      }
     } on ClinicalFailure catch (error) {
       if (error.code == 'permission-denied') {
         await local.remove('elder:$elder');
@@ -114,11 +126,32 @@ class ClinicalCubit extends Cubit<ClinicalState> {
     }
   }
 
-  Future<void> confirm(String dose, String action, String reason) async {
+  Future<void>? _action;
+  Future<void> confirm(String dose, String action, String reason) => _action ??=
+      _confirm(dose, action, reason).whenComplete(() => _action = null);
+  Future<void> _confirm(String dose, String action, String reason) async {
     if (service.currentActor != actor) {
       throw const SafeFailure('Entre novamente na conta de origem.');
     }
     final id = operationId();
+    int? snooze;
+    if (action == 'adiado') {
+      final record = state.snapshot?.doses
+          .where((d) => d['id'] == dose)
+          .firstOrNull;
+      if (record == null) {
+        throw const SafeFailure('Atualize a dose antes de adiar.');
+      }
+      try {
+        snooze = nextSnooze(
+          record,
+          await local.operations(),
+          DateTime.now().toUtc(),
+        );
+      } on FormatException catch (e) {
+        throw SafeFailure(e.message);
+      }
+    }
     try {
       await local.enqueue(
         DoseOperation(
@@ -131,6 +164,7 @@ class ClinicalCubit extends Cubit<ClinicalState> {
             'action': action,
             'declaredAt': DateTime.now().toUtc().toIso8601String(),
             'reason': reason,
+            'snoozeNumber': ?snooze,
           },
         ),
       );
@@ -149,6 +183,19 @@ class ClinicalCubit extends Cubit<ClinicalState> {
               'Ação salva neste aparelho. Aguardando confirmação do servidor.',
         ),
       );
+    }
+    try {
+      await onLocalChange?.call();
+    } catch (_) {
+      if (!isClosed) {
+        emit(
+          ClinicalState(
+            snapshot: state.snapshot,
+            operations: await local.operations(),
+            message: 'Ação salva. Não foi possível atualizar os lembretes; confira as permissões e tente prepará-los novamente.',
+          ),
+        );
+      }
     }
     unawaited(refresh());
   }
@@ -172,6 +219,7 @@ class ClinicalCubit extends Cubit<ClinicalState> {
     _disposing = true;
     _timer?.cancel();
     await _events?.cancel();
+    await _action;
     await _refreshing;
     return super.close();
   }

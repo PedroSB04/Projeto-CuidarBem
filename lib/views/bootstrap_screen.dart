@@ -7,6 +7,9 @@ import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
 import '../services/firebase_environment.dart';
 import '../services/clinical_service.dart';
+import '../services/notification_service.dart';
+import '../services/alarm_coordinator.dart';
+import 'idoso/alarme_modal.dart';
 import 'session_screen.dart';
 import 'app_theme.dart';
 
@@ -14,11 +17,15 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 
+final appNavigator = GlobalKey<NavigatorState>();
+bool alarmRouteOpen = false;
+
 class CuidarBemApp extends StatelessWidget {
   const CuidarBemApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'CuidarBem',
+    navigatorKey: appNavigator,
     debugShowCheckedModeBanner: false,
     locale: const Locale('pt', 'BR'),
     supportedLocales: const [Locale('pt', 'BR')],
@@ -35,6 +42,21 @@ class CuidarBemApp extends StatelessWidget {
                 FirebaseFirestore.instanceFor(app: applicationFirebaseApp),
                 FirebaseFunctions.instanceFor(app: applicationFirebaseApp),
               ),
+              alarms: AlarmCoordinator(NotificationService()),
+              onAlarm: (session, dose) async {
+                final nav = appNavigator.currentState;
+                if (nav == null || alarmRouteOpen) return;
+                alarmRouteOpen = true;
+                try {
+                  await nav.push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AlarmeModal(session: session, dose: dose),
+                    ),
+                  );
+                } finally {
+                  alarmRouteOpen = false;
+                }
+              },
             ),
             child: BlocProvider(
               create: (context) => SessionCubit(

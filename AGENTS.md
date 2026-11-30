@@ -3,7 +3,7 @@
 ## Escopo e precedência
 - `prompt.md` é a especificação original: preservar seu conteúdo byte a byte.
 - As decisões aprovadas na conversa e registradas em `docs/DECISOES_TECNICAS.md` prevalecem sobre divergências do prompt.
-- Executar as etapas em ordem. Etapas 0/1/2/3 autorizadas; etapa 4 autorizada em 29/11/2026. Etapa 5 aguarda autorização.
+- Executar as etapas em ordem. Etapas 0/1/2/3/4 autorizadas; etapa 5 autorizada em 30/11/2026. Etapa 6 aguarda autorização.
 - Não apresentar protótipos, testes locais ou mocks como aplicativo final ou homologação em dispositivos.
 
 ## Arquitetura

@@ -1,7 +1,7 @@
 # Plano de implementação aprovado — CuidarBem
 
 Data de início: 24/11/2026. Especificação original: `../prompt.md`.
-Autorização vigente: etapas 0/1/2/3 e etapa 4, autorizada em 29/11/2026. Etapa 5 aguarda nova autorização.
+Autorização vigente: etapas 0/1/2/3/4 e etapa 5, autorizada em 30/11/2026. Etapa 6 aguarda nova autorização. Prioridade do MVP em 04/12: Android USB; nuvem independente é adicional e depende de configuração/autorização externa.
 
 ## Restrições vigentes
 - Aplicativo comunitário, sem autorização para habilitar faturamento, serviços pagos, deploy ou publicação.

@@ -26,6 +26,28 @@ before(async () => {
   await db.doc('vinculos/clinic-elder~clinic-care').set({id_idoso: 'clinic-elder', id_cuidador: 'clinic-care', status: 'ativo'});
 });
 after(async () => deleteApp(app));
+test('CT-06: adiamento idempotente limita duas acoes e preserva prazo e auditoria', async () => {
+  const {medId,doses}=await fixture();
+  await assert.rejects(service.confirmDose(req('clinic-elder',confirmation(doses[0],{action:'adiado',snoozeNumber:1}))),{code:'failed-precondition'});
+  await doses[0].ref.update({horario_previsto:Timestamp.fromMillis(clock-1200000)});
+  const data=confirmation(doses[0],{action:'adiado',snoozeNumber:1});
+  const result=await service.confirmDose(req('clinic-elder',data));
+  assert.equal(result.adiado_ate,clock+900000); assert.equal(result.prazo_atraso,clock+1800000);
+  assert.deepEqual(await service.confirmDose(req('clinic-elder',data)),result);
+  await service.confirmDose(req('clinic-elder',{...data,opId:id(),snoozeNumber:2}));
+  await assert.rejects(service.confirmDose(req('clinic-elder',{...data,opId:id(),snoozeNumber:2})),{code:'failed-precondition'});
+  assert.equal((await db.doc(`idosos/clinic-elder/medicamentos/${medId}`).get()).data().estoque_milesimos,1500);
+  await service.confirmDose(req('clinic-elder',confirmation(doses[0])));
+  await assert.rejects(service.confirmDose(req('clinic-elder',{...data,opId:id(),snoozeNumber:2})),{code:'failed-precondition'});
+});
+test('CT-06: adiar depois de atrasado preserva alerta existente', async () => {
+  const {doses}=await fixture();
+  await doses[0].ref.update({horario_previsto:Timestamp.fromMillis(clock-3600000),status:'atrasado',alerta_criado_em:Timestamp.fromMillis(clock-1000)});
+  const result=await service.confirmDose(req('clinic-elder',confirmation(doses[0],{action:'adiado',snoozeNumber:1})));
+  assert.equal(result.status,'atrasado');
+  const dose=(await doses[0].ref.get()).data();
+  assert.equal(dose.status,'atrasado'); assert.equal(dose.alerta_criado_em.toMillis(),clock-1000);
+});
 test('CT-03: cria ocorrencias, renova sem duplicar, edita preservando historico e arquiva', async () => {
   const {medId, doses} = await fixture(); assert.equal(doses.length, 14);
   const data = {elder: 'clinic-elder', medId, expectedVersion: 1};
@@ -45,6 +67,7 @@ test('CT-05: duas sessoes e opIds distintos baixam estoque uma unica vez', async
   const data = confirmation(doses[0]);
   await Promise.all([service.confirmDose(req('clinic-elder', data)), service.confirmDose(req('clinic-care', {...data, opId: id(), reason: 'Confirmacao assistida'}))]);
   await service.confirmDose(req('clinic-elder', {...data}));
+  await service.confirmDose(req('clinic-elder', {...data,originActor:'clinic-elder'}));
   const med = (await db.doc(`idosos/clinic-elder/medicamentos/${medId}`).get()).data();
   assert.equal(med.estoque_milesimos, 1000);
   assert.equal((await db.collection('idosos/clinic-elder/movimentos_estoque').where('id_medicamento','==',medId).get()).size, 2);
@@ -89,4 +112,11 @@ test('limite clinico do servidor bloqueia abuso antes de gravar dados de saude',
   const medId=id();
   await assert.rejects(service.saveTreatment(req('limited-care',{elder:'clinic-elder',medId,expectedVersion:0,treatment:plan()})),{code:'resource-exhausted'});
   assert.equal((await db.doc(`idosos/clinic-elder/medicamentos/${medId}`).get()).exists,false);
+});
+test('troca de sessao durante envio nao atribui operacao a outro usuario',async()=>{
+  const {medId,doses}=await fixture();
+  await assert.rejects(service.confirmDose(req('clinic-care',confirmation(doses[0],{reason:'Assistida',originActor:'clinic-elder'}))),{code:'unauthenticated'});
+  await assert.rejects(service.stockMovement(req('clinic-care',{elder:'clinic-elder',medId,opId:id(),delta:500,reason:'Reposicao',originActor:'clinic-elder'})),{code:'unauthenticated'});
+  assert.equal((await db.doc(`idosos/clinic-elder/medicamentos/${medId}`).get()).data().estoque_milesimos,1500);
+  assert.equal((await doses[0].ref.get()).data().status,'pendente');
 });

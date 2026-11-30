@@ -72,6 +72,7 @@ class DoseOperation {
   DoseOperation withStatus(OperationStatus value) =>
       DoseOperation(actor: actor, id: id, data: data, status: value);
   Map<String, Object?> toRow() => {
+    'kind': data['action'] == 'adiado' ? 'snooze' : 'confirm',
     'id': id,
     'actor': actor,
     'elder': elder,

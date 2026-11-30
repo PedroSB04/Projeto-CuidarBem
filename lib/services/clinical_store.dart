@@ -46,16 +46,27 @@ class EncryptedClinicalStore implements ClinicalStore {
     final db = await sql.openDatabase(
       path,
       password: key,
-      version: 1,
+      version: 2,
+      onUpgrade: (db, old, next) async {
+        if (old < 2) {
+          await db.execute(
+            "ALTER TABLE operations ADD COLUMN kind TEXT NOT NULL DEFAULT 'confirm'",
+          );
+          await db.execute('DROP INDEX pending_dose');
+          await db.execute(
+            "CREATE UNIQUE INDEX pending_dose ON operations(elder,dose) WHERE status IN ('pending','rejected') AND kind != 'snooze'",
+          );
+        }
+      },
       onCreate: (db, _) async {
         await db.execute(
           'CREATE TABLE cache (id TEXT PRIMARY KEY, body TEXT NOT NULL)',
         );
         await db.execute(
-          'CREATE TABLE operations (id TEXT PRIMARY KEY, actor TEXT NOT NULL, elder TEXT NOT NULL, dose TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL)',
+          "CREATE TABLE operations (id TEXT PRIMARY KEY, actor TEXT NOT NULL, elder TEXT NOT NULL, dose TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL, kind TEXT NOT NULL DEFAULT 'confirm')",
         );
         await db.execute(
-          "CREATE UNIQUE INDEX pending_dose ON operations(elder,dose) WHERE status IN ('pending','rejected')",
+          "CREATE UNIQUE INDEX pending_dose ON operations(elder,dose) WHERE status IN ('pending','rejected') AND kind != 'snooze'",
         );
       },
     );
@@ -95,7 +106,29 @@ class EncryptedClinicalStore implements ClinicalStore {
   @override
   Future<void> enqueue(DoseOperation operation) async {
     if (operation.actor != actor) throw StateError('Conta divergente.');
-    await database.insert('operations', operation.toRow());
+    await database.transaction((tx) async {
+      if (operation.data['action'] == 'adiado') {
+        final rows = await tx.query(
+          'operations',
+          where: 'elder = ? AND dose = ? AND kind = ? AND status IN (?,?)',
+          whereArgs: [
+            operation.elder,
+            operation.dose,
+            'snooze',
+            'pending',
+            'processed',
+          ],
+        );
+        if (rows
+            .map(DoseOperation.fromRow)
+            .any(
+              (o) => o.data['snoozeNumber'] == operation.data['snoozeNumber'],
+            )) {
+          throw StateError('Adiamento já registrado.');
+        }
+      }
+      await tx.insert('operations', operation.toRow());
+    });
   }
 
   @override

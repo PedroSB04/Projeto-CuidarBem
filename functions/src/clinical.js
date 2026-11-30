@@ -4,7 +4,10 @@ const {Timestamp} = require('firebase-admin/firestore');
 const {identity, uid, fields, hash} = require('./identity');
 const {integer, text, treatment, windowOccurrences} = require('./treatment-policy');
 const fail = (message) => { throw new HttpsError('failed-precondition', message); };
-const fingerprintOf = (data) => hash(JSON.stringify(Object.keys(data).sort().map((key) => [key, data[key]])));
+const fingerprintOf = (data) => hash(JSON.stringify(Object.keys(data).filter((key)=>key!=='originActor').sort().map((key) => [key, data[key]])));
+function origin(data,actor) {
+  if(data.originActor !== undefined && data.originActor !== actor) throw new HttpsError('unauthenticated','Entre na conta de origem para enviar esta operacao.');
+}
 function identifier(value) {
   if (typeof value !== 'string' || !/^[a-f0-9]{32}$/.test(value)) throw new HttpsError('invalid-argument', 'Identificador invalido.');
   return value;
@@ -39,7 +42,8 @@ function createClinicalService(db, now = Date.now) {
   }
   async function save(request, mode) {
     const actor = identity(request), data = request.data;
-    fields(data, mode === 'save' ? ['elder', 'medId', 'expectedVersion', 'treatment'] : ['elder', 'medId', 'expectedVersion']);
+    fields(data, mode === 'save' ? ['elder', 'medId', 'expectedVersion', 'treatment','originActor'] : ['elder', 'medId', 'expectedVersion','originActor']);
+    origin(data,actor);
     const elder = uid(data.elder), id = identifier(data.medId);
     const expected = integer(data.expectedVersion);
     const desired = mode === 'save' ? treatment(data.treatment) : null;
@@ -82,7 +86,8 @@ function createClinicalService(db, now = Date.now) {
     saveTreatment: (r) => save(r, 'save'), archiveTreatment: (r) => save(r, 'archive'), refreshDoseWindow: (r) => save(r, 'refresh'),
     async stockMovement(request) {
       const actor = identity(request), data = request.data;
-      fields(data, ['elder','medId','opId','delta','reason']);
+      fields(data, ['elder','medId','opId','delta','reason','originActor']);
+      origin(data,actor);
       const elder = uid(data.elder), id = identifier(data.medId), opId = identifier(data.opId);
       integer(data.delta, -1000000000); if (data.delta === 0) fail('Informe uma quantidade diferente de zero.');
       const reason = text(data.reason, 200);
@@ -103,12 +108,15 @@ function createClinicalService(db, now = Date.now) {
     },
     async confirmDose(request) {
       const actor = identity(request), data = request.data;
-      fields(data, ['elder','doseId','opId','action','declaredAt','reason']);
+      fields(data, ['elder','doseId','opId','action','declaredAt','reason','snoozeNumber','originActor']);
+      origin(data,actor);
       const elder = uid(data.elder), opId = identifier(data.opId);
-      if (typeof data.doseId !== 'string' || !/^[a-f0-9]{64}$/.test(data.doseId) || !['tomado','ignorado'].includes(data.action)) throw new HttpsError('invalid-argument', 'Acao invalida.');
+      if (typeof data.doseId !== 'string' || !/^[a-f0-9]{64}$/.test(data.doseId) || !['tomado','ignorado','adiado'].includes(data.action)) throw new HttpsError('invalid-argument', 'Acao invalida.');
       const declared = typeof data.declaredAt === 'string' && /Z$/.test(data.declaredAt) ? Date.parse(data.declaredAt) : NaN;
       if (!Number.isFinite(declared) || declared < -62135596800000 || declared > 253402300799999) throw new HttpsError('invalid-argument', 'Instante UTC invalido.');
-      const reason = text(data.reason, 200, actor === elder && data.action === 'tomado');
+      const reason = text(data.reason, 200, actor === elder && ['tomado','adiado'].includes(data.action));
+      if (data.action === 'adiado') integer(data.snoozeNumber, 1, 2);
+      else if (data.snoozeNumber !== undefined) throw new HttpsError('invalid-argument', 'Campos incompatíveis com a ação.');
       await limit(actor);
       return db.runTransaction(async (tx) => {
         await authorize(tx, actor, elder);
@@ -117,6 +125,16 @@ function createClinicalService(db, now = Date.now) {
         if (op.exists) { if (op.data().autor_uid !== actor || op.data().fingerprint !== fingerprint) fail('Operacao reutilizada com dados diferentes.'); return op.data().result; }
         const doseRef = db.doc(`idosos/${elder}/registros_doses/${data.doseId}`), dose = (await tx.get(doseRef)).data();
         if (!dose || dose.cancelado) fail('Dose cancelada ou indisponivel. Revise a acao local.');
+        if (data.action === 'adiado') {
+          if (!['pendente','adiado','atrasado'].includes(dose.status) || data.snoozeNumber !== (dose.numero_adiamentos || 0) + 1 || declared < dose.horario_previsto.toMillis() || declared > now() + 120000 || now() < dose.horario_previsto.toMillis()) fail('Adiamento indisponivel. Atualize a dose.');
+          const until = Math.min(declared, now()) + 900000;
+          const deadline = Math.max(dose.horario_previsto.toMillis() + 1800000, until + 900000);
+          tx.update(doseRef, {status: dose.status === 'atrasado' ? 'atrasado' : 'adiado', numero_adiamentos: data.snoozeNumber, adiado_ate: Timestamp.fromMillis(until), prazo_atraso: Timestamp.fromMillis(deadline), versao: dose.versao + 1});
+          tx.create(db.collection(`idosos/${elder}/auditoria`).doc(), {acao:'adiar', id_registro:data.doseId, autor_uid:actor, declarado_em:Timestamp.fromMillis(declared), recebido_em:Timestamp.fromMillis(now()), motivo:reason});
+          const result = {ok:true, status:dose.status === 'atrasado' ? 'atrasado' : 'adiado', adiado_ate:until, prazo_atraso:deadline};
+          tx.create(opRef, {autor_uid:actor,fingerprint,result,recebido_em:Timestamp.fromMillis(now())});
+          return result;
+        }
         if (['tomado','ignorado'].includes(dose.status)) {
           if (dose.status !== data.action) fail('Dose ja finalizada com outra acao.');
           const result = {ok: true, repetida: true, status: dose.status};

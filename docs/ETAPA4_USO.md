@@ -42,7 +42,7 @@ As contas do ambiente local são separadas das contas reais. Cadastre/verifique 
 - A chave do banco fica no Keystore/Keychain, sem recuperação automática destrutiva se ela faltar. Falha de armazenamento impede registrar a ação e é mostrada ao usuário. Backup Android desativado; reinstalação/migração e iOS precisam de validação específica.
 - Cache offline já entregue não pode ser apagado remotamente enquanto o aparelho estiver desconectado. Ao receber recusa de acesso, o aplicativo remove o cache clínico afetado e mantém a informação da rejeição na fila privada.
 
-A consulta da tela cobre os últimos 30 dias e as próximas ocorrências disponíveis, com páginas de 10. O histórico completo permanece no servidor para o painel da etapa 6. Alarmes, adiamento, áudio e TTS ainda pertencem à etapa 5.
+A consulta da tela cobre os últimos 30 dias e as próximas ocorrências disponíveis, com páginas de 10. O histórico completo permanece no servidor para o painel da etapa 6. Para alarmes, adiamento, áudio e TTS implementados na etapa seguinte, consulte [ETAPA5_USO.md](ETAPA5_USO.md).
 
 ## Configurações externas
 
