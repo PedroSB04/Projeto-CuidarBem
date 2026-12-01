@@ -2,9 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 /// Botões visíveis permitem percorrer conteúdo ampliado sem depender de gestos.
 class AccessibleScrollView extends StatefulWidget {
-  const AccessibleScrollView({required this.child, this.padding, super.key});
+  const AccessibleScrollView({
+    required this.child,
+    this.padding,
+    this.title,
+    this.showBack = false,
+    super.key,
+  });
   final Widget child;
   final EdgeInsetsGeometry? padding;
+  final String? title;
+  final bool showBack;
   @override
   State<AccessibleScrollView> createState() => _AccessibleScrollViewState();
 }
@@ -35,12 +43,39 @@ class _AccessibleScrollViewState extends State<AccessibleScrollView> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      if (widget.showBack)
+        Semantics(
+          label: 'Voltar à tela anterior',
+          container: true,
+          button: true,
+          excludeSemantics: true,
+          onTap: () => Navigator.maybePop(context),
+          child: TextButton(
+            onPressed: () => Navigator.maybePop(context),
+            child: const ExcludeSemantics(child: Text('Voltar')),
+          ),
+        ),
       Expanded(
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           controller: controller,
           padding: widget.padding,
-          child: widget.child,
+          child: widget.title == null
+              ? widget.child
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        widget.title!,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    widget.child,
+                  ],
+                ),
         ),
       ),
       Row(
@@ -48,6 +83,10 @@ class _AccessibleScrollViewState extends State<AccessibleScrollView> {
           Expanded(
             child: Semantics(
               label: 'Rolar para cima',
+              container: true,
+              button: true,
+              excludeSemantics: true,
+              onTap: () => move(-1),
               child: Tooltip(
                 message: 'Rolar para cima',
                 child: FilledButton.tonal(
@@ -61,6 +100,10 @@ class _AccessibleScrollViewState extends State<AccessibleScrollView> {
           Expanded(
             child: Semantics(
               label: 'Rolar para baixo',
+              container: true,
+              button: true,
+              excludeSemantics: true,
+              onTap: () => move(1),
               child: Tooltip(
                 message: 'Rolar para baixo',
                 child: FilledButton.tonal(

@@ -3,7 +3,7 @@
 ## Escopo e precedência
 - `prompt.md` é a especificação original: preservar seu conteúdo byte a byte.
 - As decisões aprovadas na conversa e registradas em `docs/DECISOES_TECNICAS.md` prevalecem sobre divergências do prompt.
-- Executar as etapas em ordem. Etapa 7 autorizada em 01/12/2026: consultas/exames/jejum. Etapa 8 exige nova autorização. Usuário escolheu manter o plano original/backend local após avaliar Spark; não implementar alternativas A/B. Faturamento e publicação continuam sem autorização.
+- Executar as etapas em ordem. Etapa 8 autorizada em 01/12/2026 após sucesso manual da etapa 7: SOS e acessibilidade Android finais. Etapa 9 (estabilização/entrega) permanece separada. Usuário escolheu manter o plano original/backend local após avaliar Spark; não implementar alternativas A/B. Faturamento e publicação continuam sem autorização.
 - Em 30/11/2026 o usuário autorizou reorganizar a interface antes da etapa 6, preservando funcionalidades e contratos do servidor. Não antecipar funcionalidades ainda não implementadas com botões fictícios.
 - Não apresentar protótipos, testes locais ou mocks como aplicativo final ou homologação em dispositivos.
 

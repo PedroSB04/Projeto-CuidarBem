@@ -9,7 +9,9 @@ const {getAuth}=require('firebase-admin/auth');
 test('CT-09 HTTP: token Auth real do emulador salva/cancela e recusa chamada anonima',async()=>{
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST?.endsWith(':8180'));
   assert.ok(process.env.FIREBASE_AUTH_EMULATOR_HOST?.endsWith(':9199'));
-  const project='demo-cuidarbem-etapa7',app=initializeApp({projectId:project},'agenda-http');
+  const project=process.env.GCLOUD_PROJECT || 'demo-cuidarbem-etapa7';
+  assert.ok(project.startsWith('demo-'));
+  const app=initializeApp({projectId:project},'agenda-http');
   try {
     const auth=getAuth(app),db=getFirestore(app),email='agenda-http@example.test',password='Fixture-local-apenas-1234!';
     const user=await auth.createUser({email,password,emailVerified:true});

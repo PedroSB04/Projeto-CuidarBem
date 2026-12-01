@@ -134,9 +134,14 @@ function createIdentityService(db, now = Date.now) {
         const snapshot = await tx.get(ref);
         const link = snapshot.data();
         if (!link || ![link.id_idoso, link.id_cuidador].includes(id)) throw new HttpsError('permission-denied', 'Vinculo indisponivel.');
+        const contactRef=db.doc(`idosos/${link.id_idoso}/configuracoes/emergencia`);
+        const contact=(await tx.get(contactRef)).data();
         if (link.status === 'ativo') {
           tx.update(ref, {status: 'revogado', revogado_por: id, revogado_em: Timestamp.fromMillis(now())});
           tx.create(db.collection('_audit').doc(), {action: 'link-revoked', pair, actor: id, at: Timestamp.fromMillis(now())});
+          if(contact?.ativo && contact.cuidador_uid===link.id_cuidador) {
+            tx.set(contactRef,{id_idoso:link.id_idoso,ativo:false,cuidador_uid:null,nome:null,telefone:null,versao:contact.versao+1,autor_uid:id,atualizado_em:Timestamp.fromMillis(now())});
+          }
         }
         return {ok: true};
       });

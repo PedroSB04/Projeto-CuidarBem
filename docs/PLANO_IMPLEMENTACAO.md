@@ -1,11 +1,11 @@
 # Plano de implementação aprovado — CuidarBem
 
 Data de início: 24/11/2026. Especificação original: `../prompt.md`.
-Autorização vigente: etapas 0–7; etapa 7 autorizada em 01/12/2026. Etapa 8 exige nova autorização. Entrega em 04/12/2026: protótipo/APK Android, com iOS como evolução futura. Decisão vigente: arquitetura original e backend local; alternativas Spark não aprovadas. Nuvem e comunicação entre Androids pela internet ficam como evolução futura, sem afirmar que foram implementadas.
+Autorização vigente: etapas 0–8; etapa 8 autorizada em 01/12/2026 após confirmação manual da etapa 7. Plano da etapa: [ETAPA8_PLANO.md](ETAPA8_PLANO.md). Etapa 9 continua separada. Entrega em 04/12/2026: protótipo/APK Android, com iOS como evolução futura. Decisão vigente: arquitetura original e backend local; alternativas Spark não aprovadas. Nuvem e comunicação entre Androids pela internet ficam como evolução futura, sem afirmar que foram implementadas.
 
 ## Decisão final e execução em 01/12/2026
 - Usuário escolheu manter plano original/backend local após avaliação de alternativas. Não implementar processador Spark nem cliente com mutações diretas. Revisão acadêmica de 30/11 abaixo é histórica e foi superada nesta decisão.
-- Etapa 7 segue [ETAPA7_PLANO.md](ETAPA7_PLANO.md). Etapas 8/9 continuam pendentes. Preservar código existente e testes; não implantar nuvem nem habilitar faturamento.
+- Etapas 7/8 implementadas conforme [ETAPA7_PLANO.md](ETAPA7_PLANO.md) e [ETAPA8_PLANO.md](ETAPA8_PLANO.md), com pendências físicas explícitas nos relatórios. Etapa 9 continua pendente de autorização. Preservar código existente e testes; não implantar nuvem nem habilitar faturamento.
 - Na entrega, documentar execução opcional em emulador Android externo do avaliador, incluindo requisitos de máquina, arquitetura do APK e servidores locais. Isso não autoriza instalar AVD aqui nem comprova ensaio em emulador.
 
 ## Revisão acadêmica de 30/11/2026

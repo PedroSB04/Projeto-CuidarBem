@@ -18,6 +18,10 @@ service cloud.firestore {
       allow get: if verified() && request.auth.uid == id;
       allow list, write: if false;
     }
+    match /idosos/{elder}/configuracoes/emergencia {
+      allow read: if clinicalAccess(elder);
+      allow write: if false;
+    }
     match /vinculos/{id} {
       allow read: if verified() && (resource.data.id_idoso == request.auth.uid || resource.data.id_cuidador == request.auth.uid);
       allow write: if false;

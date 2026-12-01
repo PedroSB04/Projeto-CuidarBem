@@ -107,15 +107,17 @@ class _OperationsScreenState extends State<OperationsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Sincronização'),
-      toolbarHeight: (MediaQuery.textScalerOf(context).scale(22) * 2.5).clamp(
-        56,
-        double.infinity,
-      ),
-    ),
+    appBar: needsReadableHeading(context)
+        ? null
+        : AppBar(
+            title: const Text('Sincronização'),
+            toolbarHeight: (MediaQuery.textScalerOf(context).scale(22) * 2.5)
+                .clamp(56, double.infinity),
+          ),
     body: SafeArea(
       child: AccessibleScrollView(
+        title: needsReadableHeading(context) ? 'Sincronização' : null,
+        showBack: needsReadableHeading(context),
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

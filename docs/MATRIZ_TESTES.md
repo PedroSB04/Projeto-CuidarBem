@@ -35,9 +35,9 @@ Resultados executados em 24/11/2026. Em 25/11/2026, o ambiente virtual Android e
 | CT-08 Offline | Não executado | Persistência de ações, reabertura e sincronização na etapa 4 |
 | CT-09 Consultas | Não executado | Etapa 7 |
 | CT-10 Jejum | Não executado | Etapa 7 |
-| CT-11 Fonte máxima | Não executado no aplicativo final | Diagnóstico aprovado em 320×640, escalas lineares 1/2/3,2/4. SO real, teclado e telas finais ainda pendentes |
-| CT-12 TalkBack/VoiceOver | Dependente de prova manual | Semântica do diagnóstico aprovada; leitores de tela reais não executados |
-| CT-13 SOS | Não executado | Ponte nativa implementada. Testes não discam. Telefonia e confirmação iOS exigem aparelho |
+| CT-11 Fonte máxima | Evidência parcial no app final, etapa 8 | Widgets escalas 1/4, cabeçalho rolável e Voltar; guidelines de toque/rótulos e contraste numérico do botão SOS. Todas as telas na fonte máxima do SO ainda pendentes |
+| CT-12 TalkBack/VoiceOver | TalkBack manual relatado aprovado no roteiro da etapa 8 | Usuário respondeu “Tudo certo” após instalação normal e roteiro de rótulos/navegação sem telefonia. Não é cobertura exaustiva; VoiceOver futuro |
+| CT-13 SOS | Implementado Android; CT integral pendente | Etapa 8: backend/regras/HTTP, widgets e três provas nativas sem chamada. Sinal aceito e cache reaberto. Ligação real/atendimento/audibilidade percebida não testados; iOS futuro |
 
 ## Cenários adicionais
 - Aprovados em políticas: expiração inclusiva, código inválido/Unicode, UTC obrigatório, limite de adiamentos, tarefa obsoleta, ignorado/cancelado sem atraso, repetição/tomada tardia e preservação de alerta ocorrido.

@@ -1,4 +1,7 @@
 import 'package:flutter/services.dart';
+
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cuidarbem/services/tts_service.dart';
 
@@ -10,12 +13,15 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   bool regional = false, focus = true;
   final spoken = <String>[];
+  Completer<void>? voicesGate;
   setUp(() {
     regional = false;
     focus = true;
     spoken.clear();
+    voicesGate = null;
     binding.setMockMethodCallHandler(tts, (call) async {
       if (call.method == 'getVoices') {
+        await voicesGate?.future;
         return [
           {
             'name': 'por-default',
@@ -45,6 +51,21 @@ void main() {
       return null;
     });
   });
+  test(
+    'SOS interrompe preparação pendente de voz sem deixar fala iniciar depois',
+    () async {
+      voicesGate = Completer<void>();
+      regional = true;
+      final service = TtsService(android: true);
+      final pending = service.speak('Não deve falar depois do SOS');
+      await Future<void>.delayed(Duration.zero);
+      await TtsService.stopAll();
+      voicesGate!.complete();
+      await pending;
+      expect(spoken, isEmpty);
+      await service.stop();
+    },
+  );
   tearDown(() {
     binding.setMockMethodCallHandler(tts, null);
     binding.setMockMethodCallHandler(guard, null);

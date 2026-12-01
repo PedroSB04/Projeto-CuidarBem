@@ -14,6 +14,11 @@ class DoseActionButtons extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Semantics(
+        container: true,
+        button: true,
+        enabled: onTaken != null,
+        excludeSemantics: true,
+        onTap: onTaken,
         label: 'Confirmar tomada de $description',
         child: FilledButton(
           onPressed: onTaken,
@@ -22,6 +27,11 @@ class DoseActionButtons extends StatelessWidget {
       ),
       const SizedBox(height: 12),
       Semantics(
+        container: true,
+        button: true,
+        enabled: onSnooze != null,
+        excludeSemantics: true,
+        onTap: onSnooze,
         label: 'Adiar lembrete de $description por quinze minutos',
         child: OutlinedButton(
           onPressed: onSnooze,

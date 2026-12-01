@@ -5,13 +5,13 @@ Aplicativo comunitário de acompanhamento de saúde de idosos e cuidadores, em d
 ## Estado atual
 Protótipo acadêmico da CSI991 — Projeto Integrador II / Sistemas de Informação / UFOP, em dupla, com entrega em 04/12/2026. Prioridade: APK Android; iOS é evolução futura, sem build/homologação executados. Não há publicação em lojas.
 
-Etapas 0–7 implementadas nos limites documentados: autenticação, perfis/vínculos, tratamentos, doses, estoque, fila offline criptografada, lembretes/voz, painel/alertas e agenda de consultas/exames com jejum informado. SOS final e acessibilidade final são etapa 8. O app principal está na raiz; código diagnóstico não é o app final.
+Etapas 0–8 implementadas nos limites documentados: autenticação, perfis/vínculos, tratamentos, doses, estoque, fila offline criptografada, lembretes/voz, painel/alertas, agenda de consultas/exames com jejum informado e SOS Android com revisão de acessibilidade. Roteiro manual de TalkBack confirmado pelo usuário; telefonia real ainda não testada. Etapa 9 é estabilização e entrega. O app principal está na raiz; código diagnóstico não é o app final.
 
 O ambiente usa servidores Firebase locais no computador e Android USB. Em 01/12/2026 o usuário escolheu manter o plano original; alternativas Spark não aprovadas. Nuvem, push remoto real e comunicação pela internet ficam como evolução futura. Nenhum faturamento ou deploy realizado. A entrega incluirá instruções opcionais para emulador Android externo e APK compatível; não há ensaio dessa distribuição nesta etapa.
 
 Começar pelo [uso local da etapa 3](docs/ETAPA3_USO.md), [tratamentos e estoque](docs/ETAPA4_USO.md) e [painel/reconciliação da etapa 6](docs/ETAPA6_USO.md). Não usar as instruções do diagnóstico abaixo para executar o aplicativo principal. Instalação limpa e roteiro final ainda serão ensaiados.
 
-Etapa 7: análise Flutter sem apontamentos, 76 testes Flutter, 12 unitários Node, 29 cenários locais de integração/regras/HTTP/Tasks e uma prova nativa de agenda no Android aprovados. Limites de CTs e condições não testadas: [relatório](docs/RELATORIO_ETAPA7.md). Uso: [agenda](docs/ETAPA7_USO.md).
+Etapa 8: análise Flutter sem apontamentos, 90 testes Flutter, 13 unitários Node, 41 cenários locais de integração/regras/HTTP/Tasks e três provas nativas SOS sem ligações aprovados. APK normal ARM64/debug instalado, checksum conferido no celular. Limites de CTs e condições não testadas: [relatório](docs/RELATORIO_ETAPA8.md). Uso: [SOS e acessibilidade](docs/ETAPA8_USO.md), [agenda](docs/ETAPA7_USO.md). Na demonstração, use **Ouvir sinal local — sem ligação**; não acione telefonia com números fictícios.
 
 Entrega: [organização acadêmica e pitch](docs/ENTREGA_ACADEMICA.md), [rastreabilidade](docs/RASTREABILIDADE_ACADEMICA.md), [implantação](docs/IMPLANTACAO_ACADEMICA.md), [limitações](docs/LIMITACOES.md) e [alternativas Spark](docs/ALTERNATIVAS_SPARK.md). Usar dados fictícios; não é sistema de saúde homologado nem substitui acompanhamento real de medicamentos/emergências.
 

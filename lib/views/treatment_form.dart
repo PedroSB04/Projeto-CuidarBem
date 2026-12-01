@@ -226,7 +226,9 @@ class _TreatmentFormState extends State<TreatmentForm> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: MediaQuery.viewInsetsOf(context).bottom > 0
+    appBar:
+        MediaQuery.viewInsetsOf(context).bottom > 0 ||
+            needsReadableHeading(context)
         ? null
         : AppBar(
             title: const Text('Tratamento'),
@@ -235,6 +237,8 @@ class _TreatmentFormState extends State<TreatmentForm> {
           ),
     body: SafeArea(
       child: AccessibleScrollView(
+        title: needsReadableHeading(context) ? 'Tratamento' : null,
+        showBack: needsReadableHeading(context),
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

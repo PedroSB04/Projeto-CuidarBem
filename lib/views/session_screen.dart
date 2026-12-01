@@ -6,6 +6,7 @@ import '../services/firestore_service.dart';
 import 'idoso/home_idoso_screen.dart';
 import 'cuidador/dashboard_cuidador.dart';
 import 'accessible_scroll_view.dart';
+import 'ui_components.dart';
 
 class SessionScreen extends StatelessWidget {
   const SessionScreen({required this.links, super.key});
@@ -62,7 +63,9 @@ class _AccountScreenState extends State<AccountScreen> {
         ),
       );
       return Scaffold(
-        appBar: MediaQuery.viewInsetsOf(context).bottom > 0
+        appBar:
+            MediaQuery.viewInsetsOf(context).bottom > 0 ||
+                needsReadableHeading(context)
             ? null
             : AppBar(
                 title: const Text('CuidarBem'),
@@ -74,6 +77,7 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
         body: SafeArea(
           child: AccessibleScrollView(
+            title: needsReadableHeading(context) ? 'CuidarBem' : null,
             padding: const EdgeInsets.all(24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

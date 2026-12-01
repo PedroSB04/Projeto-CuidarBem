@@ -14,6 +14,7 @@ import 'fcm_service.dart';
 import 'appointment_service.dart';
 import 'appointment_alarm_coordinator.dart';
 import '../models/consulta_model.dart';
+import 'emergency_repository.dart';
 
 class ClinicalService implements DoseTransport {
   ClinicalService(this.auth, this.db, this.functions);
@@ -21,6 +22,7 @@ class ClinicalService implements DoseTransport {
   final FirebaseFirestore db;
   final FirebaseFunctions functions;
   late final appointments = AppointmentService(this);
+  late final emergency = FirestoreEmergencyRepository(this);
   @override
   String? get currentActor =>
       auth.currentUser?.emailVerified == true ? auth.currentUser?.uid : null;

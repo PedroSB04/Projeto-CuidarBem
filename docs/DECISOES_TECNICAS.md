@@ -1,5 +1,14 @@
 # Decisões técnicas aprovadas
 
+## Etapa 8 — SOS e acessibilidade, 01/12/2026
+- Usuário autorizou etapa 8 após sucesso manual da agenda. Mantida arquitetura original/local; etapa 9 ainda separada. iOS e VoiceOver são evolução futura, sem implementação nativa SOS nesta etapa.
+- Contato principal em `idosos/{uid}/configuracoes/emergencia`: leitura própria/vinculada, nenhuma escrita direta. Cuidador ativo informa seu telefone, servidor deriva nome/identidade. Idoso pode remover; cadastro/substituição cabe ao cuidador. Versão, opId, origem, autorização no replay e limite de tentativas; revogação do vínculo principal desativa o contato atomicamente. Sem armazenamento de telefone em histórico de auditoria ou logs.
+- Cache SQLCipher por conta, aviso de atualização não confirmada. O SOS usa contato previamente guardado sem consultar servidor; alteração/revogação só alcança aparelho após sincronização. Não prometer remoção remota instantânea offline nem verificação de titularidade da linha.
+- Android: ACTION_CALL somente com permissão manual, ACTION_DIAL como alternativa. Pedir permissão não liga. Nenhum número padrão ou credencial administrativa no APK. Validar número novamente em Dart/Kotlin e recusar códigos/URI livre. Solicitação ao Android não comprova chamada conectada/atendida; telefonia depende do aparelho e da operadora.
+- Sinal breve sem alterar volume, respeitando áudio ocupado/foco e TalkBack. Interromper TTS pendente com geração global; não retomar fala após SOS. Toques concorrentes/recentes e mudanças de conta/contato/background protegidos. Nenhuma ligação durante automação; demonstração segura pelo botão de sinal sem ligação.
+- Títulos roláveis e Voltar explícito em fonte ampliada/tela estreita, alvos e semântica contextuais; não limitar escala do SO. Guidelines automatizadas e contraste numérico do botão não substituem TalkBack/avaliação visual. Matcher raster bloqueado não foi aprovado. Usuário confirmou “Tudo certo” no roteiro manual de TalkBack após instalar o APK normal; registrar esse escopo, sem inferir auditoria completa.
+- Sem novas dependências. Build em processo sem daemon Gradle, preservando configuração global. Guia e evidências: `ETAPA8_USO.md`, `RELATORIO_ETAPA8.md`.
+
 ## Decisão final do ambiente e etapa 7 — 01/12/2026
 - Após comparar alternativas, o usuário escolheu manter arquitetura original e backend local para concluir o protótipo Android. Auth/Firestore Spark com processador ou cliente direto não foram aprovados. A prioridade Spark da revisão de 30/11 foi superada; internet entre aparelhos e implantação em nuvem ficam como próximos passos explícitos. Não alterar regras para permitir mutações clínicas diretas.
 - Etapa 7 autorizada: cuidador com vínculo ativo gerencia consultas/exames; idoso consulta sua agenda. Servidor valida UTC/fuso/horário civil, instruções/início de jejum e avisos estritamente anteriores ao exame. Nenhuma orientação médica é inferida.

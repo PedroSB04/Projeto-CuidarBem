@@ -9,6 +9,10 @@ const identity = createIdentityService(getFirestore());
 const clinical = require('./src/clinical').createClinicalService(getFirestore());
 const appointments = require('./src/appointments').createAppointmentService(getFirestore());
 const {onCall} = require('firebase-functions/v2/https');
+const emergency = require('./src/emergency').createEmergencyService(getFirestore());
+for (const name of ['saveEmergencyContact','clearEmergencyContact']) {
+  exports[name]=onCall({maxInstances:2,enforceAppCheck:process.env.FUNCTIONS_EMULATOR !== 'true'},emergency[name]);
+}
 for (const name of ['saveAppointment','cancelAppointment']) {
   exports[name] = onCall({maxInstances:2,enforceAppCheck:process.env.FUNCTIONS_EMULATOR !== 'true'},appointments[name]);
 }

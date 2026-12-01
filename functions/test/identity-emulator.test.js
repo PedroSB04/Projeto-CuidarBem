@@ -10,13 +10,15 @@ const {readFileSync} = require('node:fs');
 const {resolve} = require('node:path');
 let app, db, service;
 let clock = Date.now();
+const project=process.env.GCLOUD_PROJECT || 'demo-cuidarbem';
 const req = (id, data, verified = true) => ({auth: {uid: id, token: {email_verified: verified, email: `${id}@example.test`}}, data, rawRequest: {ip: '127.0.0.1'}});
 const install = () => randomBytes(16).toString('hex');
 async function profile(id, role) { await service.createProfile(req(id, {nome: `Teste ${id}`, tipo_perfil: role})); }
 async function invite(id) { return service.issueInvite(req(id, {installation: install(), requestId: install()})); }
 before(() => {
   assert.ok(process.env.FIRESTORE_EMULATOR_HOST);
-  app = initializeApp({projectId: 'demo-cuidarbem'}, 'identity-tests');
+  assert.ok(project.startsWith('demo-'));
+  app = initializeApp({projectId: project}, 'identity-tests');
   db = getFirestore(app); service = createIdentityService(db, () => clock);
 });
 after(async () => { await deleteApp(app); });
@@ -74,11 +76,14 @@ test('Auth e callable reais: email nao verificado bloqueado, verificado cria per
   const clientConfiguration = JSON.parse(readFileSync(resolve(__dirname, '../../firebase.local.json'), 'utf8').replace(/^\uFEFF/, ''));
   assert.ok(clientConfiguration.FIREBASE_API_KEY, 'Configuracao real de cliente ausente; nao inventar chave.');
   async function token() {
-    const response = await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(clientConfiguration.FIREBASE_API_KEY)}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email, password, returnSecureToken: true})});
+    const authHost=process.env.FIREBASE_AUTH_EMULATOR_HOST;
+    assert.ok(/^127\.0\.0\.1:(9099|9199)$/.test(authHost));
+    const response = await fetch(`http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(clientConfiguration.FIREBASE_API_KEY)}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({email, password, returnSecureToken: true})});
     assert.equal(response.status, 200); return (await response.json()).idToken;
   }
   async function call(idToken) {
-    return fetch('http://127.0.0.1:5001/demo-cuidarbem/us-central1/createProfile', {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${idToken}`}, body: JSON.stringify({data: {nome: 'Fixture HTTP', tipo_perfil: 'Cuidador'}})});
+    const functionsPort=process.env.FIREBASE_AUTH_EMULATOR_HOST.endsWith(':9199')?5101:5001;
+    return fetch(`http://127.0.0.1:${functionsPort}/${project}/us-central1/createProfile`, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${idToken}`}, body: JSON.stringify({data: {nome: 'Fixture HTTP', tipo_perfil: 'Cuidador'}})});
   }
   assert.equal((await call(await token())).status, 403);
   await auth.updateUser(user.uid, {emailVerified: true});

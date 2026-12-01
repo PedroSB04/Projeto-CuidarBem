@@ -206,13 +206,15 @@ class _ClinicalScreenState extends State<ClinicalScreen>
         MediaQuery.textScalerOf(context).scale(20) > 26 ||
         MediaQuery.sizeOf(context).width < 360;
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.canManage ? 'Acompanhamento' : 'Meus medicamentos'),
-        toolbarHeight: (MediaQuery.textScalerOf(context).scale(22) * 2.5).clamp(
-          56,
-          double.infinity,
-        ),
-      ),
+      appBar: large
+          ? null
+          : AppBar(
+              title: Text(
+                widget.canManage ? 'Acompanhamento' : 'Meus medicamentos',
+              ),
+              toolbarHeight: (MediaQuery.textScalerOf(context).scale(22) * 2.5)
+                  .clamp(56, double.infinity),
+            ),
       bottomNavigationBar: large
           ? null
           : NavigationBar(
@@ -243,6 +245,8 @@ class _ClinicalScreenState extends State<ClinicalScreen>
       body: SafeArea(
         child: cubit == null
             ? AccessibleScrollView(
+                title: large ? 'Medicamentos' : null,
+                showBack: large,
                 child: Column(
                   children: [
                     Text(error ?? 'Carregando seus medicamentos…'),
@@ -288,6 +292,12 @@ class _ClinicalScreenState extends State<ClinicalScreen>
                         ),
                       );
                   return AccessibleScrollView(
+                    title: large
+                        ? (widget.canManage
+                              ? 'Acompanhamento'
+                              : 'Meus medicamentos')
+                        : null,
+                    showBack: large,
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,

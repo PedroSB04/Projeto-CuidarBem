@@ -2,13 +2,19 @@ import 'package:material_ui/material_ui.dart';
 
 import 'accessible_scroll_view.dart';
 
+bool needsReadableHeading(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(20) > 26 ||
+    MediaQuery.sizeOf(context).width < 360;
+
 class TaskPage extends StatelessWidget {
   const TaskPage({required this.title, required this.children, super.key});
   final String title;
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: MediaQuery.viewInsetsOf(context).bottom > 0
+    appBar:
+        MediaQuery.viewInsetsOf(context).bottom > 0 ||
+            needsReadableHeading(context)
         ? null
         : AppBar(
             title: Text(title),
@@ -17,6 +23,10 @@ class TaskPage extends StatelessWidget {
           ),
     body: SafeArea(
       child: AccessibleScrollView(
+        title: needsReadableHeading(context) ? title : null,
+        showBack:
+            needsReadableHeading(context) ||
+            MediaQuery.viewInsetsOf(context).bottom > 0,
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

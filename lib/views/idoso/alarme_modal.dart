@@ -174,16 +174,20 @@ class _AlarmeModalState extends State<AlarmeModal> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('Lembrete de dose'),
-      toolbarHeight: (MediaQuery.textScalerOf(context).scale(22) * 2.5).clamp(
-        56,
-        double.infinity,
-      ),
-    ),
+    appBar: needsReadableHeading(context)
+        ? null
+        : AppBar(
+            title: const Text('Lembrete de dose'),
+            toolbarHeight: (MediaQuery.textScalerOf(context).scale(22) * 2.5)
+                .clamp(56, double.infinity),
+          ),
     body: SafeArea(
       child: cubit == null
-          ? AccessibleScrollView(child: Text(message ?? 'Abrindo lembrete…'))
+          ? AccessibleScrollView(
+              title: needsReadableHeading(context) ? 'Lembrete de dose' : null,
+              showBack: needsReadableHeading(context),
+              child: Text(message ?? 'Abrindo lembrete…'),
+            )
           : BlocBuilder<ClinicalCubit, ClinicalState>(
               bloc: cubit,
               builder: (context, state) {
@@ -221,6 +225,10 @@ class _AlarmeModalState extends State<AlarmeModal> with WidgetsBindingObserver {
                       o.status == OperationStatus.rejected,
                 );
                 return AccessibleScrollView(
+                  title: needsReadableHeading(context)
+                      ? 'Lembrete de dose'
+                      : null,
+                  showBack: needsReadableHeading(context),
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -14,8 +14,10 @@ import java.util.Locale
 
 class MainActivity : FlutterActivity() {
     private var focus: AudioFocusRequest? = null
+    private var sos: SosBridge? = null
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
+        sos = SosBridge(this,engine.dartExecutor.binaryMessenger)
         val bridge = MethodChannel(engine.dartExecutor.binaryMessenger, "local.cuidarbem/audio_guard")
         val audio = getSystemService(AUDIO_SERVICE) as AudioManager
         bridge.setMethodCallHandler { call, result ->
@@ -39,7 +41,7 @@ class MainActivity : FlutterActivity() {
                 }
                 "fullScreenAllowed" -> result.success(Build.VERSION.SDK_INT < 34 || (getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager).canUseFullScreenIntent())
                 "begin" -> {
-                    if (audio.mode != AudioManager.MODE_NORMAL) { result.success(false) }
+                    if (audio.mode != AudioManager.MODE_NORMAL || (getSystemService(ACCESSIBILITY_SERVICE) as android.view.accessibility.AccessibilityManager).isTouchExplorationEnabled) { result.success(false) }
                     else {
                         val listener = AudioManager.OnAudioFocusChangeListener { state ->
                             if (state == AudioManager.AUDIOFOCUS_LOSS || state == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT || state == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) bridge.invokeMethod("interrupted", null)
@@ -57,5 +59,14 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode,permissions,grantResults)
+        sos?.onPermissions(requestCode,grantResults)
+    }
+    override fun onDestroy() {
+        sos?.close();sos=null
+        focus?.let { (getSystemService(AUDIO_SERVICE) as AudioManager).abandonAudioFocusRequest(it) };focus=null
+        super.onDestroy()
     }
 }

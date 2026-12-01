@@ -8,6 +8,10 @@ ThemeData cuidarBemTheme() => ThemeData(
     bodyLarge: TextStyle(fontSize: 20),
     bodySmall: TextStyle(fontSize: 20),
     titleMedium: TextStyle(fontSize: 20),
+    titleSmall: TextStyle(fontSize: 20),
+    labelLarge: TextStyle(fontSize: 20),
+    labelMedium: TextStyle(fontSize: 20),
+    labelSmall: TextStyle(fontSize: 20),
   ),
   inputDecorationTheme: const InputDecorationTheme(
     labelStyle: TextStyle(fontSize: 20),
@@ -31,6 +35,13 @@ ThemeData cuidarBemTheme() => ThemeData(
   navigationBarTheme: const NavigationBarThemeData(
     height: 88,
     labelTextStyle: WidgetStatePropertyAll(TextStyle(fontSize: 20)),
+  ),
+  iconButtonTheme: IconButtonThemeData(
+    style: IconButton.styleFrom(minimumSize: const Size(56, 56)),
+  ),
+  chipTheme: const ChipThemeData(
+    labelStyle: TextStyle(fontSize: 20),
+    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 16),
   ),
   filledButtonTheme: FilledButtonThemeData(
     style: FilledButton.styleFrom(

@@ -20,6 +20,9 @@ import '../models/care_summary.dart';
 import '../services/care_overview_repository.dart';
 import 'cuidador/care_overview_card.dart';
 import 'cuidador/agenda_consultas.dart';
+import '../application/emergency_cubit.dart';
+import '../services/sos_platform.dart';
+import 'idoso/sos_screen.dart';
 
 class LinksScreen extends StatefulWidget {
   const LinksScreen({
@@ -35,7 +38,37 @@ class LinksScreen extends StatefulWidget {
   State<LinksScreen> createState() => _LinksScreenState();
 }
 
-class _LinksScreenState extends State<LinksScreen> {
+class _LinksScreenState extends State<LinksScreen> with WidgetsBindingObserver {
+  EmergencyCubit? sos;
+  ClinicalSession? _emergencySession;
+  void prepareSos() {
+    if (widget.repository is! FirestoreService ||
+        widget.user.perfil != 'Idoso') {
+      return;
+    }
+    final session = context.read<ClinicalSession>();
+    _emergencySession = session;
+    final actor = widget.user.id;
+    sos = EmergencyCubit(
+      actor: actor,
+      elder: actor,
+      openStore: () => session.store(actor),
+      repository: session.service.emergency,
+      platform: NativeSosPlatform(),
+    );
+    unawaited(sos!.start());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    sos?.foreground = state == AppLifecycleState.resumed;
+    if (state == AppLifecycleState.resumed) {
+      unawaited(sos?.refresh());
+    } else {
+      unawaited(sos?.stopSignal());
+    }
+  }
+
   final code = TextEditingController();
   Invitation? invitation;
   String? message, requestId;
@@ -48,6 +81,10 @@ class _LinksScreenState extends State<LinksScreen> {
   void didUpdateWidget(covariant LinksScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.user.id != widget.user.id) {
+      final closing = sos?.close();
+      if (closing != null) _emergencySession?.draining(closing);
+      sos = null;
+      prepareSos();
       stream = widget.repository.links(widget.user);
       expiry?.cancel();
       invitation = null;
@@ -60,13 +97,18 @@ class _LinksScreenState extends State<LinksScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     stream = widget.repository.links(widget.user);
+    prepareSos();
   }
 
   @override
   void dispose() {
     code.dispose();
     expiry?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    final closing = sos?.close();
+    if (closing != null) _emergencySession?.draining(closing);
     super.dispose();
   }
 
@@ -148,6 +190,31 @@ class _LinksScreenState extends State<LinksScreen> {
     );
   }
 
+  Future<void> openSos(String elder) async {
+    final session = context.read<ClinicalSession>();
+    final actor = widget.user.id;
+    final controller = actor == elder
+        ? sos!
+        : EmergencyCubit(
+            actor: actor,
+            elder: elder,
+            openStore: () => session.store(actor),
+            repository: session.service.emergency,
+            platform: NativeSosPlatform(),
+          );
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => SosScreen(
+          controller: controller,
+          canManage: widget.user.perfil == 'Cuidador',
+          ownsController: actor != elder,
+          onClosing: session.draining,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget button(String title, Future<void> Function() action) => Padding(
@@ -181,7 +248,7 @@ class _LinksScreenState extends State<LinksScreen> {
                 ),
               ],
             ),
-      appBar: MediaQuery.viewInsetsOf(context).bottom > 0
+      appBar: MediaQuery.viewInsetsOf(context).bottom > 0 || large
           ? null
           : AppBar(
               title: const Text('CuidarBem'),
@@ -190,6 +257,7 @@ class _LinksScreenState extends State<LinksScreen> {
             ),
       body: SafeArea(
         child: AccessibleScrollView(
+          title: large ? 'CuidarBem' : null,
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -204,6 +272,11 @@ class _LinksScreenState extends State<LinksScreen> {
                 Text(
                   widget.title,
                   style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              if (section == 0 && sos != null)
+                SosCard(
+                  controller: sos!,
+                  onSettings: () => openSos(widget.user.id),
                 ),
               if (section == 0 && widget.user.perfil == 'Idoso') ...[
                 button(
@@ -336,6 +409,12 @@ class _LinksScreenState extends State<LinksScreen> {
                                   button(
                                     'Agenda de ${link.nomeIdoso}',
                                     () => openAgenda(link.idoso),
+                                  ),
+                                if (link.ativo &&
+                                    widget.user.perfil == 'Cuidador')
+                                  button(
+                                    'Contato SOS de ${link.nomeIdoso}',
+                                    () => openSos(link.idoso),
                                   ),
                                 if (link.ativo)
                                   TextButton(
