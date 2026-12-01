@@ -28,7 +28,15 @@ flutter.bat devices
 .\scripts\Run-LocalAndroid.ps1 -DeviceId IDENTIFICADOR_DO_CELULAR
 ```
 
-Substitua `IDENTIFICADOR_DO_CELULAR` pelo valor retornado. Os encaminhamentos USB são feitos pelo script. Esta execução usa exclusivamente os servidores Firebase locais; o computador e o terminal do servidor precisam continuar ligados. Não há emulador Android nem imagem de dispositivo virtual instalados por esta etapa.
+Substitua `IDENTIFICADOR_DO_CELULAR` pelo valor retornado. Os encaminhamentos USB são feitos pelo script e mantidos ao sair da sessão Flutter. Esta execução usa exclusivamente os servidores Firebase locais; o computador e o terminal do servidor precisam continuar ligados. Não há emulador Android nem imagem de dispositivo virtual instalados por esta etapa.
+
+Se o aplicativo instalado abrir, mas não conseguir salvar/sincronizar após reconectar o USB, execute na raiz, com os servidores ativos, sem recompilar:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\Connect-LocalAndroid.ps1 -DeviceId IDENTIFICADOR_DO_CELULAR
+```
+
+Volte à lista e atualize antes de repetir um cadastro, pois uma resposta perdida não prova que o servidor deixou de gravar. A conexão depende do cabo e pode precisar ser refeita após reiniciar o aparelho/ADB. `Run-LocalAndroid.ps1 -DisconnectOnExit` permite remover os encaminhamentos explicitamente ao encerrar a sessão.
 
 As contas do ambiente local são separadas das contas reais. Cadastre/verifique os dois perfis e crie um vínculo, como na [etapa 3](ETAPA3_USO.md). As mensagens/links do Auth Emulator pertencem somente ao ambiente de teste. A suíte automatizada prepara contas fictícias apenas nos servidores locais; isso não substitui cadastros e integrações reais do aplicativo.
 

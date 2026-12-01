@@ -27,7 +27,7 @@ flutter devices
 .\scripts\Run-LocalAndroid.ps1 -DeviceId ID_DO_CELULAR
 ```
 
-Substitua `ID_DO_CELULAR` pelo identificador realmente listado. O script encaminha 9099/8080/5001 por USB e remove os encaminhamentos ao terminar a sessão. Não concede permissões por shell. Não usar `10.0.2.2`: no aparelho físico esse endereço não aponta para o computador.
+Substitua `ID_DO_CELULAR` pelo identificador realmente listado. O script encaminha 9099/8080/5001 por USB e mantém os encaminhamentos ao terminar a sessão Flutter, para permitir abrir o app instalado novamente. A opção `-DisconnectOnExit` remove os encaminhamentos ao finalizar. Desconexão/reinício do celular ou do ADB pode exigir executar `Connect-LocalAndroid.ps1` novamente. Não concede permissões por shell. Não usar `10.0.2.2`: no aparelho físico esse endereço não aponta para o computador.
 
 ## Fluxo manual
 

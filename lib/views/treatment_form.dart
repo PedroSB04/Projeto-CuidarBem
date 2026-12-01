@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../application/treatment_dates.dart';
+import '../application/dose_sync.dart';
 import '../models/clinical_models.dart';
 import '../services/clinical_service.dart';
 import '../services/firestore_service.dart';
@@ -126,6 +127,21 @@ class _TreatmentFormState extends State<TreatmentForm> {
       if (mounted) Navigator.pop(context, true);
     } on FormatException catch (error) {
       if (mounted) setState(() => message = error.message);
+    } on ClinicalFailure catch (error) {
+      if (mounted) {
+        setState(
+          () => message = switch (error.code) {
+            'unavailable' || 'deadline-exceeded' => 'Sem resposta do servidor. Confira a internet. Na versão de teste por USB, mantenha o servidor local ligado e reconecte o aplicativo pelo script de conexão. Antes de repetir, volte e atualize para verificar se o tratamento foi salvo.',
+            'unauthenticated' => 'Sua sessão precisa ser renovada. Entre novamente na conta e confira o tratamento antes de repetir.',
+            'permission-denied' => 'Você não tem acesso para alterar este tratamento. Confira se o vínculo com o idoso continua ativo.',
+            'invalid-argument' => 'O servidor recusou um campo. Confira nome, dosagem, unidade, quantidade por dose maior que zero, estoques e região/fuso.',
+            'failed-precondition' => 'O tratamento pode ter sido alterado. Volte, atualize as informações e confira a versão atual antes de editar.',
+            'resource-exhausted' => 'Muitas tentativas. Aguarde um minuto e confira o tratamento antes de tentar novamente.',
+            _ =>
+              'Falha do serviço (${error.code}). Volte e atualize para conferir se o tratamento foi salvo antes de repetir.',
+          },
+        );
+      }
     } catch (_) {
       if (mounted) {
         setState(

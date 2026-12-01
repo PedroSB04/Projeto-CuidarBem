@@ -1,16 +1,22 @@
 import 'package:cuidarbem/services/clinical_service.dart';
+import 'package:cuidarbem/application/dose_sync.dart';
 import 'package:cuidarbem/views/app_theme.dart';
 import 'package:cuidarbem/views/treatment_form.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FormService implements ClinicalService {
+  FormService({this.failure});
+  final String? failure;
+  int attempts = 0;
   Map<String, dynamic>? saved;
   @override
   Future<Map<String, dynamic>> call(
     String name,
     Map<String, dynamic> data,
   ) async {
+    attempts++;
+    if (failure != null) throw ClinicalFailure(failure!);
     saved = data;
     return {'avisos_fuso': []};
   }
@@ -20,6 +26,53 @@ class FormService implements ClinicalService {
 }
 
 void main() {
+  for (final code in ['unavailable', 'permission-denied']) {
+    testWidgets('falha $code preserva formulario e nao repete envio', (
+      tester,
+    ) async {
+      final service = FormService(failure: code);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: cuidarBemTheme(),
+          home: TreatmentForm(
+            elder: 'elder',
+            service: service,
+            medication: {
+              'id': 'med',
+              'versao': 1,
+              'nome_remedio': 'Receita teste',
+              'dosagem': 'conforme receita',
+              'unidade_estoque': 'comprimido',
+              'consumo_milesimos': 1000,
+              'estoque_minimo_milesimos': 0,
+              'horarios': ['08:00'],
+              'dias': [1],
+              'inicio': '2026-11-30',
+              'fim': '2026-12-04',
+              'fuso': 'America/Sao_Paulo',
+            },
+          ),
+        ),
+      );
+      final save = find.text('Salvar tratamento');
+      await tester.ensureVisible(save);
+      await tester.pumpAndSettle();
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(service.attempts, 1);
+      expect(
+        find.textContaining(
+          code == 'unavailable'
+              ? 'Sem resposta do servidor'
+              : 'Você não tem acesso',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Início: 30/11/2026'), findsOneWidget);
+      expect(find.text('Receita teste'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
   testWidgets(
     'edicao envia versao, preserva unidade e separa dosagem do consumo',
     (tester) async {
