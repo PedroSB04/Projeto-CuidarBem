@@ -12,6 +12,7 @@ import '../services/alarm_coordinator.dart';
 import 'idoso/alarme_modal.dart';
 import 'session_screen.dart';
 import 'app_theme.dart';
+import 'cuidador/agenda_consultas.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -44,6 +45,30 @@ class CuidarBemApp extends StatelessWidget {
                 FirebaseFunctions.instanceFor(app: applicationFirebaseApp),
               ),
               alarms: AlarmCoordinator(NotificationService()),
+              onAgenda: (session, elder, appointment) async {
+                final nav = appNavigator.currentState;
+                if (nav == null || alarmRouteOpen) return;
+                alarmRouteOpen = true;
+                try {
+                  final local = await session.store(elder);
+                  await nav.push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AgendaConsultas(
+                        repository: session.service.appointments,
+                        actor: elder,
+                        elder: elder,
+                        canManage: false,
+                        store: local,
+                        alarms: session.appointmentAlarms,
+                        focusId: appointment,
+                        onClosing: session.draining,
+                      ),
+                    ),
+                  );
+                } finally {
+                  alarmRouteOpen = false;
+                }
+              },
               onAlarm: (session, dose) async {
                 final nav = appNavigator.currentState;
                 if (nav == null || alarmRouteOpen) return;

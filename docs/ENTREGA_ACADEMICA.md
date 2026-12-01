@@ -6,16 +6,16 @@ Referência lida: `T01 Trabalho 1 (1).pdf`, três páginas, fornecido pelo usuá
 
 ## Critérios da entrega
 
-Protótipo Android/APK, arquitetura iOS preservada quando possível como evolução futura. Prioridade solicitada: Auth/Firestore Spark e sincronização pela internet; modo atual ainda local. Consultas/exames/jejum e SOS final não foram concluídos. Não declarar todos os requisitos cumpridos.
+Protótipo Android/APK, arquitetura iOS preservada quando possível como evolução futura. Decisão final em 01/12/2026: manter arquitetura original/backend local. Alternativas Spark não aprovadas; sincronização pela internet e nuvem ficam como próximos passos. Etapa 7 autorizada para consultas/exames/jejum; SOS final permanece etapa 8. Não declarar todos os requisitos cumpridos.
 
 | Entregável solicitado | Evidência atual / trabalho restante |
 | --- | --- |
 | 1. Repositório organizado | Código e lockfiles existentes; revisão final e sincronização do GitHub pendentes |
 | 2. README reproduzível | Resumo atualizado nesta revisão; guias locais existentes; instalação limpa não ensaiada |
-| 3. Protótipo Android | Build/instalação locais aprovados na etapa 6; estabilização final pendente |
-| 4. APK instalável | APK debug ARM64 local da etapa 6; build final/checksum e distribuição acadêmica pendentes |
+| 3. Protótipo Android | Build/instalação locais aprovados na etapa 7; estabilização final pendente |
+| 4. APK instalável | APK debug ARM64 local da etapa 7, checksum no relatório; distribuição acadêmica/emulador externo ainda pendentes |
 | 5. Arquitetura/integrações | Contrato, decisões e alternativa Spark documentados; diagramas acadêmicos e modelo ER a consolidar |
-| 6. Relatório de testes | Relatórios das etapas 1–6; execução final e testes externos pendentes |
+| 6. Relatório de testes | Relatórios das etapas 1–7; execução final de entrega e testes externos pendentes |
 | 7. Rastreabilidade | `RASTREABILIDADE_ACADEMICA.md` relaciona requisitos, evidências e lacunas; atualizar nas próximas etapas |
 | 8. Implantação | `IMPLANTACAO_ACADEMICA.md`, plano inicial com responsáveis por papel e riscos; execução não registrada como concluída |
 | 9. Demonstração | Roteiro inicial abaixo; ensaio final e tempos reais pendentes |
@@ -40,7 +40,7 @@ Preparar dados fictícios e estados antes da gravação; não alterar relógio/p
 
 ## Ordem de trabalho
 
-1. Decidir o modo Spark e preparar/configurar/testar a alternativa escolhida sem remover o modo local.
+1. Manter o modo local escolhido em 01/12/2026; documentar também emulador Android externo do avaliador, APK compatível e serviços locais. Não instalar AVD nesta máquina.
 2. Etapa 7: consultas, exames, jejum; etapa 8: SOS e acessibilidade Android.
 3. Etapa 9: corrigir falhas, ensaiar CTs possíveis e dois aparelhos, congelar versão e gerar APK.
 4. Consolidar README, arquitetura/modelagem, rastreabilidade e implantação; ensaiar instalação, registrar limitações, preparar pitch e revisar Git antes da entrega.

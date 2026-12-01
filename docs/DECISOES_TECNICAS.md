@@ -1,5 +1,12 @@
 # Decisões técnicas aprovadas
 
+## Decisão final do ambiente e etapa 7 — 01/12/2026
+- Após comparar alternativas, o usuário escolheu manter arquitetura original e backend local para concluir o protótipo Android. Auth/Firestore Spark com processador ou cliente direto não foram aprovados. A prioridade Spark da revisão de 30/11 foi superada; internet entre aparelhos e implantação em nuvem ficam como próximos passos explícitos. Não alterar regras para permitir mutações clínicas diretas.
+- Etapa 7 autorizada: cuidador com vínculo ativo gerencia consultas/exames; idoso consulta sua agenda. Servidor valida UTC/fuso/horário civil, instruções/início de jejum e avisos estritamente anteriores ao exame. Nenhuma orientação médica é inferida.
+- Alterações e cancelamentos versionados/idempotentes, com estado anterior auditado. Formulários precisam de conexão e resposta do backend; cache offline não representa salvamento novo. Lembretes são preparados no aparelho do idoso ao sincronizar; edição remota não retira avisos de um aparelho ainda offline.
+- Lembretes de 24h/2h e início de jejum mais avisos configuráveis de noite/manhã; somente instantes futuros, sem recuperação retroativa. Canal genérico privado, tokens opacos e registro criptografado. Reserva iOS: 48 doses + 12 avisos da agenda; Android: até 400 doses + 80 avisos da agenda por reconciliação. Limites/horizonte não equivalem a renovação indefinida nem pontualidade garantida.
+- Entrega incluirá instruções para emulador Android externo com APK compatível; desenvolvimento aqui permanece em celular USB, sem reinstalar imagem/AVD. iOS e nuvem continuam sem homologação. Etapa 8 não iniciada.
+
 ## Contexto acadêmico — 30/11/2026
 - Diretriz aprovada pelo usuário: CSI991/UFOP, entrega 04/12/2026, caráter comunitário e sem fins lucrativos, protótipo/APK Android e onze entregáveis acadêmicos. iOS passa a evolução futura; lojas não são necessárias. Isso não autoriza remover funcionalidades Android.
 - Priorizar Auth e Firestore reais no Spark com sincronização entre Androids pela internet, respeitando cotas. O código atual ainda depende de callables para mutações e não atende esse novo ambiente somente mudando opções Firebase.

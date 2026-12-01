@@ -1,5 +1,7 @@
 # Plano de implantação/demonstração acadêmica
 
+Decisão vigente em 01/12/2026: caminho local. A seção Spark é alternativa futura, não aprovada nem necessária para a entrega atual. Preparar instruções opcionais para dispositivo virtual instalado pelo avaliador; não confundir emulador Android com emuladores Firebase. APK ARM64 atual não comprova compatibilidade x86_64; essa distribuição e seu ensaio ficam para o fechamento da entrega.
+
 Versão inicial, 30/11/2026. Plano não é registro de implantação concluída. Responsáveis por papel: autores (configuração, demonstração e documentação), titular Firebase (acesso/permissões/cotas), desenvolvedor (código/testes), professor (avaliação). Nomes serão preenchidos pelos autores. Não habilitar faturamento/publicar lojas.
 
 ## Caminho existente — computador e Android USB

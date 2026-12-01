@@ -11,12 +11,16 @@ import '../models/clinical_models.dart';
 import 'clinical_store.dart';
 import 'alarm_coordinator.dart';
 import 'fcm_service.dart';
+import 'appointment_service.dart';
+import 'appointment_alarm_coordinator.dart';
+import '../models/consulta_model.dart';
 
 class ClinicalService implements DoseTransport {
   ClinicalService(this.auth, this.db, this.functions);
   final FirebaseAuth auth;
   final FirebaseFirestore db;
   final FirebaseFunctions functions;
+  late final appointments = AppointmentService(this);
   @override
   String? get currentActor =>
       auth.currentUser?.emailVerified == true ? auth.currentUser?.uid : null;
@@ -122,6 +126,7 @@ class ClinicalSession with WidgetsBindingObserver {
     this.service, {
     this.alarms,
     this.onAlarm,
+    this.onAgenda,
     bool enablePush = false,
   }) {
     push = enablePush && alarms != null
@@ -141,6 +146,15 @@ class ClinicalSession with WidgetsBindingObserver {
   late final FcmService? push;
   final AlarmCoordinator? alarms;
   final Future<void> Function(ClinicalSession session, String dose)? onAlarm;
+  final Future<void> Function(
+    ClinicalSession session,
+    String elder,
+    String appointment,
+  )?
+  onAgenda;
+  late final AppointmentAlarmCoordinator? appointmentAlarms = alarms == null
+      ? null
+      : AppointmentAlarmCoordinator(alarms!.native);
   String? _alarmActor;
   final Set<String> _shown = {};
   String? visibleAlarm;
@@ -153,11 +167,21 @@ class ClinicalSession with WidgetsBindingObserver {
     final profile = await local.read('profile');
     if (profile?['tipo_perfil'] != 'Idoso') return;
     final cache = await local.read('elder:$actor');
-    if (cache == null) return;
     alarms!.native.onOpen = (token) {
       unawaited(openAlarmToken(token));
     };
-    await alarms!.reconcile(actor, local, ClinicalSnapshot.fromMap(cache));
+    if (cache != null) {
+      await alarms!.reconcile(actor, local, ClinicalSnapshot.fromMap(cache));
+    }
+    final agenda = await local.read('appointments:$actor');
+    if (agenda != null) {
+      await appointmentAlarms?.reconcile(
+        local,
+        (agenda['items'] as List)
+            .map((a) => ConsultaModel(Map<String, dynamic>.from(a as Map)))
+            .toList(),
+      );
+    }
     final launch = alarms!.native.launchToken;
     if (launch != null) {
       alarms!.native.launchToken = null;
@@ -207,7 +231,12 @@ class ClinicalSession with WidgetsBindingObserver {
     if (actor == null || alarms == null) return;
     final local = await store(actor);
     final id = await alarms!.resolve(local, token);
-    if (id != null) await onAlarm?.call(this, id);
+    if (id != null) {
+      await onAlarm?.call(this, id);
+    } else {
+      final appointment = await appointmentAlarms?.resolve(local, token);
+      if (appointment != null) await onAgenda?.call(this, actor, appointment);
+    }
   }
 
   Timer? _timer;
@@ -239,6 +268,7 @@ class ClinicalSession with WidgetsBindingObserver {
           }
           await local.write('alarm_registry', entries);
         }
+        await appointmentAlarms?.invalidateFuture(local);
       }
       await synchronize();
     } catch (_) {
@@ -272,12 +302,14 @@ class ClinicalSession with WidgetsBindingObserver {
         _alarmActor = actor;
         if (actor != null) {
           final local = await store(actor);
-          final entries = await local.read('alarm_registry');
-          if (entries != null) {
-            for (final value in entries.values) {
-              (value as Map).remove('stamp');
+          for (final registry in ['alarm_registry', 'appointment_alarms']) {
+            final entries = await local.read(registry);
+            if (entries != null) {
+              for (final value in entries.values) {
+                (value as Map).remove('stamp');
+              }
+              await local.write(registry, entries);
             }
-            await local.write('alarm_registry', entries);
           }
         }
       }
@@ -294,6 +326,21 @@ class ClinicalSession with WidgetsBindingObserver {
           if (e.code == 'permission-denied') {
             await local.remove('elder:$actor');
             await alarms?.native.cancelAll();
+          }
+        }
+      }
+      if ((await local.read('profile'))?['tipo_perfil'] == 'Idoso') {
+        try {
+          final agenda = await service.appointments.fetch(actor);
+          if (_disposed || _loggingOut || service.currentActor != actor) return;
+          await local.write('appointments:$actor', {
+            'items': agenda.map((a) => a.data).toList(),
+            'receivedAt': DateTime.now().toUtc().toIso8601String(),
+          });
+        } on ClinicalFailure catch (e) {
+          if (e.code == 'permission-denied' || e.code == 'unauthenticated') {
+            await local.remove('appointments:$actor');
+            await appointmentAlarms?.reconcile(local, []);
           }
         }
       }

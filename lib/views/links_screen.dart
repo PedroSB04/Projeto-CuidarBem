@@ -19,6 +19,7 @@ import 'ui_components.dart';
 import '../models/care_summary.dart';
 import '../services/care_overview_repository.dart';
 import 'cuidador/care_overview_card.dart';
+import 'cuidador/agenda_consultas.dart';
 
 class LinksScreen extends StatefulWidget {
   const LinksScreen({
@@ -127,6 +128,26 @@ class _LinksScreenState extends State<LinksScreen> {
     );
   }
 
+  Future<void> openAgenda(String elder) async {
+    final session = context.read<ClinicalSession>();
+    final local = await session.store(widget.user.id);
+    if (!mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => AgendaConsultas(
+          repository: session.service.appointments,
+          actor: widget.user.id,
+          elder: elder,
+          canManage: widget.user.perfil == 'Cuidador',
+          onClosing: session.draining,
+          store: local,
+          alarms: widget.user.id == elder ? session.appointmentAlarms : null,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget button(String title, Future<void> Function() action) => Padding(
@@ -188,6 +209,10 @@ class _LinksScreenState extends State<LinksScreen> {
                 button(
                   'Meus tratamentos e doses',
                   () => openClinical(widget.user.id),
+                ),
+                button(
+                  'Minha agenda de consultas e exames',
+                  () => openAgenda(widget.user.id),
                 ),
               ],
               if (large)
@@ -305,6 +330,12 @@ class _LinksScreenState extends State<LinksScreen> {
                                   button(
                                     'Tratamentos de ${link.nomeIdoso}',
                                     () => openClinical(link.idoso),
+                                  ),
+                                if (link.ativo &&
+                                    widget.user.perfil == 'Cuidador')
+                                  button(
+                                    'Agenda de ${link.nomeIdoso}',
+                                    () => openAgenda(link.idoso),
                                   ),
                                 if (link.ativo)
                                   TextButton(

@@ -3,7 +3,7 @@
 ## Escopo e precedência
 - `prompt.md` é a especificação original: preservar seu conteúdo byte a byte.
 - As decisões aprovadas na conversa e registradas em `docs/DECISOES_TECNICAS.md` prevalecem sobre divergências do prompt.
-- Executar as etapas em ordem. Etapas 0–6 autorizadas; continuação acadêmica solicitada em 30/11/2026, com consultas/exames/jejum como próxima etapa funcional. Alterações significativas de arquitetura continuam dependendo de decisão explícita; não interpretar a prioridade Spark como aprovação automática de uma solução técnica. Faturamento e publicação continuam sem autorização.
+- Executar as etapas em ordem. Etapa 7 autorizada em 01/12/2026: consultas/exames/jejum. Etapa 8 exige nova autorização. Usuário escolheu manter o plano original/backend local após avaliar Spark; não implementar alternativas A/B. Faturamento e publicação continuam sem autorização.
 - Em 30/11/2026 o usuário autorizou reorganizar a interface antes da etapa 6, preservando funcionalidades e contratos do servidor. Não antecipar funcionalidades ainda não implementadas com botões fictícios.
 - Não apresentar protótipos, testes locais ou mocks como aplicativo final ou homologação em dispositivos.
 
@@ -16,7 +16,7 @@
 
 ## Entrega acadêmica — atualização de 30/11/2026
 - CSI991 — Projeto Integrador II / Sistemas de Informação / UFOP, em dupla, prazo 04/12/2026. Priorizar protótipo e APK Android; iOS é evolução futura, sem condicionar a entrega à sua compilação/homologação. Não publicar em lojas nesta etapa.
-- Priorizar Auth/Firestore no Spark e sincronização entre Androids pela internet. Esse é o destino solicitado, ainda não implementado/validado. A arquitetura atual depende de Functions para escritas; consultar `docs/ALTERNATIVAS_SPARK.md` antes de alterar transportes/regras.
+- Decisão final de 01/12/2026: manter a arquitetura original e demonstração Android com backend local. Spark/processador e cliente direto foram avaliados, não aprovados. Internet entre dispositivos e implantação em nuvem ficam como evolução futura explícita. Preservar análises históricas sem apresentá-las como plano ativo.
 - Não habilitar Blaze nem expor emuladores Firebase na internet. Nenhuma chave administrativa no aplicativo, repositório ou chat. Configurações reais e permissões externas exigem titular; não implantar sem revisar destino/regras e obter autorização correspondente.
 - Preservar contratos e funcionalidades. Propor alternativas gratuitas e limitações; não relaxar autorização, idempotência, estoque ou vínculos para eliminar Functions/Tasks.
 - Preparar os onze entregáveis de `docs/ENTREGA_ACADEMICA.md` ao longo do desenvolvimento. Usar dados fictícios; nenhuma entrevista, validação comunitária, impacto ou teste pode ser inventado. Protótipo acadêmico não é sistema de saúde homologado nem substitui acompanhamento de medicamentos/emergências.
@@ -48,6 +48,7 @@
 ## Ambiente, validação e versionamento
 - Instalar ferramentas preferencialmente em `.tools/`, ignorada pelo Git, com caches locais. Não alterar PATH/registro/configurações globais sem autorização.
 - Por decisão do usuário em 25/11/2026, não instalar, criar ou iniciar emulador Android, imagem de sistema ou AVD neste repositório. Usar dispositivo de teste já iniciado externamente pelo usuário. Preservar ferramentas de compilação; verificar espaço e tamanho antes de novos downloads grandes.
+- Entrega acadêmica deve incluir instruções opcionais para emulador Android instalado externamente pelo avaliador e APK com arquitetura compatível; não autoriza reinstalar AVD neste computador nem declarar ensaio não executado.
 - Em 26/11/2026 o usuário escolheu celular Android por USB como alvo de testes. Solicitar autorização RSA no próprio aparelho; não conceder permissões via shell nem realizar chamadas automatizadas. Builds avulsos usam ARM64 por padrão; `flutter run -d ID` seleciona a arquitetura do aparelho.
 - O usuário autorizou expressamente em 24/11/2026 o aceite das licenças dos componentes Android estáveis necessários à instalação local. Não alterar virtualização nem autorizar aparelho físico automaticamente. Documentar passos manuais quando necessários.
 - Conferir versões e hashes de downloads oficiais. Fixar versões resolvidas das dependências.

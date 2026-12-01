@@ -55,7 +55,7 @@ class AlarmCoordinator {
       snapshot,
       await local.operations(),
       DateTime.now().toUtc(),
-    ).take(Platform.isIOS ? 60 : 400).toList();
+    ).take(Platform.isIOS ? 48 : 400).toList();
     final operations = await local.operations();
     final keep = snapshot.doses
         .where(

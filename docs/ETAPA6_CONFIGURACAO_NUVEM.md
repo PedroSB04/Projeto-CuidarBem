@@ -1,6 +1,6 @@
 # Configuração externa da etapa 6 — pendente de autorização
 
-> Atualização acadêmica de 30/11/2026: este guia descreve o caminho gerenciado Functions/Tasks/Blaze, que permanece sem autorização. A prioridade agora é Auth/Firestore Spark, com alternativas e decisão pendente em [ALTERNATIVAS_SPARK.md](ALTERNATIVAS_SPARK.md). Não seguir o requisito Blaze deste guia como obrigação da entrega acadêmica nem como autorização de faturamento. A sincronização Spark ainda não foi implementada/testada.
+> Decisão final em 01/12/2026: manter a arquitetura original e demonstração com backend local. Este guia descreve o caminho futuro Functions/Tasks/Blaze, sem autorização de implantação/faturamento. As [alternativas Spark](ALTERNATIVAS_SPARK.md) foram avaliadas e não aprovadas para implementação. Nuvem não é condição da entrega acadêmica atual.
 
 Nenhuma ação desta lista foi executada em nuvem. O objetivo é deixar explícito o que o titular precisará fornecer/configurar para funcionar sem computador. Sem mudar a arquitetura para contornar faturamento.
 

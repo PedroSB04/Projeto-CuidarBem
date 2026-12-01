@@ -7,7 +7,7 @@
   },
   "scripts": {
     "lint": "node scripts/check-syntax.js",
-    "test": "node --test test/foundation.test.js test/treatment-policy.test.js test/automation-policy.test.js test/task-transport.test.js",
+    "test": "node --test test/foundation.test.js test/treatment-policy.test.js test/automation-policy.test.js test/task-transport.test.js test/appointment-policy.test.js",
     "test:emulators": "node --test test/emulators.test.js"
   },
   "dependencies": {

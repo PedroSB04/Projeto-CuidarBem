@@ -7,7 +7,11 @@ const {createIdentityService} = require('./src/identity');
 if (!getApps().length) initializeApp();
 const identity = createIdentityService(getFirestore());
 const clinical = require('./src/clinical').createClinicalService(getFirestore());
+const appointments = require('./src/appointments').createAppointmentService(getFirestore());
 const {onCall} = require('firebase-functions/v2/https');
+for (const name of ['saveAppointment','cancelAppointment']) {
+  exports[name] = onCall({maxInstances:2,enforceAppCheck:process.env.FUNCTIONS_EMULATOR !== 'true'},appointments[name]);
+}
 for (const name of ['createProfile', 'issueInvite', 'redeemInvite', 'revokeLink']) {
   exports[name] = onCall({maxInstances: 2, enforceAppCheck: process.env.FUNCTIONS_EMULATOR !== 'true'}, identity[name]);
 }

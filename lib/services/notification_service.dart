@@ -100,6 +100,22 @@ class NotificationService {
     DateTime at, {
     required bool exact,
     bool fullScreen = false,
+  }) => _schedule(id, token, at, exact: exact, fullScreen: fullScreen);
+
+  Future<void> scheduleAppointment(
+    int id,
+    String token,
+    DateTime at, {
+    required bool exact,
+  }) => _schedule(id, token, at, exact: exact, appointment: true);
+
+  Future<void> _schedule(
+    int id,
+    String token,
+    DateTime at, {
+    required bool exact,
+    bool fullScreen = false,
+    bool appointment = false,
   }) async {
     await initialize();
     await plugin.zonedSchedule(
@@ -113,8 +129,8 @@ class NotificationService {
           : AndroidScheduleMode.inexactAllowWhileIdle,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          'cuidarbem_doses_v1',
-          'Lembretes de doses',
+          appointment ? 'cuidarbem_agenda_v1' : 'cuidarbem_doses_v1',
+          appointment ? 'Lembretes da agenda' : 'Lembretes de doses',
           channelDescription: 'Lembretes de saúde com conteúdo privado.',
           importance: Importance.max,
           priority: Priority.high,

@@ -1,5 +1,7 @@
 # Firebase Spark — alternativas para a entrega acadêmica
 
+> Decisão em 01/12/2026: o usuário escolheu manter o plano original/backend local. As opções abaixo não foram aprovadas para implementação. Documento preservado como análise e evolução futura; não é o plano ativo de implantação.
+
 Análise em 30/11/2026. Propostas, não implementações aprovadas. Nenhuma alteração de regras, transporte, credencial ou nuvem foi realizada nesta revisão.
 
 ## Estado observado
