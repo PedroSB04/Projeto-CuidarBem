@@ -5,6 +5,7 @@ import '../models/clinical_models.dart';
 import '../services/clinical_service.dart';
 import '../services/firestore_service.dart';
 import 'accessible_scroll_view.dart';
+import 'treatment_schedule_editor.dart';
 
 class TreatmentForm extends StatefulWidget {
   const TreatmentForm({
@@ -33,8 +34,8 @@ class _TreatmentFormState extends State<TreatmentForm> {
     'consumo_milesimos': 'Quantidade consumida por dose',
     'estoque_inicial_milesimos': 'Estoque inicial',
     'estoque_minimo_milesimos': 'Avisar quando estoque chegar a',
-    'horarios': 'Horários HH:mm separados por vírgula',
-    'dias': 'Dias: segunda=1 a domingo=7, separados por vírgula',
+    'horarios': 'Horários',
+    'dias': 'Dias da semana',
     'inicio': 'Início AAAA-MM-DD',
     'fim': 'Fim AAAA-MM-DD (opcional)',
     'fuso': 'Fuso IANA (ex.: America/Sao_Paulo)',
@@ -53,7 +54,12 @@ class _TreatmentFormState extends State<TreatmentForm> {
             ? quantity(value as int? ?? 0)
             : value is List
             ? value.join(',')
-            : value?.toString() ?? (key == 'dias' ? '1,2,3,4,5,6,7' : ''),
+            : value?.toString() ??
+                  (key == 'dias'
+                      ? '1,2,3,4,5,6,7'
+                      : key == 'fuso'
+                      ? 'America/Sao_Paulo'
+                      : ''),
       );
     }
   }
@@ -73,6 +79,11 @@ class _TreatmentFormState extends State<TreatmentForm> {
     });
     try {
       validateTreatmentDates(fields['inicio']!.text, fields['fim']!.text);
+      if (fields['horarios']!.text.isEmpty || fields['dias']!.text.isEmpty) {
+        throw const FormatException(
+          'Selecione ao menos um horário e um dia da semana.',
+        );
+      }
       final data = <String, dynamic>{};
       for (final key in labels.keys) {
         final value = fields[key]!.text.trim();
@@ -144,7 +155,19 @@ class _TreatmentFormState extends State<TreatmentForm> {
             const Text(
               'Transcreva a orientação do profissional responsável. A quantidade de estoque é independente do texto da dosagem.',
             ),
-            for (final entry in labels.entries)
+            Text(
+              'Medicamento e estoque',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            for (final entry in labels.entries.where(
+              (entry) => ![
+                'inicio',
+                'fim',
+                'horarios',
+                'dias',
+                'fuso',
+              ].contains(entry.key),
+            ))
               if (widget.medication == null ||
                   entry.key != 'estoque_inicial_milesimos')
                 Padding(
@@ -160,6 +183,20 @@ class _TreatmentFormState extends State<TreatmentForm> {
                     maxLines: entry.key == 'instrucoes_uso' ? 4 : 1,
                   ),
                 ),
+            const SizedBox(height: 24),
+            TreatmentScheduleEditor(fields: fields, busy: busy),
+            const SizedBox(height: 24),
+            const Text(
+              'Fuso dos horários: confira a região do tratamento. Altere se necessário.',
+            ),
+            TextField(
+              controller: fields['fuso'],
+              enabled: !busy,
+              decoration: const InputDecoration(
+                labelText: 'Região / fuso IANA',
+              ),
+            ),
+            const SizedBox(height: 24),
             if (message != null)
               Semantics(liveRegion: true, child: Text(message!)),
             FilledButton(

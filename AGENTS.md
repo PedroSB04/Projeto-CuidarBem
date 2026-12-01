@@ -4,6 +4,7 @@
 - `prompt.md` é a especificação original: preservar seu conteúdo byte a byte.
 - As decisões aprovadas na conversa e registradas em `docs/DECISOES_TECNICAS.md` prevalecem sobre divergências do prompt.
 - Executar as etapas em ordem. Etapas 0/1/2/3/4 autorizadas; etapa 5 autorizada em 30/11/2026. Etapa 6 aguarda autorização.
+- Em 30/11/2026 o usuário autorizou reorganizar a interface antes da etapa 6, preservando funcionalidades e contratos do servidor. Não antecipar funcionalidades ainda não implementadas com botões fictícios.
 - Não apresentar protótipos, testes locais ou mocks como aplicativo final ou homologação em dispositivos.
 
 ## Arquitetura

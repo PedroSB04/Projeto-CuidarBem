@@ -14,6 +14,7 @@ import 'clinical_screen.dart';
 import 'operations_screen.dart';
 import 'cuidador/scanner_vinculo_screen.dart';
 import 'accessible_scroll_view.dart';
+import 'section_navigation.dart';
 
 class LinksScreen extends StatefulWidget {
   const LinksScreen({
@@ -34,6 +35,7 @@ class _LinksScreenState extends State<LinksScreen> {
   Invitation? invitation;
   String? message, requestId;
   bool busy = false;
+  int section = 0;
   late Stream<List<VinculoModel>> stream;
   Timer? expiry;
   @override
@@ -134,9 +136,7 @@ class _LinksScreenState extends State<LinksScreen> {
                 'Olá, ${widget.user.nome}',
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
-              const Text(
-                'Gerencie seus vínculos e acompanhe os tratamentos e as doses.',
-              ),
+              const Text('Escolha abaixo o que deseja fazer.'),
               Text(
                 widget.title,
                 style: Theme.of(context).textTheme.headlineMedium,
@@ -146,134 +146,157 @@ class _LinksScreenState extends State<LinksScreen> {
                   'Meus tratamentos e doses',
                   () => openClinical(widget.user.id),
                 ),
-                button('Gerar convite para cuidador', invite),
-                if (invitation != null)
-                  QrCodeIdosoScreen(code: invitation!.code),
-              ] else ...[
-                TextField(
-                  controller: code,
-                  maxLength: 6,
-                  textCapitalization: TextCapitalization.characters,
-                  autocorrect: false,
-                  decoration: const InputDecoration(labelText: 'Código'),
-                ),
-                button('Vincular por código', () async {
-                  await widget.repository.redeem(code.text);
-                  code.clear();
-                  if (mounted) {
-                    setState(
-                      () => message = 'Vínculo confirmado pelo servidor.',
-                    );
-                  }
-                }),
-                button('Ler QR Code', () async {
-                  final result = await Navigator.of(context).push<String>(
-                    MaterialPageRoute(
-                      builder: (_) => const ScannerVinculoScreen(),
-                    ),
-                  );
-                  if (result != null && mounted) {
-                    setState(() => code.text = result);
-                  }
-                }),
               ],
-              const Text('Seus vínculos'),
-              StreamBuilder<List<VinculoModel>>(
-                stream: stream,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return Column(
-                      children: [
-                        const Text(
-                          'Não foi possível atualizar os vínculos. Verifique sua conexão.',
-                        ),
-                        button('Atualizar vínculos', () async {
-                          setState(
-                            () => stream = widget.repository.links(widget.user),
-                          );
-                        }),
-                      ],
-                    );
-                  }
-                  if (!snapshot.hasData) {
-                    return const Text('Aguardando vínculos…');
-                  }
-                  final links = snapshot.data!;
-                  if (links.isEmpty) {
-                    return const Text('Nenhum vínculo cadastrado.');
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: links
-                        .map(
-                          (link) => Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                '${widget.user.perfil == 'Idoso' ? link.nomeCuidador : link.nomeIdoso}: ${link.ativo ? 'Ativo' : 'Revogado'}',
-                              ),
-                              if (link.ativo &&
-                                  widget.user.perfil == 'Cuidador')
-                                button(
-                                  'Tratamentos de ${link.nomeIdoso}',
-                                  () => openClinical(link.idoso),
-                                ),
-                              if (link.ativo)
-                                button('Revogar vínculo', () async {
-                                  final confirmed = await showDialog<bool>(
-                                    context: context,
-                                    builder: (context) => AlertDialog(
-                                      title: const Text('Revogar vínculo?'),
-                                      content: const Text(
-                                        'O vínculo será encerrado para as duas pessoas.',
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.pop(context, false),
-                                          child: const Text('Manter vínculo'),
-                                        ),
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.pop(context, true),
-                                          child: const Text('Revogar'),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                  if (confirmed == true) {
-                                    await widget.repository.revoke(link.id);
-                                  }
-                                }),
-                            ],
-                          ),
-                        )
-                        .toList(),
-                  );
-                },
+              SectionNavigation(
+                labels: [
+                  widget.user.perfil == 'Idoso'
+                      ? 'Meus cuidadores'
+                      : 'Pessoas que acompanho',
+                  'Adicionar pessoa',
+                  'Minha conta e sincronização',
+                ],
+                selected: section,
+                onSelected: (value) => setState(() => section = value),
               ),
+              if (section == 1) ...[
+                if (widget.user.perfil == 'Idoso') ...[
+                  button('Gerar convite para cuidador', invite),
+                  if (invitation != null)
+                    QrCodeIdosoScreen(code: invitation!.code),
+                ] else ...[
+                  TextField(
+                    controller: code,
+                    maxLength: 6,
+                    textCapitalization: TextCapitalization.characters,
+                    autocorrect: false,
+                    decoration: const InputDecoration(labelText: 'Código'),
+                  ),
+                  button('Vincular por código', () async {
+                    await widget.repository.redeem(code.text);
+                    code.clear();
+                    if (mounted) {
+                      setState(
+                        () => message = 'Vínculo confirmado pelo servidor.',
+                      );
+                    }
+                  }),
+                  button('Ler QR Code', () async {
+                    final result = await Navigator.of(context).push<String>(
+                      MaterialPageRoute(
+                        builder: (_) => const ScannerVinculoScreen(),
+                      ),
+                    );
+                    if (result != null && mounted) {
+                      setState(() => code.text = result);
+                    }
+                  }),
+                ],
+              ],
+              if (section == 0) ...[
+                const Text('Seus vínculos'),
+                StreamBuilder<List<VinculoModel>>(
+                  stream: stream,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasError) {
+                      return Column(
+                        children: [
+                          const Text(
+                            'Não foi possível atualizar os vínculos. Verifique sua conexão.',
+                          ),
+                          button('Atualizar vínculos', () async {
+                            setState(
+                              () =>
+                                  stream = widget.repository.links(widget.user),
+                            );
+                          }),
+                        ],
+                      );
+                    }
+                    if (!snapshot.hasData) {
+                      return const Text('Aguardando vínculos…');
+                    }
+                    final links = snapshot.data!;
+                    if (links.isEmpty) {
+                      return const Text('Nenhum vínculo cadastrado.');
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: links
+                          .map(
+                            (link) => Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  '${widget.user.perfil == 'Idoso' ? link.nomeCuidador : link.nomeIdoso}: ${link.ativo ? 'Ativo' : 'Revogado'}',
+                                ),
+                                if (link.ativo &&
+                                    widget.user.perfil == 'Cuidador')
+                                  button(
+                                    'Tratamentos de ${link.nomeIdoso}',
+                                    () => openClinical(link.idoso),
+                                  ),
+                                if (link.ativo)
+                                  button('Revogar vínculo', () async {
+                                    final confirmed = await showDialog<bool>(
+                                      context: context,
+                                      builder: (context) => AlertDialog(
+                                        title: const Text('Revogar vínculo?'),
+                                        content: const Text(
+                                          'O vínculo será encerrado para as duas pessoas.',
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context, false),
+                                            child: const Text('Manter vínculo'),
+                                          ),
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(context, true),
+                                            child: const Text('Revogar'),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                    if (confirmed == true) {
+                                      await widget.repository.revoke(link.id);
+                                    }
+                                  }),
+                              ],
+                            ),
+                          )
+                          .toList(),
+                    );
+                  },
+                ),
+              ],
               if (busy) const Text('Aguarde…'),
               if (message != null)
                 Semantics(liveRegion: true, child: Text(message!)),
-              button('Ações deste aparelho', () async {
-                final session = context.read<ClinicalSession>();
-                await Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => OperationsScreen(
-                      session: session,
-                      actor: widget.user.id,
+              if (section == 2) ...[
+                const Text(
+                  'Confira ações aguardando envio ou revise sua conta.',
+                ),
+                button('Ações deste aparelho', () async {
+                  final session = context.read<ClinicalSession>();
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => OperationsScreen(
+                        session: session,
+                        actor: widget.user.id,
+                      ),
                     ),
-                  ),
-                );
-              }),
-              button('Sair da conta', () async {
-                invitation = null;
-                code.clear();
-                final session = context.read<SessionCubit>();
-                await session.repository.logout();
-                await session.load();
-              }),
+                  );
+                }),
+                button('Sair da conta', () async {
+                  invitation = null;
+                  code.clear();
+                  final session = context.read<SessionCubit>();
+                  await session.repository.logout();
+                  await session.load();
+                }),
+              ],
             ],
           ),
         ),

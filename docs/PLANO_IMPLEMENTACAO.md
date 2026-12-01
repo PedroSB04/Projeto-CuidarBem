@@ -4,6 +4,7 @@ Data de início: 24/11/2026. Especificação original: `../prompt.md`.
 Autorização vigente: etapas 0/1/2/3/4 e etapa 5, autorizada em 30/11/2026. Etapa 6 aguarda nova autorização. Prioridade do MVP em 04/12: Android USB; nuvem independente é adicional e depende de configuração/autorização externa.
 
 ## Restrições vigentes
+- Revisão de interface autorizada em 30/11/2026 antes da etapa 6: separar tarefas em seções visíveis, simplificar datas/dias/horários e manter pendências e permissões acessíveis. Preservar contratos, autorização e funcionalidades; não antecipar agenda/SOS/push com controles fictícios. Guia em `INTERFACE_USO.md`.
 - Aplicativo comunitário, sem autorização para habilitar faturamento, serviços pagos, deploy ou publicação.
 - Preservar Firebase/Functions/Tasks na arquitetura. Sua implantação exige requisitos externos do provedor que não são dispensados por ausência de fins lucrativos. Desenvolvimento e validação local não ativam esses recursos.
 - Não alterar configurações globais. Instalações portáteis/caches locais ao projeto e PATH apenas do processo.

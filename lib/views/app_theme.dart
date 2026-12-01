@@ -10,6 +10,9 @@ ThemeData cuidarBemTheme() => ThemeData(
   ),
   inputDecorationTheme: const InputDecorationTheme(
     labelStyle: TextStyle(fontSize: 20),
+    border: OutlineInputBorder(),
+    floatingLabelBehavior: FloatingLabelBehavior.always,
+    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 20),
   ),
   textButtonTheme: TextButtonThemeData(
     style: TextButton.styleFrom(

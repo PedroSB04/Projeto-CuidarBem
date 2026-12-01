@@ -9,6 +9,7 @@ import '../models/clinical_models.dart';
 import '../services/clinical_service.dart';
 import '../services/firestore_service.dart';
 import 'accessible_scroll_view.dart';
+import 'section_navigation.dart';
 import 'treatment_form.dart';
 import 'idoso/alarme_modal.dart';
 
@@ -34,6 +35,7 @@ class _ClinicalScreenState extends State<ClinicalScreen>
   String? error;
   bool acting = false;
   int page = 0;
+  int section = 0;
   @override
   void initState() {
     super.initState();
@@ -228,7 +230,9 @@ class _ClinicalScreenState extends State<ClinicalScreen>
     appBar: MediaQuery.viewInsetsOf(context).bottom > 0
         ? null
         : AppBar(
-            title: const Text('Tratamentos e doses'),
+            title: Text(
+              widget.canManage ? 'Acompanhamento' : 'Meus medicamentos',
+            ),
             toolbarHeight: (MediaQuery.textScalerOf(context).scale(22) * 2.5)
                 .clamp(56, double.infinity),
           ),
@@ -252,7 +256,16 @@ class _ClinicalScreenState extends State<ClinicalScreen>
                 final snapshot = state.snapshot;
                 final visible =
                     snapshot?.doses
-                        .where((d) => d['cancelado'] != true)
+                        .where(
+                          (d) =>
+                              d['cancelado'] != true &&
+                              (section == 3
+                                  ? ['tomado', 'ignorado'].contains(d['status'])
+                                  : ![
+                                      'tomado',
+                                      'ignorado',
+                                    ].contains(d['status'])),
+                        )
                         .toList() ??
                     [];
                 const size = 10;
@@ -274,55 +287,72 @@ class _ClinicalScreenState extends State<ClinicalScreen>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        state.online ? 'Atualizado pelo servidor.' : 'Dados deste aparelho. A nuvem pode não conhecer suas ações pendentes.',
+                        state.online ? 'Informações atualizadas.' : 'Mostrando informações salvas neste celular. Ações pendentes ainda precisam ser enviadas.',
                       ),
-                      if (snapshot != null)
-                        Text(
-                          'Última atualização: ${snapshot.receivedAt.toLocal()}. Horários das doses usam o fuso indicado.',
-                        ),
-                      const Text(
-                        'Abra os lembretes para conferir as permissões e o período preparado neste aparelho.',
+                      button('Atualizar informações', cubit!.refresh),
+                      SectionNavigation(
+                        labels: [
+                          'Doses pendentes',
+                          'Tratamentos e estoque',
+                          widget.canManage
+                              ? 'Informações de atualização'
+                              : 'Configurar lembretes',
+                          'Histórico de doses',
+                        ],
+                        selected: section,
+                        onSelected: (value) => setState(() {
+                          section = value;
+                          page = 0;
+                        }),
                       ),
-                      button('Sincronizar e atualizar', cubit!.refresh),
-                      if (!widget.canManage) ...[
-                        Text(
-                          widget.session.alarms?.status ?? 'Serviço de lembretes indisponível neste ambiente.',
-                        ),
-                        if (widget.session.alarms?.horizon != null)
+                      if (section == 2) ...[
+                        if (snapshot != null)
                           Text(
-                            'Lembretes preparados até ${widget.session.alarms!.horizon!.toLocal()}. Abra o aplicativo para renovar.',
+                            'Última atualização: ${snapshot.receivedAt.toLocal()}. Horários das doses usam o fuso indicado.',
                           ),
-                        button('Autorizar notificações', () async {
-                          await widget.session.alarms?.native
-                              .requestNotifications();
-                          await widget.session.updateAlarms();
-                          if (mounted) setState(() {});
-                        }),
-                        button('Autorizar precisão no Android', () async {
-                          await widget.session.alarms?.native.requestExact();
-                          await widget.session.updateAlarms();
-                          if (mounted) setState(() {});
-                        }),
-                        button('Preparar lembretes neste aparelho', () async {
-                          await widget.session.updateAlarms();
-                          if (mounted) setState(() {});
-                        }),
-                        button('Ativar destaque na tela bloqueada', () async {
-                          await widget.session.alarms?.native
-                              .requestFullScreen();
-                          await cubit!.local.write('alarm_settings', {
-                            'full_screen': true,
-                          });
-                          await widget.session.updateAlarms();
-                          if (mounted) setState(() {});
-                        }),
-                        button('Usar apenas notificação padrão', () async {
-                          await cubit!.local.write('alarm_settings', {
-                            'full_screen': false,
-                          });
-                          await widget.session.updateAlarms();
-                          if (mounted) setState(() {});
-                        }),
+                        const Text(
+                          'Abra os lembretes para conferir as permissões e o período preparado neste aparelho.',
+                        ),
+                        if (!widget.canManage) ...[
+                          Text(
+                            widget.session.alarms?.status ?? 'Serviço de lembretes indisponível neste ambiente.',
+                          ),
+                          if (widget.session.alarms?.horizon != null)
+                            Text(
+                              'Lembretes preparados até ${widget.session.alarms!.horizon!.toLocal()}. Abra o aplicativo para renovar.',
+                            ),
+                          button('Autorizar notificações', () async {
+                            await widget.session.alarms?.native
+                                .requestNotifications();
+                            await widget.session.updateAlarms();
+                            if (mounted) setState(() {});
+                          }),
+                          button('Autorizar precisão no Android', () async {
+                            await widget.session.alarms?.native.requestExact();
+                            await widget.session.updateAlarms();
+                            if (mounted) setState(() {});
+                          }),
+                          button('Preparar lembretes neste aparelho', () async {
+                            await widget.session.updateAlarms();
+                            if (mounted) setState(() {});
+                          }),
+                          button('Ativar destaque na tela bloqueada', () async {
+                            await widget.session.alarms?.native
+                                .requestFullScreen();
+                            await cubit!.local.write('alarm_settings', {
+                              'full_screen': true,
+                            });
+                            await widget.session.updateAlarms();
+                            if (mounted) setState(() {});
+                          }),
+                          button('Usar apenas notificação padrão', () async {
+                            await cubit!.local.write('alarm_settings', {
+                              'full_screen': false,
+                            });
+                            await widget.session.updateAlarms();
+                            if (mounted) setState(() {});
+                          }),
+                        ],
                       ],
                       if (state.message != null)
                         Semantics(
@@ -354,152 +384,163 @@ class _ClinicalScreenState extends State<ClinicalScreen>
                             () => cubit!.review(op.id),
                           ),
                       ],
-                      if (widget.canManage && state.online)
-                        button('Cadastrar tratamento', () => edit()),
-                      Text(
-                        'Medicamentos',
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
-                      if (snapshot?.medications.isEmpty == true)
-                        const Text('Nenhum tratamento cadastrado.'),
-                      for (final med
-                          in snapshot?.medications ??
-                              <Map<String, dynamic>>[]) ...[
+                      if (section == 1) ...[
+                        if (widget.canManage && state.online)
+                          button('Cadastrar tratamento', () => edit()),
                         Text(
-                          '${med['nome_remedio']} — ${med['ativo'] == true ? 'Ativo' : 'Arquivado'}',
+                          'Medicamentos',
+                          style: Theme.of(context).textTheme.headlineMedium,
                         ),
-                        Text('${med['dosagem']}. ${med['instrucoes_uso']}'),
+                        if (snapshot?.medications.isEmpty == true)
+                          const Text('Nenhum tratamento cadastrado.'),
+                        for (final med
+                            in snapshot?.medications ??
+                                <Map<String, dynamic>>[]) ...[
+                          Text(
+                            '${med['nome_remedio']} — ${med['ativo'] == true ? 'Ativo' : 'Arquivado'}',
+                          ),
+                          Text('${med['dosagem']}. ${med['instrucoes_uso']}'),
+                          Text(
+                            'Estoque: ${quantity(med['estoque_milesimos'] as int)} ${med['unidade_estoque']}. Consumo por dose: ${quantity(med['consumo_milesimos'] as int)}.',
+                          ),
+                          if (med['estoque_baixo'] == true)
+                            const Text(
+                              'Estoque baixo. Providencie reposição com o responsável.',
+                            ),
+                          if (widget.canManage && state.online) ...[
+                            button(
+                              'Editar ${med['nome_remedio']}',
+                              () => edit(med),
+                            ),
+                            button(
+                              'Movimentar estoque de ${med['nome_remedio']}',
+                              () => movement(med),
+                            ),
+                            if (med['ativo'] == true)
+                              button(
+                                'Arquivar ${med['nome_remedio']}',
+                                () async {
+                                  if (await confirmDialog(
+                                    'Arquivar tratamento?',
+                                    'As doses futuras pendentes serão canceladas. O histórico será preservado.',
+                                  )) {
+                                    await widget.session.service.call(
+                                      'archiveTreatment',
+                                      {
+                                        'elder': widget.elder,
+                                        'medId': med['id'],
+                                        'expectedVersion': med['versao'],
+                                      },
+                                    );
+                                    await cubit!.refresh();
+                                  }
+                                },
+                              ),
+                          ],
+                          const Divider(),
+                        ],
+                      ],
+                      if (section == 0 || section == 3) ...[
                         Text(
-                          'Estoque: ${quantity(med['estoque_milesimos'] as int)} ${med['unidade_estoque']}. Consumo por dose: ${quantity(med['consumo_milesimos'] as int)}.',
+                          'Doses — página ${current + 1}',
+                          style: Theme.of(context).textTheme.headlineMedium,
                         ),
-                        if (med['estoque_baixo'] == true)
-                          const Text(
-                            'Estoque baixo. Providencie reposição com o responsável.',
+                        if (visible.isEmpty)
+                          const Text('Nenhuma dose disponível neste período.'),
+                        for (final dose
+                            in visible.skip(current * size).take(size)) ...[
+                          Text(
+                            '${dose['nome_remedio']} — ${dose['horario_local']} (${dose['fuso']})',
                           ),
-                        if (widget.canManage && state.online) ...[
-                          button(
-                            'Editar ${med['nome_remedio']}',
-                            () => edit(med),
+                          Text('${dose['dosagem']}. ${dose['instrucoes_uso']}'),
+                          Text(
+                            'Estado no servidor: ${dose['status'] == 'ignorado' ? 'ignorado — não tomado' : dose['status']}.',
                           ),
-                          button(
-                            'Movimentar estoque de ${med['nome_remedio']}',
-                            () => movement(med),
-                          ),
-                          if (med['ativo'] == true)
-                            button('Arquivar ${med['nome_remedio']}', () async {
-                              if (await confirmDialog(
-                                'Arquivar tratamento?',
-                                'As doses futuras pendentes serão canceladas. O histórico será preservado.',
-                              )) {
-                                await widget.session.service.call(
-                                  'archiveTreatment',
-                                  {
-                                    'elder': widget.elder,
-                                    'medId': med['id'],
-                                    'expectedVersion': med['versao'],
-                                  },
+                          if ((dose['falta_estoque_milesimos'] as int? ?? 0) >
+                              0)
+                            const Text(
+                              'Tomada registrada com divergência de estoque. Informe o responsável.',
+                            ),
+                          if (![
+                                'tomado',
+                                'ignorado',
+                              ].contains(dose['status']) &&
+                              !state.operations.any(
+                                (o) =>
+                                    o.dose == dose['id'] &&
+                                    o.data['action'] != 'adiado' &&
+                                    [
+                                      OperationStatus.pending,
+                                      OperationStatus.rejected,
+                                    ].contains(o.status),
+                              )) ...[
+                            button(
+                              'Registrar tomada de ${dose['nome_remedio']} em ${dose['horario_local']}',
+                              () async {
+                                final why = widget.canManage
+                                    ? await reason('Confirmar tomada assistida')
+                                    : await confirmDialog(
+                                        'Registrar tomada?',
+                                        'Confirme somente se a dose de ${dose['nome_remedio']} prevista para ${dose['horario_local']} foi tomada.',
+                                      )
+                                    ? ''
+                                    : null;
+                                if (why != null) {
+                                  await cubit!.confirm(
+                                    dose['id'] as String,
+                                    'tomado',
+                                    why,
+                                  );
+                                }
+                              },
+                            ),
+                            button(
+                              'Registrar dose não tomada de ${dose['nome_remedio']} em ${dose['horario_local']}',
+                              () async {
+                                final why = await reason(
+                                  'Por que não foi tomada?',
+                                );
+                                if (why != null) {
+                                  await cubit!.confirm(
+                                    dose['id'] as String,
+                                    'ignorado',
+                                    why,
+                                  );
+                                }
+                              },
+                            ),
+                          ],
+                          if (!widget.canManage &&
+                              dose['cancelado'] != true &&
+                              !['tomado', 'ignorado'].contains(dose['status']))
+                            button(
+                              'Abrir lembrete de ${dose['nome_remedio']} em ${dose['horario_local']}',
+                              () async {
+                                await Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => AlarmeModal(
+                                      session: widget.session,
+                                      dose: dose['id'] as String,
+                                    ),
+                                  ),
                                 );
                                 await cubit!.refresh();
-                              }
-                            }),
+                              },
+                            ),
+                          const Divider(),
                         ],
-                        const Divider(),
+                        if (current > 0)
+                          button(
+                            'Página anterior de doses',
+                            () async => setState(() => page = current - 1),
+                          ),
+                        if ((current + 1) * size < visible.length)
+                          button(
+                            'Próxima página de doses',
+                            () async => setState(() => page = current + 1),
+                          ),
                       ],
-                      Text(
-                        'Doses — página ${current + 1}',
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
-                      if (visible.isEmpty)
-                        const Text('Nenhuma dose disponível neste período.'),
-                      for (final dose
-                          in visible.skip(current * size).take(size)) ...[
-                        Text(
-                          '${dose['nome_remedio']} — ${dose['horario_local']} (${dose['fuso']})',
-                        ),
-                        Text('${dose['dosagem']}. ${dose['instrucoes_uso']}'),
-                        Text(
-                          'Estado no servidor: ${dose['status'] == 'ignorado' ? 'ignorado — não tomado' : dose['status']}.',
-                        ),
-                        if ((dose['falta_estoque_milesimos'] as int? ?? 0) > 0)
-                          const Text(
-                            'Tomada registrada com divergência de estoque. Informe o responsável.',
-                          ),
-                        if (!['tomado', 'ignorado'].contains(dose['status']) &&
-                            !state.operations.any(
-                              (o) =>
-                                  o.dose == dose['id'] &&
-                                  o.data['action'] != 'adiado' &&
-                                  [
-                                    OperationStatus.pending,
-                                    OperationStatus.rejected,
-                                  ].contains(o.status),
-                            )) ...[
-                          button(
-                            'Registrar tomada de ${dose['nome_remedio']} em ${dose['horario_local']}',
-                            () async {
-                              final why = widget.canManage
-                                  ? await reason('Confirmar tomada assistida')
-                                  : await confirmDialog(
-                                      'Registrar tomada?',
-                                      'Confirme somente se a dose de ${dose['nome_remedio']} prevista para ${dose['horario_local']} foi tomada.',
-                                    )
-                                  ? ''
-                                  : null;
-                              if (why != null) {
-                                await cubit!.confirm(
-                                  dose['id'] as String,
-                                  'tomado',
-                                  why,
-                                );
-                              }
-                            },
-                          ),
-                          button(
-                            'Registrar dose não tomada de ${dose['nome_remedio']} em ${dose['horario_local']}',
-                            () async {
-                              final why = await reason(
-                                'Por que não foi tomada?',
-                              );
-                              if (why != null) {
-                                await cubit!.confirm(
-                                  dose['id'] as String,
-                                  'ignorado',
-                                  why,
-                                );
-                              }
-                            },
-                          ),
-                        ],
-                        if (!widget.canManage &&
-                            dose['cancelado'] != true &&
-                            !['tomado', 'ignorado'].contains(dose['status']))
-                          button(
-                            'Abrir lembrete de ${dose['nome_remedio']} em ${dose['horario_local']}',
-                            () async {
-                              await Navigator.push(
-                                context,
-                                MaterialPageRoute<void>(
-                                  builder: (_) => AlarmeModal(
-                                    session: widget.session,
-                                    dose: dose['id'] as String,
-                                  ),
-                                ),
-                              );
-                              await cubit!.refresh();
-                            },
-                          ),
-                        const Divider(),
-                      ],
-                      if (current > 0)
-                        button(
-                          'Página anterior de doses',
-                          () async => setState(() => page = current - 1),
-                        ),
-                      if ((current + 1) * size < visible.length)
-                        button(
-                          'Próxima página de doses',
-                          () async => setState(() => page = current + 1),
-                        ),
                       button('Voltar', () async => Navigator.pop(context)),
                     ],
                   ),
