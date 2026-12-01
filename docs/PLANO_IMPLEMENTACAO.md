@@ -1,13 +1,21 @@
 # Plano de implementação aprovado — CuidarBem
 
 Data de início: 24/11/2026. Especificação original: `../prompt.md`.
-Autorização vigente: etapas 0/1/2/3/4/5/6. Etapa 6 autorizada em 30/11/2026 após a revisão de interface. Etapa 7 aguarda autorização. Prioridade do MVP em 04/12: Android USB; nuvem independente depende de configuração/autorização externa.
+Autorização vigente: etapas 0–6 e continuação do desenvolvimento no contexto acadêmico em 30/11/2026. Próxima etapa funcional: 7. Mudança significativa de arquitetura requer decisão explícita. Entrega em 04/12/2026: protótipo/APK Android, com iOS como evolução futura. Novo destino solicitado: Auth/Firestore Spark e dispositivos Android pela internet; ainda não implementado ou validado.
+
+## Revisão acadêmica de 30/11/2026
+- Contexto e entregáveis: [ENTREGA_ACADEMICA.md](ENTREGA_ACADEMICA.md). A prioridade Spark substitui a preferência anterior por demonstração exclusivamente USB, preservando o modo local como caminho existente e alternativa de apresentação.
+- Antes de mudar o acesso ao backend: decidir entre as alternativas concretas de [ALTERNATIVAS_SPARK.md](ALTERNATIVAS_SPARK.md). Nenhuma redução funcional aprovada. Não basta apontar o aplicativo atual para Firestore real.
+- Etapa de adaptação do ambiente: separar Auth/Firestore do transporte de operações, manter fila criptografada, contratos e mutações confiáveis; executar testes negativos, concorrência, revogação e reexecução antes da sincronização pela internet em dois aparelhos. Critério não atendido enquanto configuração externa, regras e transportes não forem validados.
+- Continuar etapas 7 e 8, depois estabilizar o Android e consolidar documentação/APK/vídeo na etapa 9. Não tornar iOS, lojas ou serviços pagos critérios de conclusão acadêmica.
+- Se o ambiente Spark não estiver pronto no prazo, informar a pendência e solicitar decisão sobre demonstração local; não reclassificar o requisito de internet como cumprido ou removê-lo silenciosamente.
+- Não substituir os resultados históricos por uma homologação nova; rastreabilidade atual em [RASTREABILIDADE_ACADEMICA.md](RASTREABILIDADE_ACADEMICA.md).
 
 ## Restrições vigentes
 - Segunda revisão de usabilidade solicitada em 30/11/2026, concluída e aceita pelo usuário antes da autorização da etapa 6. Entregas e evidências em `REVISAO_USABILIDADE.md` e `PROGRESSO.md`.
 - Revisão de interface autorizada em 30/11/2026 antes da etapa 6: separar tarefas em seções visíveis, simplificar datas/dias/horários e manter pendências e permissões acessíveis. Preservar contratos, autorização e funcionalidades; não antecipar agenda/SOS/push com controles fictícios. Guia em `INTERFACE_USO.md`.
 - Aplicativo comunitário, sem autorização para habilitar faturamento, serviços pagos, deploy ou publicação.
-- Preservar Firebase/Functions/Tasks na arquitetura. Sua implantação exige requisitos externos do provedor que não são dispensados por ausência de fins lucrativos. Desenvolvimento e validação local não ativam esses recursos.
+- Preservar o código Firebase/Functions/Tasks existente. Avaliar alternativas gratuitas conforme a nova prioridade Spark; adoção exige revisão de arquitetura e testes, sem remoção silenciosa de requisitos. A implantação das Functions continua dependendo de Blaze.
 - Não alterar configurações globais. Instalações portáteis/caches locais ao projeto e PATH apenas do processo.
 - Nenhuma credencial, projeto Firebase real ou identidade de publicação será inventada.
 - Não ultrapassar um critério de conclusão pendente. Continuar apenas atividades da etapa corrente independentes do bloqueio.

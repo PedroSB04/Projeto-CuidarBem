@@ -3,7 +3,17 @@
 Aplicativo comunitário de acompanhamento de saúde de idosos e cuidadores, em desenvolvimento com Flutter e Firebase.
 
 ## Estado atual
-Autorizadas etapas 0/1/2 e etapa 3 (autenticação e vínculos, em 29/11/2026). O aplicativo principal está na raiz. Cadastro, verificação de e-mail, perfis e convites têm integrações reais com Firebase; a nuvem não foi implantada. Para executar no celular com servidores locais, veja [uso da etapa 3](docs/ETAPA3_USO.md). Funcionalidades de saúde pertencem às próximas etapas.
+Protótipo acadêmico da CSI991 — Projeto Integrador II / Sistemas de Informação / UFOP, em dupla, com entrega em 04/12/2026. Prioridade: APK Android; iOS é evolução futura, sem build/homologação executados. Não há publicação em lojas.
+
+Etapas 0–6 implementadas e validadas nos limites documentados: autenticação, perfis/vínculos, tratamentos, doses, estoque, fila offline criptografada, lembretes/voz e painel/alertas. Consultas/exames/jejum e SOS final ainda pendentes. O app principal está na raiz; código diagnóstico não é o app final.
+
+O ambiente instalado usa servidores Firebase locais no computador e Android USB. Auth/Firestore Spark com sincronização pela internet é a nova prioridade, ainda não implementada/validada; a alternativa de arquitetura depende de decisão. Nenhum faturamento ou deploy em nuvem realizado.
+
+Começar pelo [uso local da etapa 3](docs/ETAPA3_USO.md), [tratamentos e estoque](docs/ETAPA4_USO.md) e [painel/reconciliação da etapa 6](docs/ETAPA6_USO.md). Não usar as instruções do diagnóstico abaixo para executar o aplicativo principal. Instalação limpa e roteiro final ainda serão ensaiados.
+
+Última etapa registrada: análise Flutter sem apontamentos, 65 testes Flutter, 10 unitários Node e 23 cenários locais de integração/regras/Tasks aprovados. Resultados anteriores, não uma nova execução; [evidências e limites](docs/RELATORIO_ETAPA6.md).
+
+Entrega: [organização acadêmica e pitch](docs/ENTREGA_ACADEMICA.md), [rastreabilidade](docs/RASTREABILIDADE_ACADEMICA.md), [implantação](docs/IMPLANTACAO_ACADEMICA.md), [limitações](docs/LIMITACOES.md) e [alternativas Spark](docs/ALTERNATIVAS_SPARK.md). Usar dados fictícios; não é sistema de saúde homologado nem substitui acompanhamento real de medicamentos/emergências.
 
 - `prompt.md`: especificação original preservada.
 - `lib/`, `android/`, `ios/`: aplicativo principal e inicialização Firebase real, condicionada à configuração externa.

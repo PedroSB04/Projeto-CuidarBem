@@ -1,5 +1,13 @@
 # Decisões técnicas aprovadas
 
+## Contexto acadêmico — 30/11/2026
+- Diretriz aprovada pelo usuário: CSI991/UFOP, entrega 04/12/2026, caráter comunitário e sem fins lucrativos, protótipo/APK Android e onze entregáveis acadêmicos. iOS passa a evolução futura; lojas não são necessárias. Isso não autoriza remover funcionalidades Android.
+- Priorizar Auth e Firestore reais no Spark com sincronização entre Androids pela internet, respeitando cotas. O código atual ainda depende de callables para mutações e não atende esse novo ambiente somente mudando opções Firebase.
+- A nova solicitação autoriza avaliar alternativas à implantação Functions/Tasks; supera a restrição anterior de não considerar outra arquitetura, mas não constitui aceite de uma implementação específica. Comparação e proposta em `ALTERNATIVAS_SPARK.md`; decisão da alternativa pendente.
+- Manter código e modo local existentes. Não alterar regras de saúde/vínculos nem distribuir credenciais administrativas para contornar custos. Não habilitar faturamento; nenhuma configuração ou implantação em nuvem executada nesta revisão.
+- Dados fictícios nas demonstrações. Impacto esperado não é impacto medido; não inventar entrevistas, usuários ou evidências. Registrar limitações e testes não executados. Protótipo não homologado para uso assistencial.
+- DT-01, DT-15 e DT-23 devem ser lidas com esta atualização: compatibilidade iOS preservada quando possível, sem homologação obrigatória para a entrega; prioridade de implantação gratuita, sem promessa de disponibilidade permanente.
+
 ## Etapa 6 — autorizada em 30/11/2026
 - Intenções Tasks na transação clínica, IDs por dose/versão e revalidação do prazo. Eventos de atraso/episódio de estoque e entregas persistentes separados; lease/retry/reconciliação recuperam falhas parciais, sem envio exatamente uma vez.
 - Produção usa Admin SDK/Tasks, handler privado e Scheduler. No emulador instalado, metadata do Admin 13.7 causava timeout; transporte local usa a API HTTP real da fila, restrito a loopback e projeto demo, sem credenciais fictícias. O emulador não respeita espera de scheduleTime; a prova local cobre dispatch e revalidação, com reconciliação explícita. Nada disso substitui validação de IAM/Scheduler em nuvem.

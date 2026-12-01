@@ -3,7 +3,7 @@
 ## Escopo e precedência
 - `prompt.md` é a especificação original: preservar seu conteúdo byte a byte.
 - As decisões aprovadas na conversa e registradas em `docs/DECISOES_TECNICAS.md` prevalecem sobre divergências do prompt.
-- Executar as etapas em ordem. Etapas 0/1/2/3/4/5 autorizadas; etapa 6 autorizada em 30/11/2026. Etapa 7 aguarda autorização. Implantação, faturamento e publicação continuam sem autorização.
+- Executar as etapas em ordem. Etapas 0–6 autorizadas; continuação acadêmica solicitada em 30/11/2026, com consultas/exames/jejum como próxima etapa funcional. Alterações significativas de arquitetura continuam dependendo de decisão explícita; não interpretar a prioridade Spark como aprovação automática de uma solução técnica. Faturamento e publicação continuam sem autorização.
 - Em 30/11/2026 o usuário autorizou reorganizar a interface antes da etapa 6, preservando funcionalidades e contratos do servidor. Não antecipar funcionalidades ainda não implementadas com botões fictícios.
 - Não apresentar protótipos, testes locais ou mocks como aplicativo final ou homologação em dispositivos.
 
@@ -13,6 +13,13 @@
 - Separar apresentação, casos de uso, repositórios e integrações. Políticas independentes de Flutter/Firebase devem ser testáveis sem serviços externos.
 - Backend Node.js/JavaScript modular, Firebase Authentication, Firestore, Functions, FCM, Cloud Tasks e rotina de reconciliação com Cloud Scheduler.
 - Nunca substituir definitivamente uma integração real por dados simulados.
+
+## Entrega acadêmica — atualização de 30/11/2026
+- CSI991 — Projeto Integrador II / Sistemas de Informação / UFOP, em dupla, prazo 04/12/2026. Priorizar protótipo e APK Android; iOS é evolução futura, sem condicionar a entrega à sua compilação/homologação. Não publicar em lojas nesta etapa.
+- Priorizar Auth/Firestore no Spark e sincronização entre Androids pela internet. Esse é o destino solicitado, ainda não implementado/validado. A arquitetura atual depende de Functions para escritas; consultar `docs/ALTERNATIVAS_SPARK.md` antes de alterar transportes/regras.
+- Não habilitar Blaze nem expor emuladores Firebase na internet. Nenhuma chave administrativa no aplicativo, repositório ou chat. Configurações reais e permissões externas exigem titular; não implantar sem revisar destino/regras e obter autorização correspondente.
+- Preservar contratos e funcionalidades. Propor alternativas gratuitas e limitações; não relaxar autorização, idempotência, estoque ou vínculos para eliminar Functions/Tasks.
+- Preparar os onze entregáveis de `docs/ENTREGA_ACADEMICA.md` ao longo do desenvolvimento. Usar dados fictícios; nenhuma entrevista, validação comunitária, impacto ou teste pode ser inventado. Protótipo acadêmico não é sistema de saúde homologado nem substitui acompanhamento de medicamentos/emergências.
 
 ## Integridade e segurança
 - Confirmar doses e movimentar estoque no servidor, atomicamente, com idempotência por dose; operações locais persistentes aguardam sincronização.

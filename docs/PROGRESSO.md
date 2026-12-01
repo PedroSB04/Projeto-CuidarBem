@@ -1,5 +1,15 @@
 # Progresso do CuidarBem
 
+## 30/11/2026 — adequação acadêmica e avaliação Spark
+- Usuário definiu contexto CSI991/UFOP, trabalho em dupla, prazo 04/12/2026, APK Android prioritário e iOS futuro; sem lojas/faturamento. Nova prioridade: Auth/Firestore Spark reais e comunicação entre Androids pela internet. Nenhuma funcionalidade Android removida.
+- Atualizados AGENTS, plano, decisões, README e aviso no guia antigo de nuvem. Criados ENTREGA_ACADEMICA, ALTERNATIVAS_SPARK, RASTREABILIDADE_ACADEMICA, IMPLANTACAO_ACADEMICA e LIMITACOES. Entregáveis são iniciais: não equivalem a instalação ensaiada, vídeo gravado ou implantação realizada.
+- Inspecionados bootstrap, Functions/serviços e regras: escritas clínicas/perfis/vínculos dependem das callables; Auth/Firestore Spark isolados não tornam o app atual funcional. Regras permanecem restritivas. Documentação oficial de planos, Functions, transações e regras consultada.
+- Proposta concreta aguardando decisão: Auth/Firestore na nuvem + processador confiável no PC, pedidos/resultados privados no Firestore e reuso dos serviços transacionais. Sem porta pública/emulador exposto; PC precisa ficar ativo. Alternativas e limites comparados; nenhuma credencial administrativa no APK. Não foi implementada a troca de transporte nem aprovada redução do requisito de internet.
+- **Aprovados nesta revisão documental:** conferência de 24 links locais nos dez arquivos revisados/criados antes deste registro, sem destinos ausentes; `git diff --check` sem erros; hash original de `prompt.md` preservado. A análise anterior leu integralmente as três páginas do PDF com leitor pequeno instalado apenas em `.tools/pdf-reader` ignorado, sem dependência de produto ou configuração global. Naquela análise, tentativa restrita falhou por rede/importação; leitura efetiva foi concluída com permissão, sem alteração do PDF.
+- **Não executados nesta revisão:** Flutter analyze/test, build Android, testes Node/regras, instalação limpa, configuração/deploy Auth/Firestore Spark, sincronização entre aparelhos, FCM real e iOS. Resultados anteriores apenas referenciados, não promovidos a novas aprovações. Código executável, regras, dependências e dados existentes preservados.
+- Pendências externas: decisão sobre arquitetura Spark/PC ativo; titular confirmar projeto/configurações/permissões e forma segura de credencial do processador; segundo Android para ensaio de internet; autores fornecerem documentos já submetidos, identificação acadêmica e evidências comunitárias reais. Próximo passo: decidir o transporte e validar adaptação antes de declará-la funcional; próxima etapa funcional continua consultas/exames/jejum, depois SOS/acessibilidade e estabilização/entrega.
+- Commit documental preparado após as verificações, sem push, faturamento ou alteração em nuvem. Documentação final e instalação reproduzida serão consolidadas com a versão estabilizada.
+
 ## 24/11/2026 — início autorizado
 
 Escopo: etapa 0 e etapa 1. Etapa 2 não autorizada. Sem deploy, publicação, faturamento ou alterações globais.
