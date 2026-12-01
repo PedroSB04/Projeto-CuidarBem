@@ -1,6 +1,7 @@
 # Decisões técnicas aprovadas
 
 ## Revisão de interface autorizada em 30/11/2026
+- Na segunda revisão solicitada, adotar lista/cartão → detalhes → confirmação, estoque com direção separada da quantidade e revisão do saldo previsto. Ações continuam persistidas pelos casos de uso existentes; não há mutação por troca de aba/cancelamento. Navegação inferior é substituída por controles roláveis quando fonte/tela exigem. Campos e estados usam linguagem de tarefa sem esconder pendências/rejeições. Guia: `REVISAO_USABILIDADE.md`.
 - Separar doses pendentes, histórico, tratamentos/estoque e configurações por botões visíveis, sem gestos obrigatórios. Identidade, vínculos e fila permanecem nos serviços reais; pendências/rejeições continuam visíveis independentemente da seção clínica.
 - Datas por calendário são exibidas em DD/MM/AAAA e transmitidas em ISO. Dias usam nomes e mantêm números ISO 1–7 no servidor; horários usam seletor 24h, no máximo seis valores distintos. O término permanece opcional. Fuso continua explícito e editável; novos cadastros sugerem America/Sao_Paulo com orientação de conferência, sem reinterpretar tratamentos existentes.
 - Antecipar organização visual não conclui a homologação de acessibilidade da etapa 8 nem inicia o backend da etapa 6. Não apresentar agenda/SOS/push ainda ausentes como botões funcionais.

@@ -7,6 +7,7 @@ import '../models/clinical_models.dart';
 import '../services/clinical_service.dart';
 import '../services/clinical_store.dart';
 import 'accessible_scroll_view.dart';
+import 'ui_components.dart';
 
 class OperationsScreen extends StatefulWidget {
   const OperationsScreen({
@@ -23,6 +24,7 @@ class OperationsScreen extends StatefulWidget {
 class _OperationsScreenState extends State<OperationsScreen> {
   ClinicalStore? local;
   List<DoseOperation> operations = [];
+  Map<String, String> descriptions = {};
   bool busy = false;
   String? message;
   StreamSubscription<void>? account;
@@ -55,9 +57,35 @@ class _OperationsScreenState extends State<OperationsScreen> {
         await DoseSync(widget.actor, local!, widget.session.service).sync();
       }
       final values = await local!.operations();
+      final details = <String, String>{};
+      for (final elder in values.map((op) => op.elder).toSet()) {
+        final cache = await local!.read('elder:$elder');
+        if (cache == null) continue;
+        final snapshot = ClinicalSnapshot.fromMap(cache);
+        for (final op in values.where((op) => op.elder == elder)) {
+          if (op.isStock) {
+            final med = snapshot.medications
+                .where((m) => m['id'] == op.data['medId'])
+                .firstOrNull;
+            if (med != null) {
+              details[op.id] =
+                  '${med['nome_remedio']} • ${quantity(op.data['delta'] as int)} ${med['unidade_estoque']}';
+            }
+          } else {
+            final dose = snapshot.doses
+                .where((d) => d['id'] == op.dose)
+                .firstOrNull;
+            if (dose != null) {
+              details[op.id] =
+                  '${dose['nome_remedio']} • ${friendlyDateTime(dose['horario_local'] as String?)}';
+            }
+          }
+        }
+      }
       if (mounted) {
         setState(() {
           operations = values.reversed.toList();
+          descriptions = details;
           message = null;
         });
       }
@@ -80,7 +108,7 @@ class _OperationsScreenState extends State<OperationsScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Ações deste aparelho'),
+      title: const Text('Sincronização'),
       toolbarHeight: (MediaQuery.textScalerOf(context).scale(22) * 2.5).clamp(
         56,
         double.infinity,
@@ -93,16 +121,21 @@ class _OperationsScreenState extends State<OperationsScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text(
-              'Pendente: salva aqui, sem confirmação do servidor. Rejeitada: não aplicada; informe o responsável. Reconhecer uma rejeição não confirma a dose nem altera o estoque.',
+              'Confira o que já foi enviado e o que precisa de atenção. Registros aguardando envio ficam salvos neste celular.',
             ),
             FilledButton(
               onPressed: busy ? null : () => load(sync: true),
-              child: Text(busy ? 'Aguarde…' : 'Sincronizar ações'),
+              child: Text(busy ? 'Aguarde…' : 'Enviar registros pendentes'),
             ),
             if (message != null)
               Semantics(liveRegion: true, child: Text(message!)),
             if (operations.isEmpty) const Text('Nenhuma ação neste aparelho.'),
             for (final op in operations.skip(page * 10).take(10)) ...[
+              if (descriptions[op.id] != null)
+                Text(
+                  descriptions[op.id]!,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               Text(
                 '${op.isStock
                     ? 'Movimentação de estoque'
@@ -111,19 +144,45 @@ class _OperationsScreenState extends State<OperationsScreen> {
                     : op.data['action'] == 'adiado'
                     ? 'Adiamento'
                     : 'Dose não tomada'} — ${switch (op.status) {
-                  OperationStatus.pending => 'Pendente',
-                  OperationStatus.processed => 'Recebida pelo servidor',
-                  OperationStatus.rejected => 'Rejeitada; não aplicada',
-                  OperationStatus.reviewed => 'Rejeição reconhecida; não aplicada',
+                  OperationStatus.pending => 'Aguardando envio',
+                  OperationStatus.processed => 'Confirmado pelo servidor',
+                  OperationStatus.rejected => 'Não aceito • precisa de revisão',
+                  OperationStatus.reviewed => 'Revisado • não aplicado',
                 }}',
               ),
-              if (!op.isStock) Text('Registro local: ${op.data['declaredAt']}'),
+              if (!op.isStock)
+                Text(
+                  'Registrado em: ${friendlyDateTime(DateTime.tryParse(op.data['declaredAt'] as String? ?? '')?.toLocal().toIso8601String())}',
+                ),
               if (op.status == OperationStatus.rejected)
                 FilledButton(
-                  onPressed: busy ? null : () => review(op),
-                  child: const Text(
-                    'Reconhecer rejeição e procurar responsável',
-                  ),
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          final confirm = await showDialog<bool>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              scrollable: true,
+                              title: const Text('Marcar como revisado?'),
+                              content: const Text(
+                                'O registro não foi aplicado. Marcar como revisado não confirma a dose nem altera o estoque. Informe o responsável.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.pop(context, false),
+                                  child: const Text('Voltar'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context, true),
+                                  child: const Text('Marcar como revisado'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirm == true) await review(op);
+                        },
+                  child: const Text('Revisar registro'),
                 ),
               const Divider(),
             ],

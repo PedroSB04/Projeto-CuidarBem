@@ -7,6 +7,8 @@ import '../services/clinical_service.dart';
 import '../services/firestore_service.dart';
 import 'accessible_scroll_view.dart';
 import 'treatment_schedule_editor.dart';
+import 'ui_components.dart';
+import 'region_picker.dart';
 
 class TreatmentForm extends StatefulWidget {
   const TreatmentForm({
@@ -27,14 +29,15 @@ class _TreatmentFormState extends State<TreatmentForm> {
   late final String medId;
   bool busy = false;
   String? message;
+  Map<String, String> errors = {};
   static const labels = {
     'nome_remedio': 'Nome do medicamento',
     'dosagem': 'Dosagem conforme receita',
     'instrucoes_uso': 'Instruções cadastradas',
     'unidade_estoque': 'Unidade do estoque (ex.: comprimido, mL)',
-    'consumo_milesimos': 'Quantidade consumida por dose',
-    'estoque_inicial_milesimos': 'Estoque inicial',
-    'estoque_minimo_milesimos': 'Avisar quando estoque chegar a',
+    'consumo_milesimos': 'Unidades usadas em cada dose',
+    'estoque_inicial_milesimos': 'Quantidade disponível agora',
+    'estoque_minimo_milesimos': 'Avisar quando restarem',
     'horarios': 'Horários',
     'dias': 'Dias da semana',
     'inicio': 'Início AAAA-MM-DD',
@@ -77,8 +80,41 @@ class _TreatmentFormState extends State<TreatmentForm> {
     setState(() {
       busy = true;
       message = null;
+      errors = {};
     });
     try {
+      final nextErrors = <String, String>{};
+      for (final entry in {
+        'nome_remedio': 100,
+        'dosagem': 120,
+        'unidade_estoque': 32,
+      }.entries) {
+        final text = fields[entry.key]!.text.trim();
+        if (text.isEmpty || text.length > entry.value) {
+          nextErrors[entry.key] =
+              'Preencha este campo em até ${entry.value} caracteres.';
+        }
+      }
+      for (final key in labels.keys.where(
+        (key) => key.endsWith('_milesimos'),
+      )) {
+        try {
+          final number = parseQuantity(fields[key]!.text);
+          if (key == 'consumo_milesimos' && number == 0) {
+            throw const FormatException(
+              'A quantidade por dose deve ser maior que zero.',
+            );
+          }
+        } on FormatException catch (e) {
+          nextErrors[key] = e.message;
+        }
+      }
+      if (nextErrors.isNotEmpty) {
+        setState(() => errors = nextErrors);
+        throw const FormatException(
+          'Revise os campos destacados acima antes de salvar.',
+        );
+      }
       validateTreatmentDates(fields['inicio']!.text, fields['fim']!.text);
       if (fields['horarios']!.text.isEmpty || fields['dias']!.text.isEmpty) {
         throw const FormatException(
@@ -153,6 +189,41 @@ class _TreatmentFormState extends State<TreatmentForm> {
     }
   }
 
+  Widget input(String key) {
+    const help = {
+      'dosagem':
+          'Copie a orientação da receita. Ex.: 50 mg ou meio comprimido.',
+      'instrucoes_uso': 'Orientações adicionais da receita (opcional).',
+      'unidade_estoque':
+          'Como você conta o estoque. Ex.: comprimido, cápsula ou mL.',
+      'consumo_milesimos':
+          'Ex.: 0,5 para meio comprimido ou 1 para um comprimido.',
+      'estoque_inicial_milesimos':
+          'Total que você tem, na unidade escolhida. Ex.: 30.',
+      'estoque_minimo_milesimos': 'Limite para lembrar da reposição. Ex.: 5.',
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: TextField(
+        controller: fields[key],
+        enabled:
+            !busy && !(widget.medication != null && key == 'unidade_estoque'),
+        keyboardType: key.endsWith('_milesimos')
+            ? const TextInputType.numberWithOptions(decimal: true)
+            : TextInputType.text,
+        decoration: InputDecoration(
+          labelText: labels[key],
+          helperText: help[key],
+          helperMaxLines: 6,
+          errorText: errors[key],
+          errorMaxLines: 6,
+        ),
+        minLines: 1,
+        maxLines: key == 'instrucoes_uso' ? 4 : 1,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: MediaQuery.viewInsetsOf(context).bottom > 0
@@ -171,48 +242,47 @@ class _TreatmentFormState extends State<TreatmentForm> {
             const Text(
               'Transcreva a orientação do profissional responsável. A quantidade de estoque é independente do texto da dosagem.',
             ),
-            Text(
-              'Medicamento e estoque',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            for (final entry in labels.entries.where(
-              (entry) => ![
-                'inicio',
-                'fim',
-                'horarios',
-                'dias',
-                'fuso',
-              ].contains(entry.key),
-            ))
-              if (widget.medication == null ||
-                  entry.key != 'estoque_inicial_milesimos')
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: TextField(
-                    controller: fields[entry.key],
-                    enabled:
-                        !busy &&
-                        !(widget.medication != null &&
-                            entry.key == 'unidade_estoque'),
-                    decoration: InputDecoration(labelText: entry.value),
-                    minLines: 1,
-                    maxLines: entry.key == 'instrucoes_uso' ? 4 : 1,
-                  ),
+            ContentCard(
+              children: [
+                Text(
+                  '1. Medicamento',
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
-            const SizedBox(height: 24),
-            TreatmentScheduleEditor(fields: fields, busy: busy),
-            const SizedBox(height: 24),
-            const Text(
-              'Fuso dos horários: confira a região do tratamento. Altere se necessário.',
+                for (final key in ['nome_remedio', 'dosagem', 'instrucoes_uso'])
+                  input(key),
+              ],
             ),
-            TextField(
-              controller: fields['fuso'],
-              enabled: !busy,
-              decoration: const InputDecoration(
-                labelText: 'Região / fuso IANA',
-              ),
+            ContentCard(
+              children: [
+                Text(
+                  '2. Quantidades e estoque',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const Text(
+                  'Estas quantidades controlam o estoque. A dosagem acima segue a receita.',
+                ),
+                for (final key in [
+                  'unidade_estoque',
+                  'consumo_milesimos',
+                  'estoque_inicial_milesimos',
+                  'estoque_minimo_milesimos',
+                ])
+                  if (widget.medication == null ||
+                      key != 'estoque_inicial_milesimos')
+                    input(key),
+              ],
             ),
-            const SizedBox(height: 24),
+            ContentCard(
+              children: [
+                Text(
+                  '3. Horários e período',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                TreatmentScheduleEditor(fields: fields, busy: busy),
+                const SizedBox(height: 16),
+                RegionPicker(controller: fields['fuso']!, enabled: !busy),
+              ],
+            ),
             if (message != null)
               Semantics(liveRegion: true, child: Text(message!)),
             FilledButton(

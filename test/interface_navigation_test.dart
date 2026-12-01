@@ -9,6 +9,38 @@ import 'package:material_ui/material_ui.dart';
 import 'session_test.dart' show LinksFake;
 
 void main() {
+  testWidgets(
+    'barra inferior oferece inicio adicionar e conta sem pilha de menus',
+    (tester) async {
+      tester.view.physicalSize = const Size(412, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: cuidarBemTheme(),
+          home: LinksScreen(
+            user: const UsuarioModel(
+              id: 'fixture',
+              nome: 'Teste',
+              perfil: 'Cuidador',
+            ),
+            repository: LinksFake(),
+            title: 'Pessoas que acompanho',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationBar), findsOneWidget);
+      await tester.tap(find.text('Conta'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sincronização e registros'), findsOneWidget);
+      await tester.tap(find.text('Adicionar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Vincular por código'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
   for (final scale in [1.0, 4.0]) {
     for (final role in ['Idoso', 'Cuidador']) {
       testWidgets(
@@ -63,7 +95,7 @@ void main() {
             tester.getTopLeft(accountButton) + const Offset(20, 20),
           );
           await tester.pumpAndSettle();
-          expect(find.text('Ações deste aparelho'), findsOneWidget);
+          expect(find.text('Sincronização e registros'), findsOneWidget);
           expect(find.text('Sair da conta'), findsOneWidget);
           expect(tester.takeException(), isNull);
         },

@@ -9,6 +9,9 @@ import '../../models/clinical_models.dart';
 import '../../services/clinical_service.dart';
 import '../../services/tts_service.dart';
 import '../accessible_scroll_view.dart';
+import '../ui_components.dart';
+import '../dose_details_screen.dart';
+import '../dose_confirmation_screen.dart';
 import 'dose_action_buttons.dart';
 import '../../application/alarm_plan.dart';
 
@@ -40,7 +43,9 @@ class _AlarmeModalState extends State<AlarmeModal> with WidgetsBindingObserver {
       final actor = widget.session.service.currentActor;
       if (actor == null) throw StateError('Conta indisponível.');
       account = widget.session.service.auth.authStateChanges().listen((user) {
-        if (mounted && user?.uid != actor) Navigator.pop(context);
+        if (mounted && user?.uid != actor) {
+          Navigator.of(context).popUntil((route) => route.isFirst);
+        }
       });
       final local = await widget.session.store(actor);
       if ((await local.read('profile'))?['tipo_perfil'] != 'Idoso') {
@@ -110,12 +115,29 @@ class _AlarmeModalState extends State<AlarmeModal> with WidgetsBindingObserver {
     try {
       await voice.stop();
       await sound.stop();
-      await cubit!.confirm(widget.dose, type, '');
+      var reason = '';
+      if (type != 'adiado') {
+        final record = dose;
+        if (record == null || !mounted) return;
+        final result = await Navigator.push<String>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => DoseConfirmationScreen(
+              dose: record,
+              taken: type == 'tomado',
+              caregiver: false,
+            ),
+          ),
+        );
+        if (result == null) return;
+        reason = result;
+      }
+      await cubit!.confirm(widget.dose, type, reason);
       if (mounted) {
         setState(
           () => message = type == 'adiado'
               ? 'Adiamento salvo neste aparelho. Confira a sincronização.'
-              : 'Tomada salva neste aparelho. Aguardando o servidor.',
+              : 'Registro salvo neste celular. Confira a confirmação abaixo.',
         );
       }
     } catch (_) {
@@ -214,9 +236,9 @@ class _AlarmeModalState extends State<AlarmeModal> with WidgetsBindingObserver {
                         Text('${record['dosagem']}'),
                         Text('${record['instrucoes_uso']}'),
                         Text(
-                          'Previsto: ${record['horario_local']} (${record['fuso']})',
+                          'Horário: ${friendlyDateTime(record['horario_local'] as String?)} • ${record['fuso']}',
                         ),
-                        Text('Estado recebido: ${record['status']}'),
+                        StatusNotice(doseProgress(record, state.operations)),
                       ],
                       if (finished)
                         const Text(
@@ -231,13 +253,18 @@ class _AlarmeModalState extends State<AlarmeModal> with WidgetsBindingObserver {
                               ? null
                               : () => action('adiado'),
                         ),
+                      if (!finished && !pending)
+                        TextButton(
+                          onPressed: busy ? null : () => action('ignorado'),
+                          child: const Text('Não tomei esta dose'),
+                        ),
                       if (!finished && !canSnooze)
                         const Text(
                           'Adiamento disponível a partir do horário previsto, até duas vezes por dose.',
                         ),
                       if (pending)
                         const Text(
-                          'Há uma tomada registrada neste aparelho. Consulte as ações para acompanhar ou revisar.',
+                          'Esta dose já tem um registro neste celular. Não registre novamente; acompanhe o estado acima.',
                         ),
                       if (rejected)
                         const Text(
@@ -246,6 +273,8 @@ class _AlarmeModalState extends State<AlarmeModal> with WidgetsBindingObserver {
                       if (message != null && !rejected)
                         Semantics(liveRegion: true, child: Text(message!)),
                       if (state.message != null) Text(state.message!),
+                      const Divider(height: 32),
+                      const Text('Áudio e leitura'),
                       FilledButton(
                         onPressed:
                             busy ||
@@ -265,12 +294,17 @@ class _AlarmeModalState extends State<AlarmeModal> with WidgetsBindingObserver {
                         },
                         child: const Text('Parar áudio'),
                       ),
-                      FilledButton.tonal(
-                        onPressed: () async {
-                          await voice.stop();
-                          await sound.play(AssetSource('alert.wav'));
-                        },
-                        child: const Text('Ouvir sinal de lembrete'),
+                      ExpansionTile(
+                        title: const Text('Opções de áudio'),
+                        children: [
+                          TextButton(
+                            onPressed: () async {
+                              await voice.stop();
+                              await sound.play(AssetSource('alert.wav'));
+                            },
+                            child: const Text('Ouvir sinal de lembrete'),
+                          ),
+                        ],
                       ),
                       FilledButton.tonal(
                         onPressed: () async {

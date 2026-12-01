@@ -18,6 +18,7 @@ class _AccessibleScrollViewState extends State<AccessibleScrollView> {
   }
 
   void move(int direction) {
+    FocusScope.of(context).unfocus();
     if (!controller.hasClients) return;
     final position = controller.position;
     controller.animateTo(
@@ -36,6 +37,7 @@ class _AccessibleScrollViewState extends State<AccessibleScrollView> {
     children: [
       Expanded(
         child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           controller: controller,
           padding: widget.padding,
           child: widget.child,

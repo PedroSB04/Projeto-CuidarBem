@@ -44,6 +44,7 @@ void main() {
       await local.database.delete('operations');
       await local.database.delete('cache');
       await local.write('elder:ct4-elder', initial.toMap());
+      await local.write('profile', {'tipo_perfil': 'Idoso'});
       // Interrupção real do transporte do SDK para um endpoint loopback fechado.
       // Não altera Wi-Fi, modo avião, permissões ou configurações do celular.
       functions.useFunctionsEmulator(
@@ -64,9 +65,7 @@ void main() {
           ),
         ),
       );
-      final take = find.text(
-        'Registrar tomada de ${dose['nome_remedio']} em ${dose['horario_local']}',
-      );
+      final take = find.text('Ver dose').first;
       for (var n = 0; n < 300 && take.evaluate().isEmpty; n++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
@@ -75,7 +74,18 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(take);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Confirmar'));
+      for (
+        var n = 0;
+        n < 300 && find.text('JÁ TOMEI').evaluate().isEmpty;
+        n++
+      ) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.ensureVisible(find.text('JÁ TOMEI'));
+      await tester.tap(find.text('JÁ TOMEI'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Confirmar: dose tomada'));
+      await tester.tap(find.text('Confirmar: dose tomada'));
       await tester.pumpAndSettle();
       for (var n = 0; n < 100 && (await local.operations()).isEmpty; n++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -187,12 +197,28 @@ void main() {
           ),
         ),
       );
-      for (var i = 0; i < 100; i++) {
+      for (
+        var i = 0;
+        i < 100 &&
+            find.text('Medicamentos').evaluate().isEmpty &&
+            find.text('Remédios').evaluate().isEmpty;
+        i++
+      ) {
         await tester.pump(const Duration(milliseconds: 100));
-        if (find.text('Atualizado pelo servidor.').evaluate().isNotEmpty) break;
       }
-      expect(find.text('Atualizado pelo servidor.'), findsOneWidget);
-      expect(find.textContaining('Estoque: 1,5'), findsOneWidget);
+      final medications = find.text('Remédios').evaluate().isNotEmpty
+          ? find.text('Remédios')
+          : find.text('Medicamentos');
+      await tester.ensureVisible(medications.first);
+      await tester.tap(medications.first);
+      for (
+        var i = 0;
+        i < 100 && find.textContaining('Disponível: 1,5').evaluate().isEmpty;
+        i++
+      ) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.textContaining('Disponível: 1,5'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 1));
       await session.dispose();

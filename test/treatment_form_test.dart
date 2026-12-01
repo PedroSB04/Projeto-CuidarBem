@@ -26,6 +26,28 @@ class FormService implements ClinicalService {
 }
 
 void main() {
+  testWidgets('cadastro vazio destaca campos e nao envia ao servidor', (
+    tester,
+  ) async {
+    final service = FormService();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: cuidarBemTheme(),
+        home: TreatmentForm(elder: 'elder', service: service),
+      ),
+    );
+    final save = find.text('Salvar tratamento');
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    expect(service.attempts, 0);
+    expect(
+      find.text('Revise os campos destacados acima antes de salvar.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
   for (final code in ['unavailable', 'permission-denied']) {
     testWidgets('falha $code preserva formulario e nao repete envio', (
       tester,

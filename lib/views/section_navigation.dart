@@ -22,10 +22,16 @@ class SectionNavigation extends StatelessWidget {
           child: Semantics(
             selected: selected == index,
             child: FilledButton.tonal(
-              onPressed: () => onSelected(index),
-              child: Text(
-                '${selected == index ? 'Selecionado: ' : ''}${labels[index]}',
+              style: FilledButton.styleFrom(
+                backgroundColor: selected == index
+                    ? Theme.of(context).colorScheme.primary
+                    : null,
+                foregroundColor: selected == index
+                    ? Theme.of(context).colorScheme.onPrimary
+                    : null,
               ),
+              onPressed: () => onSelected(index),
+              child: Text(labels[index]),
             ),
           ),
         ),

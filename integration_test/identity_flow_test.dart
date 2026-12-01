@@ -128,6 +128,7 @@ void main() {
       );
       await waitFor(find.text('Entrar'));
       await account('Idoso');
+      await tap('Adicionar');
       await tap('Gerar convite para cuidador');
       final invitationFinder = find.byWidgetPredicate(
         (widget) =>
@@ -139,15 +140,19 @@ void main() {
           .data!
           .substring(9);
       expect(invitation.length, 6);
+      await tap('Conta');
       await tap('Sair da conta');
       await waitFor(find.text('Entrar'));
       await account('Cuidador');
+      await tap('Adicionar');
       await enter('Código', invitation);
       await tap('Vincular por código');
       await waitFor(find.text('Vínculo confirmado pelo servidor.'));
-      await tap('Revogar vínculo');
+      await tap('Início');
+      await tap('Remover vínculo');
       await tap('Revogar');
       await waitFor(find.textContaining('Revogado'));
+      await tap('Conta');
       await tap('Sair da conta');
       await waitFor(find.text('Entrar'));
       final caregiverEmail = 'cuidador-$suffix@example.test';
@@ -162,6 +167,7 @@ void main() {
       await enter('Senha', 'Changed-Fixture-1234!');
       await tap('Entrar');
       await waitFor(find.text('Pessoas que acompanho'));
+      await tap('Conta');
       await tap('Sair da conta');
       await waitFor(find.text('Entrar'));
     },

@@ -15,6 +15,7 @@ import 'operations_screen.dart';
 import 'cuidador/scanner_vinculo_screen.dart';
 import 'accessible_scroll_view.dart';
 import 'section_navigation.dart';
+import 'ui_components.dart';
 
 class LinksScreen extends StatefulWidget {
   const LinksScreen({
@@ -118,7 +119,30 @@ class _LinksScreenState extends State<LinksScreen> {
         child: Text(title),
       ),
     );
+    final large =
+        MediaQuery.textScalerOf(context).scale(20) > 26 ||
+        MediaQuery.sizeOf(context).width < 360;
     return Scaffold(
+      bottomNavigationBar: large
+          ? null
+          : NavigationBar(
+              selectedIndex: section,
+              onDestinationSelected: (value) => setState(() => section = value),
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.home_outlined),
+                  label: 'Início',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.person_add_outlined),
+                  label: 'Adicionar',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.person_outline),
+                  label: 'Conta',
+                ),
+              ],
+            ),
       appBar: MediaQuery.viewInsetsOf(context).bottom > 0
           ? null
           : AppBar(
@@ -132,33 +156,41 @@ class _LinksScreenState extends State<LinksScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Olá, ${widget.user.nome}',
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              const Text('Escolha abaixo o que deseja fazer.'),
-              Text(
-                widget.title,
-                style: Theme.of(context).textTheme.headlineMedium,
-              ),
-              if (widget.user.perfil == 'Idoso') ...[
+              if (section == 0)
+                Text(
+                  'Olá, ${widget.user.nome}',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              if (section == 0) const Text('Seus cuidados em um só lugar.'),
+              if (section == 0)
+                Text(
+                  widget.title,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              if (section == 0 && widget.user.perfil == 'Idoso') ...[
                 button(
                   'Meus tratamentos e doses',
                   () => openClinical(widget.user.id),
                 ),
               ],
-              SectionNavigation(
-                labels: [
-                  widget.user.perfil == 'Idoso'
-                      ? 'Meus cuidadores'
-                      : 'Pessoas que acompanho',
-                  'Adicionar pessoa',
-                  'Minha conta e sincronização',
-                ],
-                selected: section,
-                onSelected: (value) => setState(() => section = value),
-              ),
+              if (large)
+                SectionNavigation(
+                  labels: [
+                    'Início',
+                    'Adicionar pessoa',
+                    'Minha conta e sincronização',
+                  ],
+                  selected: section,
+                  onSelected: (value) => setState(() => section = value),
+                ),
               if (section == 1) ...[
+                Text(
+                  'Adicionar pessoa',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const Text(
+                  'O idoso gera um convite. O cuidador digita o código ou lê o QR Code para se conectar.',
+                ),
                 if (widget.user.perfil == 'Idoso') ...[
                   button('Gerar convite para cuidador', invite),
                   if (invitation != null)
@@ -172,6 +204,12 @@ class _LinksScreenState extends State<LinksScreen> {
                     decoration: const InputDecoration(labelText: 'Código'),
                   ),
                   button('Vincular por código', () async {
+                    if (!RegExp(r'^[A-Za-z0-9]{6}$')
+                        .hasMatch(code.text.trim())) {
+                      throw const SafeFailure(
+                        'Digite as seis letras ou números do convite.',
+                      );
+                    }
                     await widget.repository.redeem(code.text);
                     code.clear();
                     if (mounted) {
@@ -223,8 +261,7 @@ class _LinksScreenState extends State<LinksScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: links
                           .map(
-                            (link) => Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                            (link) => ContentCard(
                               children: [
                                 Text(
                                   '${widget.user.perfil == 'Idoso' ? link.nomeCuidador : link.nomeIdoso}: ${link.ativo ? 'Ativo' : 'Revogado'}',
@@ -236,32 +273,53 @@ class _LinksScreenState extends State<LinksScreen> {
                                     () => openClinical(link.idoso),
                                   ),
                                 if (link.ativo)
-                                  button('Revogar vínculo', () async {
-                                    final confirmed = await showDialog<bool>(
-                                      context: context,
-                                      builder: (context) => AlertDialog(
-                                        title: const Text('Revogar vínculo?'),
-                                        content: const Text(
-                                          'O vínculo será encerrado para as duas pessoas.',
-                                        ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(context, false),
-                                            child: const Text('Manter vínculo'),
-                                          ),
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(context, true),
-                                            child: const Text('Revogar'),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                    if (confirmed == true) {
-                                      await widget.repository.revoke(link.id);
-                                    }
-                                  }),
+                                  TextButton(
+                                    onPressed: busy
+                                        ? null
+                                        : () => run(() async {
+                                            final confirmed =
+                                                await showDialog<bool>(
+                                                  context: context,
+                                                  builder: (context) =>
+                                                      AlertDialog(
+                                                        title: const Text(
+                                                          'Revogar vínculo?',
+                                                        ),
+                                                        content: const Text(
+                                                          'O vínculo será encerrado para as duas pessoas.',
+                                                        ),
+                                                        actions: [
+                                                          TextButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                  context,
+                                                                  false,
+                                                                ),
+                                                            child: const Text(
+                                                              'Manter vínculo',
+                                                            ),
+                                                          ),
+                                                          TextButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                  context,
+                                                                  true,
+                                                                ),
+                                                            child: const Text(
+                                                              'Revogar',
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                );
+                                            if (confirmed == true) {
+                                              await widget.repository.revoke(
+                                                link.id,
+                                              );
+                                            }
+                                          }),
+                                    child: const Text('Remover vínculo'),
+                                  ),
                               ],
                             ),
                           )
@@ -271,13 +329,22 @@ class _LinksScreenState extends State<LinksScreen> {
                 ),
               ],
               if (busy) const Text('Aguarde…'),
-              if (message != null)
-                Semantics(liveRegion: true, child: Text(message!)),
+              if (message != null) StatusNotice(message!),
               if (section == 2) ...[
+                Text(
+                  'Minha conta',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                ContentCard(
+                  children: [
+                    Text(widget.user.nome),
+                    Text('Perfil: ${widget.user.perfil}'),
+                  ],
+                ),
                 const Text(
                   'Confira ações aguardando envio ou revise sua conta.',
                 ),
-                button('Ações deste aparelho', () async {
+                button('Sincronização e registros', () async {
                   final session = context.read<ClinicalSession>();
                   await Navigator.push(
                     context,

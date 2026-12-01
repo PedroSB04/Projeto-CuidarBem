@@ -1,5 +1,7 @@
 # Organização da interface — 30/11/2026
 
+Atualização: a revisão completa dos fluxos substitui a navegação descrita inicialmente abaixo. Consulte [REVISAO_USABILIDADE.md](REVISAO_USABILIDADE.md) para os caminhos atuais de estoque, confirmação de dose, conta e sincronização.
+
 Revisão autorizada após registrar a versão anterior no GitHub (`bef6f48`). Não inicia a etapa 6.
 
 ## Tela inicial

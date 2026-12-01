@@ -34,7 +34,7 @@ class _AccountScreenState extends State<AccountScreen> {
   final email = TextEditingController(),
       password = TextEditingController(),
       name = TextEditingController();
-  bool register = false;
+  bool register = false, showPassword = false;
   String role = 'Idoso';
   @override
   void dispose() {
@@ -87,16 +87,32 @@ class _AccountScreenState extends State<AccountScreen> {
                   ),
                   TextField(
                     controller: email,
+                    autofillHints: const [AutofillHints.email],
+                    textInputAction: TextInputAction.next,
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
                     decoration: const InputDecoration(labelText: 'E-mail'),
                   ),
                   TextField(
                     controller: password,
-                    obscureText: true,
+                    obscureText: !showPassword,
                     enableSuggestions: false,
                     autocorrect: false,
-                    decoration: const InputDecoration(labelText: 'Senha'),
+                    decoration: InputDecoration(
+                      labelText: 'Senha',
+                      suffixIcon: IconButton(
+                        tooltip: showPassword
+                            ? 'Ocultar senha'
+                            : 'Mostrar senha',
+                        onPressed: () =>
+                            setState(() => showPassword = !showPassword),
+                        icon: Icon(
+                          showPassword
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                        ),
+                      ),
+                    ),
                   ),
                   if (register)
                     const Text('Use pelo menos oito caracteres na senha.'),
@@ -152,16 +168,24 @@ class _AccountScreenState extends State<AccountScreen> {
                       counterText: '',
                     ),
                   ),
-                  const Text('O perfil será definido uma única vez.'),
+                  const Text(
+                    'Escolha como você usará o CuidarBem. O perfil será definido uma única vez.',
+                  ),
                   for (final option in ['Idoso', 'Cuidador'])
-                    FilledButton.tonal(
-                      onPressed: state.busy
-                          ? null
-                          : () => setState(() => role = option),
-                      child: Text(
-                        '${role == option ? 'Selecionado: ' : ''}$option',
+                    Semantics(
+                      selected: role == option,
+                      child: FilledButton.tonal(
+                        onPressed: state.busy
+                            ? null
+                            : () => setState(() => role = option),
+                        child: Text(
+                          '${role == option ? 'Selecionado: ' : ''}$option',
+                        ),
                       ),
                     ),
+                  const Text(
+                    'Idoso: acompanha as próprias doses. Cuidador: organiza os tratamentos das pessoas vinculadas.',
+                  ),
                   button(
                     'Confirmar perfil',
                     () => session.repository.createProfile(name.text, role),
