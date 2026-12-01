@@ -1,5 +1,13 @@
 # Decisões técnicas aprovadas
 
+## Etapa 6 — autorizada em 30/11/2026
+- Intenções Tasks na transação clínica, IDs por dose/versão e revalidação do prazo. Eventos de atraso/episódio de estoque e entregas persistentes separados; lease/retry/reconciliação recuperam falhas parciais, sem envio exatamente uma vez.
+- Produção usa Admin SDK/Tasks, handler privado e Scheduler. No emulador instalado, metadata do Admin 13.7 causava timeout; transporte local usa a API HTTP real da fila, restrito a loopback e projeto demo, sem credenciais fictícias. O emulador não respeita espera de scheduleTime; a prova local cobre dispatch e revalidação, com reconciliação explícita. Nada disso substitui validação de IAM/Scheduler em nuvem.
+- Tokens por instalação em `_devices` e índice privado `_token_owners`, geração de associação, limites, perfil e origem verificados. Logout remoto obrigatório quando há registro de push; falha informa a conexão pendente e impede concluir saída. Notificações permanecem genéricas. Registros sem atualização por 90 dias são inelegíveis ao envio.
+- Flutter Messaging 17.1.0 com Core 5.2.0, lockfile resolvido e build Android validado. Manter registration tokens compatíveis com o backend Admin 13.7; três APIs legadas documentadas pontualmente, sem migração implícita para FID. FCM/APNs reais não homologados.
+- Adesão nas últimas 168 horas: previstas até agora, não canceladas; tomadas/total. Recebimento anterior ao prazo efetivo é no prazo; a partir dele é tardio. Não usar horário declarado como prova de pontualidade nem atribuir horário quando desconhecido. Avisos ativos podem ser mais antigos que a janela. Falha de acesso não vira resumo zerado.
+- Sem nova política de retenção/deleção clínica, implantação, faturamento, publicação ou equivalência ao funcionamento independente em nuvem. Guias e evidências: `ETAPA6_USO.md`, `ETAPA6_CONFIGURACAO_NUVEM.md`, `RELATORIO_ETAPA6.md`.
+
 ## Revisão de interface autorizada em 30/11/2026
 - Na segunda revisão solicitada, adotar lista/cartão → detalhes → confirmação, estoque com direção separada da quantidade e revisão do saldo previsto. Ações continuam persistidas pelos casos de uso existentes; não há mutação por troca de aba/cancelamento. Navegação inferior é substituída por controles roláveis quando fonte/tela exigem. Campos e estados usam linguagem de tarefa sem esconder pendências/rejeições. Guia: `REVISAO_USABILIDADE.md`.
 - Separar doses pendentes, histórico, tratamentos/estoque e configurações por botões visíveis, sem gestos obrigatórios. Identidade, vínculos e fila permanecem nos serviços reais; pendências/rejeições continuam visíveis independentemente da seção clínica.

@@ -37,6 +37,7 @@ class CuidarBemApp extends StatelessWidget {
           return RepositoryProvider<ClinicalSession>(
             dispose: (session) => session.dispose(),
             create: (_) => ClinicalSession(
+              enablePush: true,
               ClinicalService(
                 FirebaseAuth.instanceFor(app: applicationFirebaseApp),
                 FirebaseFirestore.instanceFor(app: applicationFirebaseApp),

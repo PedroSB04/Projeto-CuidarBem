@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -42,6 +44,11 @@ class AuthService implements SessionRepository {
     }
     if (!profile.exists) return const SessionState(SessionStatus.chooseProfile);
     final model = UsuarioModel.fromMap(user.uid, profile.data()!);
+    unawaited(
+      clinical?.push
+          ?.synchronize(model.id, model.perfil)
+          .catchError((Object _) {}),
+    );
     if (clinical != null) {
       await (await clinical!.store(user.uid)).write('profile', {
         'id_usuario': model.id,

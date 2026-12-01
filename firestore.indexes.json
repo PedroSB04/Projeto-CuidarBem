@@ -1,1 +1,73 @@
-{"indexes": [{"collectionGroup":"registros_doses","queryScope":"COLLECTION","fields":[{"fieldPath":"id_medicamento","order":"ASCENDING"},{"fieldPath":"cancelado","order":"ASCENDING"},{"fieldPath":"horario_previsto","order":"ASCENDING"}]}], "fieldOverrides": []}
+{
+  "indexes": [
+    {
+      "collectionGroup": "registros_doses",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "id_medicamento",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "cancelado",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "horario_previsto",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "registros_doses",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "id_medicamento",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "cancelado",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "horario_previsto",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "_task_outbox",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "state",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "retry_at",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "_push_outbox",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "state",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "retry_at",
+          "order": "ASCENDING"
+        }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

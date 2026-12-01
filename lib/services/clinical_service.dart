@@ -10,6 +10,7 @@ import '../application/session_cubit.dart';
 import '../models/clinical_models.dart';
 import 'clinical_store.dart';
 import 'alarm_coordinator.dart';
+import 'fcm_service.dart';
 
 class ClinicalService implements DoseTransport {
   ClinicalService(this.auth, this.db, this.functions);
@@ -117,7 +118,15 @@ class ClinicalService implements DoseTransport {
 
 /// Uma base por conta; o UID autenticado é revalidado em cada uso e envio.
 class ClinicalSession with WidgetsBindingObserver {
-  ClinicalSession(this.service, {this.alarms, this.onAlarm}) {
+  ClinicalSession(
+    this.service, {
+    this.alarms,
+    this.onAlarm,
+    bool enablePush = false,
+  }) {
+    push = enablePush && alarms != null
+        ? FcmService(service, alarms!.native)
+        : null;
     WidgetsBinding.instance.addObserver(this);
     _timer = Timer.periodic(const Duration(seconds: 20), (_) => synchronize());
     if (alarms != null) {
@@ -129,6 +138,7 @@ class ClinicalSession with WidgetsBindingObserver {
     _authChanges = service.auth.authStateChanges().listen((_) => synchronize());
   }
   final ClinicalService service;
+  late final FcmService? push;
   final AlarmCoordinator? alarms;
   final Future<void> Function(ClinicalSession session, String dose)? onAlarm;
   String? _alarmActor;
@@ -322,6 +332,7 @@ class ClinicalSession with WidgetsBindingObserver {
           'Há ações pendentes ou rejeitadas. Abra Tratamentos e doses para sincronizar ou revisar antes de sair.',
         );
       }
+      await push?.disableForLogout(actor);
       await alarms?.native.cancelAll();
       await local.database.delete('cache');
       await local.close();
@@ -338,6 +349,7 @@ class ClinicalSession with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     await _authChanges?.cancel();
     await _sending;
+    await push?.close();
     await Future.wait(_closing.toList());
     for (final future in _stores.values) {
       try {

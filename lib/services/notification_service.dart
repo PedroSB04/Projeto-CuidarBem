@@ -38,6 +38,13 @@ class NotificationService {
       },
     );
     final launch = await plugin.getNotificationAppLaunchDetails();
+    await android?.createNotificationChannel(
+      const AndroidNotificationChannel(
+        'care_updates',
+        'Avisos de acompanhamento',
+        importance: Importance.high,
+      ),
+    );
     if (launch?.didNotificationLaunchApp == true) {
       launchToken = launch?.notificationResponse?.payload;
     }
@@ -130,5 +137,25 @@ class NotificationService {
   }
 
   Future<void> cancel(int id) => plugin.cancel(id: id);
+  Future<void> showCareUpdate() async {
+    await initialize();
+    await plugin.show(
+      id: -6001,
+      title: 'CuidarBem: novo aviso',
+      body: 'Há uma atualização no acompanhamento. Abra o aplicativo.',
+      notificationDetails: const NotificationDetails(
+        android: AndroidNotificationDetails(
+          'care_updates',
+          'Avisos de acompanhamento',
+          importance: Importance.high,
+          priority: Priority.high,
+          visibility: NotificationVisibility.private,
+        ),
+        iOS: DarwinNotificationDetails(presentAlert: true, presentSound: true),
+      ),
+      payload: 'care:update',
+    );
+  }
+
   Future<void> cancelAll() => plugin.cancelAll();
 }

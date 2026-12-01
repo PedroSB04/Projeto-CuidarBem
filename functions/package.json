@@ -6,8 +6,8 @@
     "node": "22"
   },
   "scripts": {
-    "lint": "node --check index.js && node --check src/identity.js && node --check src/clinical.js && node --check src/treatment-policy.js && node --check src/service-status.js && node --check test/clinical-emulator.test.js && node --check test/clinical-rules.test.js && node --check test/identity-emulator.test.js && node --check test/identity-rules.test.js",
-    "test": "node --test test/foundation.test.js test/treatment-policy.test.js",
+    "lint": "node scripts/check-syntax.js",
+    "test": "node --test test/foundation.test.js test/treatment-policy.test.js test/automation-policy.test.js test/task-transport.test.js",
     "test:emulators": "node --test test/emulators.test.js"
   },
   "dependencies": {

@@ -16,6 +16,9 @@ import 'cuidador/scanner_vinculo_screen.dart';
 import 'accessible_scroll_view.dart';
 import 'section_navigation.dart';
 import 'ui_components.dart';
+import '../models/care_summary.dart';
+import '../services/care_overview_repository.dart';
+import 'cuidador/care_overview_card.dart';
 
 class LinksScreen extends StatefulWidget {
   const LinksScreen({
@@ -39,6 +42,20 @@ class _LinksScreenState extends State<LinksScreen> {
   int section = 0;
   late Stream<List<VinculoModel>> stream;
   Timer? expiry;
+  final Map<String, Stream<CareSummary>> overviewStreams = {};
+  @override
+  void didUpdateWidget(covariant LinksScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user.id != widget.user.id) {
+      stream = widget.repository.links(widget.user);
+      expiry?.cancel();
+      invitation = null;
+      code.clear();
+      overviewStreams.clear();
+      section = 0;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -233,6 +250,7 @@ class _LinksScreenState extends State<LinksScreen> {
               if (section == 0) ...[
                 const Text('Seus vínculos'),
                 StreamBuilder<List<VinculoModel>>(
+                  key: ValueKey(widget.user.id),
                   stream: stream,
                   builder: (context, snapshot) {
                     if (snapshot.hasError) {
@@ -266,6 +284,22 @@ class _LinksScreenState extends State<LinksScreen> {
                                 Text(
                                   '${widget.user.perfil == 'Idoso' ? link.nomeCuidador : link.nomeIdoso}: ${link.ativo ? 'Ativo' : 'Revogado'}',
                                 ),
+                                if (link.ativo &&
+                                    widget.user.perfil == 'Cuidador')
+                                  if (widget.repository is FirestoreService)
+                                    CareOverviewCard(
+                                      key: ValueKey(
+                                        '${widget.user.id}:${link.idoso}',
+                                      ),
+                                      stream: overviewStreams.putIfAbsent(
+                                        link.idoso,
+                                        () => CareOverviewRepository(
+                                          (widget.repository
+                                                  as FirestoreService)
+                                              .db,
+                                        ).watch(link.idoso),
+                                      ),
+                                    ),
                                 if (link.ativo &&
                                     widget.user.perfil == 'Cuidador')
                                   button(
@@ -356,6 +390,12 @@ class _LinksScreenState extends State<LinksScreen> {
                     ),
                   );
                 }),
+                if (widget.user.perfil == 'Cuidador' &&
+                    widget.repository is FirestoreService)
+                  if (context.read<ClinicalSession>().push != null)
+                    PushSettingsCard(
+                      service: context.read<ClinicalSession>().push!,
+                    ),
                 button('Sair da conta', () async {
                   invitation = null;
                   code.clear();
