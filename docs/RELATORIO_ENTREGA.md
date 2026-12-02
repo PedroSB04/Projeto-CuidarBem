@@ -32,6 +32,8 @@ Os números são de suítes diferentes; não equivalem a todos os CTs aprovados.
 
 ## APK release
 
+Distribuição: [Release v0.1.0](https://github.com/PedroSB04/Projeto-CuidarBem/releases/tag/v0.1.0), publicada como pré-lançamento em 02/12/2026. Assets `CuidarBem-0.1.0.apk` e `SHA256SUMS.txt`; código-fonte da tag disponível como ZIP. Revisão da tag: `06569025b2b628688ed967609a618f7bd4d1f74d`, com código executável inalterado desde c679b0c. Tamanho e digest dos dois assets conferidos pela API; APK baixado publicamente e hash verificado, ZIP baixado com arquivos essenciais do backend presentes. Isso valida a distribuição dos arquivos, sem homologar AVD ou instalação limpa. Guia: [INSTALACAO.md](INSTALACAO.md).
+
 - Arquivo: `build/app/outputs/flutter-apk/app-release.apk`, ignorado pelo Git.
 - Tamanho: **73.095.907 bytes**; versão **0.1.0+1**; pacote `local.cuidarbem.cuidarbem`.
 - SHA-256: **`63C0317A9D3FCEDA58FEC744CBCCDAFC377E97A750125387FC1CF61146F6F92E`**.
@@ -61,7 +63,7 @@ Depois da entrega: ampliar matriz física Android e acessibilidade com usuários
 
 ## Plano de implantação
 
-Sequência com passos, responsáveis, critérios, riscos e recuperação em [IMPLANTACAO.md](IMPLANTACAO.md). Procedimento operacional em [INSTALACAO.md](INSTALACAO.md). A distribuição do APK deve incluir seu checksum. Não houve publicação automática, alteração externa Firebase ou habilitação de faturamento.
+Sequência com passos, responsáveis, critérios, riscos e recuperação em [IMPLANTACAO.md](IMPLANTACAO.md). Procedimento operacional em [INSTALACAO.md](INSTALACAO.md). A Release inclui o checksum do APK. Não houve publicação em lojas, alteração externa Firebase ou habilitação de faturamento.
 
 ## Auditoria de fechamento
 
