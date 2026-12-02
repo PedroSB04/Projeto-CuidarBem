@@ -2,7 +2,7 @@
 param([Parameter(Mandatory=$true)][string]$DeviceId)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Enter-DevEnvironment.ps1')
-if ($DeviceId -match '^emulator-|:') { throw 'Informe o ID do celular conectado por USB.' }
+if ($DeviceId -notmatch '^[A-Za-z0-9_-]+$') { throw 'Informe o ID do Android USB ou emulador local listado pelo adb.' }
 & adb.exe -s $DeviceId get-state
 if ($LASTEXITCODE -ne 0) { throw 'Celular nao autorizado ou indisponivel.' }
 & (Join-Path $PSScriptRoot 'Assert-LocalFirebase.ps1')

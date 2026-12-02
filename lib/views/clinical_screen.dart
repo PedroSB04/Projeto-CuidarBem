@@ -181,7 +181,7 @@ class _ClinicalScreenState extends State<ClinicalScreen>
             'Estoque atualizado. Confira o saldo do medicamento.',
           OperationStatus.rejected => 'O envio não foi aceito. Revise o registro em Sincronização e confira o saldo com o responsável.',
           _ =>
-            'Alteração salva no celular. Aguardando confirmação do servidor.',
+            'Alteração salva neste celular. Aguardando sincronização.',
         },
       );
     }

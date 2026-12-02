@@ -284,7 +284,7 @@ class EmergencyCubit extends Cubit<EmergencyState> {
       } else {
         await repository.save(data);
       }
-      _message = clear ? 'Remoção confirmada pelo servidor.' : 'Contato confirmado pelo servidor. O idoso precisa sincronizar para receber a alteração.';
+      _message = clear ? 'Contato removido.' : 'Contato salvo. A alteração aparecerá no outro celular após a sincronização.';
       await refresh();
     } finally {
       _acting = false;

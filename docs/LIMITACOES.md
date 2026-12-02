@@ -2,6 +2,8 @@
 
 Posição em 01/12/2026, etapa 8; atualizar junto de cada teste/entrega. Não é prontuário nem sistema de saúde homologado, não substitui acompanhamento de medicamentos ou mecanismos reais de emergência. Usar dados fictícios na demonstração acadêmica.
 
+Etapa 9 autorizada: interface e repositório preparados para avaliação, instruções USB/AVD externo e APK release acadêmico. A limpeza das mensagens não remove estas limitações. Relatório atual e resultados em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md); instalação limpa externa, AVD e distribuição final são provas distintas do build.
+
 - **Backend atual:** Auth/Firestore/Functions emulados no computador; Android por USB. Sem servidor/conexão, novas operações ficam pendentes conforme o fluxo; confirmação local não é confirmação recebida pelo servidor.
 - **Internet/Spark:** alternativas avaliadas e não aprovadas; usuário escolheu manter backend local em 01/12/2026. Internet entre Androids e implantação em nuvem ficam como evolução futura. Nenhuma migração executada.
 - **Nuvem gerenciada:** Functions, Tasks e Scheduler reais não implantados; não há faturamento autorizado. Cotas gratuitas não equivalem a disponibilidade ilimitada.

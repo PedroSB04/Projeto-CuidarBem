@@ -1,61 +1,127 @@
 # CuidarBem
 
-Aplicativo comunitário de acompanhamento de saúde de idosos e cuidadores, em desenvolvimento com Flutter e Firebase.
+Aplicativo Android para organizar rotinas de medicamentos e aproximar idosos e cuidadores. Trabalho acadêmico extensionista da **CSI991 — Projeto Integrador II**, Sistemas de Informação, **UFOP**, com entrega em **04/12/2026**. Desenvolvido em Flutter e Firebase, com foco em acessibilidade e segurança das operações.
 
-## Estado atual
-Protótipo acadêmico da CSI991 — Projeto Integrador II / Sistemas de Informação / UFOP, em dupla, com entrega em 04/12/2026. Prioridade: APK Android; iOS é evolução futura, sem build/homologação executados. Não há publicação em lojas.
+> A entrega usa backend local no computador. Não é sistema de saúde homologado nem substitui acompanhamento de medicamentos ou serviços reais de emergência. Demonstrações usam dados fictícios. iOS, implantação em nuvem e push remoto real não estão validados.
 
-Etapas 0–8 implementadas nos limites documentados: autenticação, perfis/vínculos, tratamentos, doses, estoque, fila offline criptografada, lembretes/voz, painel/alertas, agenda de consultas/exames com jejum informado e SOS Android com revisão de acessibilidade. Roteiro manual de TalkBack confirmado pelo usuário; telefonia real ainda não testada. Etapa 9 é estabilização e entrega. O app principal está na raiz; código diagnóstico não é o app final.
+## Comece aqui
 
-O ambiente usa servidores Firebase locais no computador e Android USB. Em 01/12/2026 o usuário escolheu manter o plano original; alternativas Spark não aprovadas. Nuvem, push remoto real e comunicação pela internet ficam como evolução futura. Nenhum faturamento ou deploy realizado. A entrega incluirá instruções opcionais para emulador Android externo e APK compatível; não há ensaio dessa distribuição nesta etapa.
+| Objetivo | Documento |
+| --- | --- |
+| Instalar ferramentas, executar por USB ou emulador, gerar APK | [Instalação passo a passo](docs/INSTALACAO.md) |
+| Entender componentes e modelo de dados | [Arquitetura](docs/ARQUITETURA.md) |
+| Reproduzir verificações e interpretar resultados | [Testes](docs/TESTES_ENTREGA.md) |
+| Apresentar o projeto em até três minutos | [Demonstração](docs/DEMONSTRACAO.md) |
+| Conferir limitações, próximos passos e implantação | [Relatório de entrega](docs/RELATORIO_ENTREGA.md) |
+| Localizar requisitos e evidências CT-01 a CT-13 | [Rastreabilidade](docs/RASTREABILIDADE_ACADEMICA.md) |
 
-Começar pelo [uso local da etapa 3](docs/ETAPA3_USO.md), [tratamentos e estoque](docs/ETAPA4_USO.md) e [painel/reconciliação da etapa 6](docs/ETAPA6_USO.md). Não usar as instruções do diagnóstico abaixo para executar o aplicativo principal. Instalação limpa e roteiro final ainda serão ensaiados.
+## Funcionalidades
 
-Etapa 8: análise Flutter sem apontamentos, 90 testes Flutter, 13 unitários Node, 41 cenários locais de integração/regras/HTTP/Tasks e três provas nativas SOS sem ligações aprovados. APK normal ARM64/debug instalado, checksum conferido no celular. Limites de CTs e condições não testadas: [relatório](docs/RELATORIO_ETAPA8.md). Uso: [SOS e acessibilidade](docs/ETAPA8_USO.md), [agenda](docs/ETAPA7_USO.md). Na demonstração, use **Ouvir sinal local — sem ligação**; não acione telefonia com números fictícios.
+- Cadastro, login, recuperação/verificação de e-mail, perfis Idoso/Cuidador.
+- Vínculos por convite temporário de uso único, código/QR, múltiplos cuidadores e revogação.
+- Tratamentos por dias/horários, região dos horários, doses e histórico.
+- Confirmação de tomada, dose não tomada e até dois adiamentos; estoque atualizado atomicamente no backend, com prevenção de duplicidade.
+- Registros pendentes em armazenamento local criptografado e sincronização explícita.
+- Lembretes locais, fala pt-BR e controle de áudio, sujeitos às permissões/restrições Android.
+- Resumo do cuidador, alertas de atraso/estoque, consultas/exames e instruções de jejum informadas pelo responsável.
+- Contato SOS protegido, sinal local e telefonia Android com permissão ou confirmação pelo discador.
+- Fontes ampliadas sem limite artificial de escala, botões grandes, navegação visível e rótulos semânticos.
 
-Entrega: [organização acadêmica e pitch](docs/ENTREGA_ACADEMICA.md), [rastreabilidade](docs/RASTREABILIDADE_ACADEMICA.md), [implantação](docs/IMPLANTACAO_ACADEMICA.md), [limitações](docs/LIMITACOES.md) e [alternativas Spark](docs/ALTERNATIVAS_SPARK.md). Usar dados fictícios; não é sistema de saúde homologado nem substitui acompanhamento real de medicamentos/emergências.
+## Como funciona
 
-- `prompt.md`: especificação original preservada.
-- `lib/`, `android/`, `ios/`: aplicativo principal e inicialização Firebase real, condicionada à configuração externa.
-- `functions/`, `firebase.json`, `firestore.rules`: backend e testes locais com acesso inicialmente negado.
-- `packages/cuidarbem_domain`: políticas reais e testes independentes de Flutter/Firebase.
-- `probes/platform_probe`: diagnóstico Flutter com plugins reais de notificações, TTS, áudio e ponte nativa de telefonia; não é o aplicativo final.
-- `scripts`: toolchain de compilação local, ativação do terminal e validações.
-- `docs`: plano, decisões, contrato, resultados e configurações externas.
+Flutter usa **Cubit/flutter_bloc** para estado e separa telas, casos de uso, repositórios e integrações. Firebase Authentication identifica usuários; regras Firestore protegem leituras. Escritas privilegiadas passam pelas Cloud Functions Node.js, que validam acesso, vínculo, origem e versão. Doses/estoque são transacionais e idempotentes.
 
-## Começar no Windows
-Se a política do PowerShell bloquear scripts, abra uma sessão temporária, sem mudar a configuração global:
+Na entrega, Auth, Firestore e Functions são executados pelos **emuladores Firebase no computador**, sem deploy. A rotina `Watch-LocalCare.ps1` executa reconciliação local; Tasks/outbox permanecem na arquitetura. O celular ou AVD usa `adb reverse` para acessar esses serviços. **Um APK instalado não torna o backend independente do computador.** Alarmes previamente agendados e contato SOS guardado têm comportamento local, com limites descritos no relatório.
+
+```mermaid
+flowchart LR
+    Tela[Flutter / Cubit] --> Repo[Repositórios]
+    Repo --> Auth[Authentication local]
+    Repo --> Func[Functions locais]
+    Repo --> DB[Firestore / regras]
+    Func --> DB
+    Func --> Outbox[Tasks / outbox / reconciliação]
+    Repo --> Cache[SQLCipher por conta]
+    Tela --> Android[Alarmes / TTS / SOS Android]
+```
+
+## Execução rápida — ambiente já preparado
+
+Na raiz, abra uma sessão temporária PowerShell, ative as ferramentas e restaure dependências:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass
 . .\scripts\Enter-DevEnvironment.ps1
-.\scripts\Test-DevEnvironment.ps1
-.\scripts\Restore-Stage1.ps1
-.\scripts\Test-Stage1.ps1
+.\scripts\Restore-Stage2.ps1
 ```
 
-Para abrir o diagnóstico da etapa 1, conecte um celular Android por USB, habilite a depuração e autorize este computador no próprio aparelho. No terminal ativado:
+Terminal A: backend local. Não reinicie serviços já ativos sem preservar seus dados.
+
+```powershell
+firebase emulators:start --project demo-cuidarbem --only auth,firestore,functions --export-on-exit=emulator-data
+```
+
+Terminal B, também na raiz/com ambiente ativado:
+
+```powershell
+.\scripts\Watch-LocalCare.ps1
+```
+
+Terminal C: celular USB autorizado ou emulador externo já iniciado. Substitua `ID` pelo identificador listado:
 
 ```powershell
 flutter devices
-cd probes/platform_probe
-flutter run
+.\scripts\Connect-LocalAndroid.ps1 -DeviceId ID
+.\scripts\Run-LocalAndroid.ps1 -DeviceId ID
 ```
 
-Use `flutter run -d ID`, substituindo `ID` pelo identificador do celular listado. Configuração USB em [Ambiente Windows](docs/AMBIENTE_WINDOWS.md).
+O backend local não exige credenciais administrativas nem plano pago. Não há conta padrão: cadastre usuários fictícios. A verificação de e-mail é aberta pelo link exibido no terminal Firebase; não há envio real de e-mail. O guia completo explica instalação do SDK, emulador externo, persistência dos dados e problemas comuns.
 
-O emulador local, sua imagem, AVD, APKs e artefatos temporários foram removidos em 25/11/2026 a pedido do usuário. Código e evidências históricas textuais foram preservados. Flutter, Android SDK de compilação e caches de dependências permanecem em `.tools/`, ignorada pelo Git; não incluem mais um dispositivo virtual. Nenhum script instala ou cria o emulador. Não há PATH persistente, credenciais, publicação ou serviços pagos habilitados. Uma nova compilação recria arquivos de build e exige espaço em disco.
+## APK de entrega
 
-## Documentação
-- [Aplicativo principal e ambientes Firebase](docs/ETAPA2_AMBIENTES.md)
-- [Plano](docs/PLANO_IMPLEMENTACAO.md)
-- [Decisões](docs/DECISOES_TECNICAS.md)
-- [Progresso e evidências](docs/PROGRESSO.md)
-- [Relatório da etapa 1](docs/RELATORIO_ETAPA1.md)
-- [Matriz de testes](docs/MATRIZ_TESTES.md)
-- [Contrato funcional](docs/CONTRATO_FUNCIONAL.md)
-- [Ambiente Windows](docs/AMBIENTE_WINDOWS.md)
-- [Configurações externas](docs/CONFIGURACOES_EXTERNAS.md)
-- [Diagnóstico de plataforma](probes/platform_probe/README.md)
+```powershell
+.\scripts\Build-Delivery.ps1
+# Para gerar e instalar num dispositivo autorizado/iniciado:
+.\scripts\Build-Delivery.ps1 -DeviceId ID
+```
 
-Os resultados do diagnóstico não comprovam CT-01 a CT-13 no aplicativo final. Aparelhos físicos, serviços de nuvem e iOS têm validação própria.
+Artefato: `build/app/outputs/flutter-apk/app-release.apk`, ARM64 + x86_64, modo release, backend local. Assinatura local de avaliação, sem chave de loja. Certificados de máquinas diferentes podem impedir atualização sobre instalação anterior; não desinstale automaticamente nem perca operações pendentes. APK, certificados e configurações privadas ficam fora do Git; autores fornecem o APK pelo canal acadêmico acordado. Consulte o relatório para o hash e resultados efetivamente obtidos, sem presumir execução em AVD ou instalação limpa.
+
+## Testes
+
+```powershell
+.\scripts\Test-Delivery.ps1
+```
+
+Inclui domínio, análise Flutter, testes unitários/widgets, sintaxe Node, unitários e Firebase isolado para regras/Functions/HTTP/Tasks. Testes HTTP completos exigem configuração de cliente local ignorada; detalhes em [Testes](docs/TESTES_ENTREGA.md). Não concedem permissões nem realizam ligações. Suítes nativas Android são separadas.
+
+Etapa 9: **91 testes Flutter, 26 testes de domínio, 13 unitários Node e 41 cenários locais de backend aprovados**, com análise estática sem apontamentos. Etapa 8 registrou três provas nativas SOS sem chamadas e TalkBack manual confirmado pelo usuário. Esses números não aprovam integralmente todos os CTs: [resultados da etapa 9](docs/RELATORIO_ENTREGA.md) distinguem o que foi repetido, falhou, foi corrigido ou permanece pendente.
+
+## Organização do código
+
+```text
+lib/
+  application/       # Cubits, sincronização e políticas de aplicação
+  models/            # Modelos tipados
+  services/          # Firebase, armazenamento, notificações e pontes
+  views/             # Telas comuns, idoso/ e cuidador/
+packages/cuidarbem_domain/  # Políticas independentes e testes
+android/             # Integração nativa e build Android
+ios/                 # Estrutura para evolução futura, não homologada
+functions/           # index.js, serviços Node e testes de backend
+test/                # Unitários e widgets Flutter
+integration_test/    # Provas com plugins/dispositivo real
+test_driver/         # Driver de integração
+scripts/             # Instalação local, build, execução e testes
+docs/                # Guias atuais, rastreabilidade e histórico técnico
+```
+
+`prompt.md` é a especificação original preservada. Decisões posteriores estão em [DECISOES_TECNICAS.md](docs/DECISOES_TECNICAS.md). O antigo aplicativo diagnóstico `probes/` e scripts exclusivos foram removidos na etapa 9; permanecem recuperáveis no histórico Git até `e5e9ae7`. Relatórios de etapas são evidências históricas, não instruções atuais de instalação. Índice: [docs/README.md](docs/README.md).
+
+## Segurança e limites
+
+Não versionar `.tools`, `node_modules`, build, dumps, arquivos Firebase reais ou chaves de assinatura. Não expor emuladores na internet. Não há credencial administrativa no APK. Leitura depende de identidade/vínculo; escritas clínicas seguem backend confiável. Registro salvo no celular não equivale a registro sincronizado; revogação remota só chega a aparelho offline após reconexão.
+
+Telefonia real, iOS/VoiceOver, push em nuvem, dois aparelhos pela internet e todas as condições de bateria/tela bloqueada não estão homologados. Na apresentação use **Ouvir sinal local — sem ligação**; não disque números fictícios. Consulte [limitações](docs/LIMITACOES.md) e [plano de implantação](docs/IMPLANTACAO_ACADEMICA.md).
+
+Referências oficiais: [Flutter Android](https://docs.flutter.dev/deployment/android), [Firebase Emulator Suite](https://firebase.google.com/docs/emulator-suite/install_and_configure), [AVDs no Android Studio](https://developer.android.com/studio/run/managing-avds).

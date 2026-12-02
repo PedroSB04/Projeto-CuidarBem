@@ -147,7 +147,7 @@ class _OperationsScreenState extends State<OperationsScreen> {
                     ? 'Adiamento'
                     : 'Dose não tomada'} — ${switch (op.status) {
                   OperationStatus.pending => 'Aguardando envio',
-                  OperationStatus.processed => 'Confirmado pelo servidor',
+                  OperationStatus.processed => 'Sincronizado',
                   OperationStatus.rejected => 'Não aceito • precisa de revisão',
                   OperationStatus.reviewed => 'Revisado • não aplicado',
                 }}',

@@ -95,7 +95,7 @@ class _DoseDetailsScreenState extends State<DoseDetailsScreen> {
       );
       if (mounted) {
         setState(
-          () => message = 'Registro salvo neste celular. O estado abaixo mostra a confirmação do servidor.',
+          () => message = 'Registro salvo neste celular. Confira abaixo o estado da sincronização.',
         );
       }
     } catch (e) {

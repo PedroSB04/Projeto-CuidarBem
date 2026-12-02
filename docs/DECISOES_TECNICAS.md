@@ -1,5 +1,13 @@
 # Decisões técnicas aprovadas
 
+## Etapa 9 — entrega acadêmica, 01/12/2026
+- Autorizada após confirmação do usuário do funcionamento da etapa 8. Limpar mensagens de teste/infraestrutura na interface; preservar avisos de pendência, autorização e sincronização em linguagem comum. Limitações técnicas ficam explícitas na documentação, sem apresentar o protótipo como sistema homologado.
+- APK release ARM64/x86_64 para avaliação, assinado localmente com certificado debug, sem chave de publicação. Não publicar lojas nem habilitar faturamento. Assinaturas locais diferentes podem impedir atualização; preservar dados e não desinstalar automaticamente.
+- Backend continua local. No release permitir HTTP somente para 127.0.0.1, encaminhado por ADB, com bloqueio base de tráfego claro para outros destinos. A configuração local não é configuração de produção em nuvem. Referência: [Network Security Configuration](https://developer.android.com/privacy-and-security/security-config).
+- Aceitar ID de AVD já iniciado no script de conexão. Não instalar/criar AVD aqui; orientar instalação externa e declarar ensaio pendente. Manter arquitetura iOS e suas limitações.
+- Removidos diagnóstico antigo `probes/` e seis scripts exclusivos, preservando domínio/testes atuais e relatórios históricos. Recuperação pelo Git até e5e9ae7; docs antigas não são guias ativos. Não remover testes de segurança nem simplificar regras.
+- Guias atuais em INSTALACAO, ARQUITETURA, TESTES_ENTREGA, DEMONSTRACAO e RELATORIO_ENTREGA; detalhes históricos preservados para rastreabilidade.
+
 ## Etapa 8 — SOS e acessibilidade, 01/12/2026
 - Usuário autorizou etapa 8 após sucesso manual da agenda. Mantida arquitetura original/local; etapa 9 ainda separada. iOS e VoiceOver são evolução futura, sem implementação nativa SOS nesta etapa.
 - Contato principal em `idosos/{uid}/configuracoes/emergencia`: leitura própria/vinculada, nenhuma escrita direta. Cuidador ativo informa seu telefone, servidor deriva nome/identidade. Idoso pode remover; cadastro/substituição cabe ao cuidador. Versão, opId, origem, autorização no replay e limite de tentativas; revogação do vínculo principal desativa o contato atomicamente. Sem armazenamento de telefone em histórico de auditoria ou logs.

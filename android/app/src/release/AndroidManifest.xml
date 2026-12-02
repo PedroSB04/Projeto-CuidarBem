@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Entrega acadêmica local: HTTP exclusivamente no loopback via adb reverse. -->
+    <application android:networkSecurityConfig="@xml/local_network_security">
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
+        <meta-data android:name="firebase_data_collection_default_enabled" android:value="false" />
+    </application>
+</manifest>

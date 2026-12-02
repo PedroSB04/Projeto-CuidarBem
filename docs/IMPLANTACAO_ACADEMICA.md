@@ -1,37 +1,44 @@
-# Plano de implantação/demonstração acadêmica
+# Plano de implantação acadêmica
 
-Decisão vigente em 01/12/2026: caminho local. A seção Spark é alternativa futura, não aprovada nem necessária para a entrega atual. Preparar instruções opcionais para dispositivo virtual instalado pelo avaliador; não confundir emulador Android com emuladores Firebase. APK ARM64 atual não comprova compatibilidade x86_64; essa distribuição e seu ensaio ficam para o fechamento da entrega.
+Posição: 01/12/2026. Entrega 04/12/2026, ambiente local aprovado. Plano é orientação com responsáveis; não comprova execução em outro computador. Procedimento operacional: [INSTALACAO.md](INSTALACAO.md). APK e resultados: [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md).
 
-Versão inicial, 30/11/2026. Plano não é registro de implantação concluída. Responsáveis por papel: autores (configuração, demonstração e documentação), titular Firebase (acesso/permissões/cotas), desenvolvedor (código/testes), professor (avaliação). Nomes serão preenchidos pelos autores. Não habilitar faturamento/publicar lojas.
+## Responsáveis e sequência
 
-## Caminho existente — computador e Android USB
+| Passo | Responsável | Critério verificável |
+| --- | --- | --- |
+| Congelar código | Desenvolvedor/autores | Commit identificado, análise/testes registrados, prompt intacto e segredos excluídos |
+| Preparar máquina avaliadora | Autores ou professor | Clone, toolchain/dependências restaurados, doctor Android sem erros bloqueantes, espaço disponível |
+| Iniciar dados locais | Autores ou professor | Auth/Firestore/Functions locais saudáveis em loopback; sem serviços expostos na internet |
+| Iniciar reconciliação | Autores ou professor | Watch-LocalCare ativo e ciclo local concluído; limitações de Tasks explícitas |
+| Preparar Android | Proprietário do aparelho/computador | USB autorizado manualmente ou AVD externo iniciado; ID listado e ADB reverse funcionando |
+| Instalar APK | Autores ou professor | Hash conferido, ABI compatível, assinatura aceita, dados preservados; app abre |
+| Preparar demonstração | Autores | Contas fictícias verificadas, vínculo real no ambiente, tratamento/agenda e permissões manuais |
+| Aceitar versão | Autores/professor | Roteiro reproduzido, falhas/pendências registradas; não confundir prova local com nuvem |
+| Encerrar e recuperar | Operador do backend | Exportação confirmada antes de desligar; próxima sessão importa dados privados sem publicá-los |
 
-1. Autores: clonar a revisão escolhida, conferir espaço, preparar ferramentas nas versões registradas em `AMBIENTE_WINDOWS.md`/`ETAPA2_AMBIENTES.md`. `.tools` não é distribuída pelo Git. Não instalar emulador Android.
-2. Autores: seguir `ETAPA3_USO.md`, `ETAPA4_USO.md` e `ETAPA6_USO.md` para iniciar serviços locais, conectar o aparelho e executar reconciliação. Exportar dados voláteis antes de reiniciar servidores em uso.
-3. Desenvolvedor/autores: executar análise e testes pertinentes, compilar o APK local; conferir instalação no aparelho e encaminhamento USB. `Connect-LocalAndroid.ps1` restaura encaminhamentos quando necessário, sem recompilar.
-4. Autores: preparar contas e tratamentos fictícios pelo fluxo do aplicativo; não depender de fixtures administrativas como funcionalidade de produto. Ensaiar roteiro e registrar versão/APK, data, aparelho e resultados.
-5. Autores: encerrar preservando/exportando o ambiente quando aplicável; manter dados, credenciais, logs sensíveis e APK fora do Git. Distribuir APK final por canal acordado após validação.
+Nomes/matrículas devem ser preenchidos pelos autores. Publicação do código no GitHub e distribuição do APK exigem revisão final; esta etapa não executa deploy nem publica uma release remota automaticamente.
 
-Esse caminho tem evidências anteriores, mas instalação limpa e roteiro final ainda não foram ensaiados. Não permite afirmar atendimento do requisito novo de internet entre Androids.
+## Topologia e operação
 
-## Caminho Spark — condicionado à decisão de arquitetura
+Computador executa serviços Firebase e rotina de reconciliação; Android acessa endpoints loopback por ADB. A interface não exige manter `flutter run` ativo após instalar APK, mas operações remotas precisam do computador/cabo ou AVD com reverse. Não há servidor público ou sincronização homologada pela internet.
 
-1. Titular: confirmar projeto real de testes no Spark, região, apps Android e acesso ao console. Fornecer configurações por arquivos locais ignorados; nunca enviar chave administrativa ao chat.
-2. Titular: conferir Auth e-mail/senha e banco Firestore restrito. Não recriar banco existente nem usar regras abertas. Autores: conferir cotas oficiais antes da apresentação.
-3. Desenvolvedor: implementar alternativa aprovada de `ALTERNATIVAS_SPARK.md`, separar ambientes e adaptar testes. Credencial do processador fica somente no PC, com menor privilégio viável.
-4. Desenvolvedor/titular: revisar e obter autorização para publicar somente regras/índices necessários no projeto confirmado; isso não exige ativar Functions/Blaze. Não implantar regras de propostas ainda não implementadas.
-5. Autores: manter processador ativo e testar dois Androids em redes distintas, pedidos pendentes, reconexão, revogação, concorrência e reinício. Registrar resultados, consumo e limitações; push real é prova separada.
-6. Autores: gerar/instalar APK configurado para o ambiente aprovado, sem segredos, e repetir o roteiro completo. Só então registrar implantação concluída.
+APK release acadêmico usa certificado local de avaliação. Não distribuir chave privada. APK compilado em outra máquina pode ter assinatura diferente. AVD deve ser instalado externamente pelo avaliador, com x86_64 no Windows x64; não foi instalado neste repositório. Telefonia real deve ser avaliada em aparelho apropriado, somente com consentimento e nunca contra emergência/número fictício.
 
-## Riscos e recuperação
+## Riscos, prevenção e recuperação
 
-| Risco | Medida / responsável |
-| --- | --- |
-| PC suspenso/processo parado | Autores mantêm sessão durante demonstração; aplicativo deve indicar pendência, recuperação idempotente ao retomar |
-| Cota gratuita/rede indisponível | Titular monitora uso; autores ensaiam caminho local. Troca exige APK/ambiente coerentes e declaração explícita, sem migrar contas/dados automaticamente |
-| Perda de dados locais | Exportar antes de parar servidores; conferir backup, sem apagar instância manual durante testes |
-| Regras/credenciais incorretas | Desenvolvedor executa provas negativas; titular limita acesso e revoga credencial comprometida; nunca abrir escritas clínicas |
-| Alarme/áudio bloqueado pelo SO | Autores verificam permissões manualmente e ensaiam no aparelho; documentar limitação em vez de prometer entrega |
-| Código/documentação divergentes | Autores congelam revisão, revisam README, matriz e APK; commit validado, sem presumir GitHub atualizado |
+| Risco | Prevenção / recuperação | Responsável |
+| --- | --- | --- |
+| PC suspenso ou backend parado | Manter alimentação/processos durante sessão; retomar serviços e sincronizar intenções idempotentes | Operador |
+| Cabo/reverse perdido | Reconectar e repetir Connect para o ID correto; não reinstalar como primeira medida | Operador |
+| Perda de dados dos emuladores | Exportar ao encerrar; importar backup confirmado, não sobrescrever sem conferência | Autores |
+| Assinatura incompatível | Atualizar com APK do mesmo certificado; preservar pendências antes de qualquer reinstalação | Autores/avaliador |
+| SDK/portas/espaço indisponíveis | Conferir pré-requisitos e processos existentes; não apagar dados nem parar serviço desconhecido | Proprietário da máquina |
+| Alarme bloqueado pelo SO | Conferir permissões/bateria manualmente, documentar estado observado e não prometer pontualidade | Autores |
+| Dados sensíveis em vídeo/log | Dados fictícios, revisão do material e exclusão de dumps/links/tokens | Autores |
+| Nuvem/push/iOS esperados na avaliação | Declarar limites no README, vídeo e relatório antes da demonstração | Autores |
 
-Reversão Spark: parar o processador, restringir área de pedidos e revogar sua credencial se necessário, sem apagar dados clínicos. Retomar ambiente local somente pelo procedimento conhecido, com contas/armazenamento segregados. Não há migração automática de dados neste plano.
+Rollback: manter APK anterior com checksum e revisão correspondente em canal privado de entrega, sincronizar/exportar antes da troca. Android pode impedir downgrade; não executar desinstalação automática nem prometer migração inversa de dados. Histórico de código permite recompilar revisão anterior, sujeito a compatibilidade de schema/assinatura.
+
+## Evolução futura
+
+Implantação permanente exige nova decisão de ambiente, configuração Firebase/Google Cloud, segurança, IAM, App Check, regras/índices, retenção/backup, transporte Tasks/FCM/Scheduler e ensaios entre dispositivos. Custos e pré-requisitos devem ser avaliados pelo titular antes de qualquer habilitação. Alternativas Spark foram analisadas e não adotadas; [ALTERNATIVAS_SPARK.md](ALTERNATIVAS_SPARK.md) permanece histórico de avaliação. Nenhum faturamento foi habilitado.

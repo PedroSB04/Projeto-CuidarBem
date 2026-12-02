@@ -144,7 +144,7 @@ class _SosScreenState extends State<SosScreen> with WidgetsBindingObserver {
             'permission-denied' => 'Você não tem autorização para alterar este contato. Confira o vínculo.',
             'failed-precondition' =>
               'O contato foi alterado. Atualize antes de tentar novamente.',
-            _ => 'Sem confirmação do servidor. Atualize o contato antes de repetir.',
+            _ => 'Não foi possível confirmar a alteração. Atualize o contato antes de repetir.',
           },
         );
       }
@@ -197,7 +197,7 @@ class _SosScreenState extends State<SosScreen> with WidgetsBindingObserver {
                 ],
               ),
             StatusNotice(
-              state.online ? 'Configuração conferida com o servidor.' : 'Sem atualização confirmada. O contato guardado pode estar desatualizado.',
+              state.online ? 'Contato atualizado.' : 'Sem atualização confirmada. O contato guardado pode estar desatualizado.',
               warning: !state.online,
             ),
             if (widget.canManage) ...[

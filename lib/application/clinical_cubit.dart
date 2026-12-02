@@ -107,7 +107,7 @@ class ClinicalCubit extends Cubit<ClinicalState> {
         snapshot = null;
         message = 'Acesso não autorizado. Os dados locais deste acompanhamento foram removidos. Revise as ações rejeitadas.';
       } else {
-        message = 'Sem atualização do servidor. Ações pendentes permanecem neste aparelho; tente sincronizar novamente.';
+        message = 'Não foi possível atualizar. Registros pendentes continuam salvos neste celular; tente sincronizar novamente.';
       }
     } catch (_) {
       message = 'Não foi possível atualizar com segurança. As ações locais foram preservadas.';
@@ -180,7 +180,7 @@ class ClinicalCubit extends Cubit<ClinicalState> {
           operations: await local.operations(),
           online: false,
           message:
-              'Ação salva neste aparelho. Aguardando confirmação do servidor.',
+              'Registro salvo neste celular. Aguardando sincronização.',
         ),
       );
     }

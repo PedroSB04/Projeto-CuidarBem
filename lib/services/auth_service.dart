@@ -39,7 +39,7 @@ class AuthService implements SessionRepository {
       return SessionState(
         model.perfil == 'Idoso' ? SessionStatus.idoso : SessionStatus.cuidador,
         profile: model,
-        message: 'Perfil local. Aguardando o servidor.',
+        message: 'Não foi possível atualizar o perfil. Confira a conexão.',
       );
     }
     if (!profile.exists) return const SessionState(SessionStatus.chooseProfile);
@@ -73,14 +73,14 @@ class AuthService implements SessionRepository {
         'too-many-requests' => 'Aguarde antes de tentar novamente.',
         'network-request-failed' =>
           'Sem conexão com o serviço. Tente novamente.',
-        'operation-not-allowed' => 'O acesso por e-mail ainda precisa ser habilitado pelo responsável pelo aplicativo.',
+        'operation-not-allowed' => 'Não foi possível concluir o acesso. Tente novamente mais tarde.',
         _ =>
           'Não foi possível acessar ou criar a conta com os dados informados.',
       });
     } on FirebaseFunctionsException catch (error) {
       throw SafeFailure(
         error.code == 'unavailable' || error.code == 'not-found'
-            ? 'O serviço de perfis e vínculos está indisponível. Confira o ambiente configurado.'
+            ? 'Não foi possível carregar seu perfil. Tente novamente.'
             : 'A operação não foi autorizada. Confira sua conta e tente novamente.',
       );
     }

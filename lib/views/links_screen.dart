@@ -329,7 +329,7 @@ class _LinksScreenState extends State<LinksScreen> with WidgetsBindingObserver {
                     code.clear();
                     if (mounted) {
                       setState(
-                        () => message = 'Vínculo confirmado pelo servidor.',
+                        () => message = 'Vínculo confirmado.',
                       );
                     }
                   }),

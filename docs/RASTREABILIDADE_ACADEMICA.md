@@ -1,5 +1,7 @@
 # Rastreabilidade acadêmica — posição em 01/12/2026
 
+Etapa 9: textos de interface e documentação de entrega revisados, diagnóstico redundante removido. Aprovados 26 testes de domínio, 91 Flutter na última execução, 13 Node e 41 cenários locais backend/regras/HTTP/Tasks. Artefato e limitações de instalação em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md). Não reclassificar provas físicas anteriores como repetidas no release; as lacunas abaixo permanecem até observação correspondente.
+
 Atualização em 01/12/2026: etapa 8 implementada; relatório em [RELATORIO_ETAPA8.md](RELATORIO_ETAPA8.md). Plano original/backend local escolhido; Spark e internet entre aparelhos permanecem evolução futura.
 
 Consolidação dos resultados efetivamente executados em cada etapa, com novas verificações na etapa 8 indicadas abaixo. CTs correspondem à especificação original, preservada em `prompt.md`. Evidência parcial não é aprovação integral do cenário ou do ambiente Spark.
@@ -20,7 +22,7 @@ Consolidação dos resultados efetivamente executados em cada etapa, com novas v
 | Leitores de tela / CT-12 | Semântica contextual SOS/doses/rolagem e revisão comum | Etapa 8: widgets; usuário confirmou “Tudo certo” após roteiro de navegação/rótulos com TalkBack no APK normal | Relato manual limitado ao roteiro; cobertura exaustiva, VoiceOver e outros aparelhos pendentes |
 | SOS / CT-13 | Contato protegido, cache, telefonia/sinal Android e permissões explícitas | Etapa 8: backend/regras/HTTP, widgets e três provas nativas sem chamada; validação antes do intent, sinal aceito e SQLCipher reaberto | Ligação real/atendimento e audibilidade percebida não testados; iOS futuro; CT completo não aprovado |
 | Segurança | Regras restritivas e autorização backend | Etapa 6: testes negativos/revogação/concorrência | Nova arquitetura exige novas regras/testes; sem produção homologada |
-| APK | Flutter Android ARM64 debug | Etapa 8: build, instalação, abertura e hash coincidente no celular; teste manual TalkBack relatado | APK final e instalação limpa a ensaiar |
+| APK | Release acadêmico ARM64/x86_64, assinatura local | Etapa 9: build, assinatura, instalação no Samsung API 33, abertura e hash coincidente no celular | Roteiro conectado/manual do release, AVD externo e instalação limpa pendentes |
 | iOS | Estrutura Flutter preservada | Nenhum build iOS aprovado | Evolução futura, não critério de conclusão Android |
 
 Etapa 8: análise Flutter sem apontamentos, 90 testes Flutter, 13 unitários Node, 41 cenários locais de integração/regras/HTTP/Tasks e três provas nativas sem ligação aprovados. Contagens são de suítes diferentes e não significam quantidade de requisitos integralmente atendidos. TalkBack: aprovação relatada pelo usuário para o roteiro manual após instalação, sem telefonia. Detalhes: `RELATORIO_ETAPA8.md` e `PROGRESSO.md`; histórico de diagnóstico: `MATRIZ_TESTES.md`.

@@ -1,8 +1,7 @@
 {
   "gradle.autoDetect": "off",
   "gradle.nestedProjects": [
-    "android",
-    "probes/platform_probe/android"
+    "android"
   ],
   "java.import.exclusions": [
     "**/node_modules/**",

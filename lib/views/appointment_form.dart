@@ -358,5 +358,5 @@ String appointmentFailure(String code) => switch (code) {
   'invalid-argument' => 'Revise os campos, a região e os horários. Jejum e avisos devem anteceder o exame.',
   'resource-exhausted' =>
     'Muitas tentativas. Aguarde um minuto e atualize a agenda.',
-  _ => 'Sem confirmação do servidor. Mantenha o computador e a conexão USB ativos. Atualize a agenda para conferir se a operação foi recebida antes de repetir.',
+  _ => 'Não foi possível confirmar o salvamento. Confira a conexão e atualize a agenda antes de tentar novamente.',
 };

@@ -107,7 +107,7 @@ class AppointmentCubit extends Cubit<AppointmentState> {
         }
         message = 'Acesso à agenda indisponível. Os dados guardados deste acompanhamento foram removidos.';
       } else {
-        message = 'Sem atualização do servidor. Os dados guardados podem estar desatualizados.';
+        message = 'Não foi possível atualizar. Os dados guardados podem estar desatualizados.';
       }
     } catch (_) {
       message =

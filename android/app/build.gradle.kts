@@ -31,7 +31,10 @@ android {
     }
 
     buildTypes {
-        // Assinatura de publicacao sera configurada somente em etapa autorizada.
+        // APK acadêmico instalável, sem credencial de publicação. Não usar em lojas.
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("debug")
+        }
     }
 }
 

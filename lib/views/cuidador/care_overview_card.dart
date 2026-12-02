@@ -24,10 +24,10 @@ class _CareOverviewCardState extends State<CareOverviewCard> {
         );
       }
       if (snapshot.connectionState == ConnectionState.waiting) {
-        return const Text('Aguardando resumo do servidor…');
+        return const Text('Carregando resumo…');
       }
       final summary = snapshot.data;
-      if (summary == null) return const Text('Aguardando resumo do servidor…');
+      if (summary == null) return const Text('Carregando resumo…');
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -54,7 +54,7 @@ class _CareOverviewCardState extends State<CareOverviewCard> {
             '${summary.ignored} não tomadas • ${summary.waiting} sem confirmação',
           ),
           const Text(
-            'O prazo considera o recebimento pelo servidor. Uma tomada offline pode chegar depois do horário.',
+            'O prazo considera a sincronização. Uma tomada registrada sem conexão pode ser recebida depois do horário.',
           ),
         ],
       );

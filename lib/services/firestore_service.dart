@@ -69,7 +69,7 @@ class FirestoreService implements LinksRepository {
       .snapshots(includeMetadataChanges: true)
       .map((snapshot) {
         if (snapshot.metadata.isFromCache) {
-          throw const SafeFailure('Aguardando confirmação do servidor.');
+          throw const SafeFailure('Aguardando sincronização.');
         }
         return snapshot.docs.map((doc) {
           final data = doc.data();

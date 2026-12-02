@@ -48,7 +48,7 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
-  for (final code in ['unavailable', 'permission-denied']) {
+  for (final code in ['unavailable', 'permission-denied', 'internal']) {
     testWidgets('falha $code preserva formulario e nao repete envio', (
       tester,
     ) async {
@@ -84,14 +84,16 @@ void main() {
       expect(service.attempts, 1);
       expect(
         find.textContaining(
-          code == 'unavailable'
-              ? 'Sem resposta do servidor'
-              : 'Você não tem acesso',
+          code == 'permission-denied'
+              ? 'Você não tem acesso'
+              : 'Não foi possível confirmar o salvamento',
         ),
         findsOneWidget,
       );
       expect(find.text('Início: 30/11/2026'), findsOneWidget);
       expect(find.text('Receita teste'), findsOneWidget);
+      expect(find.textContaining('Falha do serviço'), findsNothing);
+      expect(find.textContaining('($code)'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

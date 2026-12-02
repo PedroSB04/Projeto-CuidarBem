@@ -2,8 +2,17 @@
 
 ## Etapa atual
 
-Etapa 3 autorizada em 29/11/2026: para contas e vínculos no celular sem deploy/cobrança, seguir [ETAPA3_USO.md](ETAPA3_USO.md). Firebase real inicializou no aparelho conforme relato do usuário; isso não publica Functions nem regras. E-mail/senha e App Check reais continuam configurações externas necessárias para uma futura homologação em nuvem autorizada.
-Etapas 0/1 não precisam de conta Firebase, chave APNs, cartão de crédito, projeto real ou credencial. Etapa 2 autorizada: a base compila sem configuração e informa sua ausência; os servidores locais usam apenas projeto de demonstração. Para inicializar o SDK no app com configuração real, seguir [ETAPA2_AMBIENTES.md](ETAPA2_AMBIENTES.md). Não usar valores fictícios para aparentar integração Firebase.
+Etapa 9 autorizada: a entrega usa backend local e instâncias demo oficiais. Para executar o APK, não é necessário projeto Firebase real, credencial administrativa ou cartão. Seguir [INSTALACAO.md](INSTALACAO.md). Os parágrafos de nuvem abaixo são evolução futura, sem autorização de deploy/faturamento. Resultados antigos não comprovam implantação atual.
+
+## Configuração opcional para reproduzir os testes HTTP existentes
+
+O harness HTTP de integração, diferentemente do APK demo, lê uma chave de cliente real. Se já possui projeto de desenvolvimento Firebase, abra Configurações do projeto → Geral → Seus aplicativos e consulte a chave de API da configuração de cliente. Crie `firebase.local.json` na raiz com o campo `FIREBASE_API_KEY` preenchido pelo valor real. Exemplo estrutural (vazio, não executável):
+
+```json
+{"FIREBASE_API_KEY": ""}
+```
+
+Não coloque conta de serviço, senha ou chave privada nesse arquivo. Ele é ignorado e não é empacotado no APK demo. Os testes fazem login apenas no Auth emulado em loopback; não usar esse procedimento para contornar autorização em projeto real. Sem essa configuração, execute as suítes que não a exigem conforme [TESTES_ENTREGA.md](TESTES_ENTREGA.md) e registre integração completa como não executada naquela máquina. Não invente chave para fazer o teste passar.
 
 ## Android local
 - Licenças do SDK: aceite autorizado na conversa de 24/11/2026 e realizado somente para componentes estáveis selecionados.

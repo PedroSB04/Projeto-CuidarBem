@@ -18,7 +18,7 @@ class FcmService extends ChangeNotifier {
   final NotificationService notifications;
   final secure = const FlutterSecureStorage();
   String status = useFirebaseEmulators
-      ? 'Push remoto depende do ambiente em nuvem. Os avisos do painel usam o servidor local.'
+      ? 'Avisos automáticos neste celular indisponíveis. Consulte os avisos no acompanhamento.'
       : 'Avisos neste celular desativados.';
   String? _actor;
   bool enabled = false, busy = false, _disposed = false, _stopping = false;

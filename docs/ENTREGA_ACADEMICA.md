@@ -6,19 +6,19 @@ Referência lida: `T01 Trabalho 1 (1).pdf`, três páginas, fornecido pelo usuá
 
 ## Critérios da entrega
 
-Protótipo Android/APK, arquitetura iOS preservada quando possível como evolução futura. Decisão final em 01/12/2026: manter arquitetura original/backend local. Alternativas Spark não aprovadas; sincronização pela internet e nuvem ficam como próximos passos. Etapas funcionais até a 8 implementadas, com limitações de testes explícitas; estabilização/entrega são etapa 9. Não declarar todos os requisitos cumpridos.
+Protótipo Android/APK, arquitetura iOS preservada quando possível como evolução futura. Decisão final em 01/12/2026: manter arquitetura original/backend local. Alternativas Spark não aprovadas; sincronização pela internet e nuvem ficam como próximos passos. Etapa 9 autorizada e em fechamento: interface, organização, build e guias atuais em `docs/README.md`. Não declarar todos os requisitos cumpridos.
 
 | Entregável solicitado | Evidência atual / trabalho restante |
 | --- | --- |
-| 1. Repositório organizado | Código e lockfiles existentes; revisão final e sincronização do GitHub pendentes |
-| 2. README reproduzível | Resumo atualizado nesta revisão; guias locais existentes; instalação limpa não ensaiada |
-| 3. Protótipo Android | Build/instalação locais da etapa 8 e roteiro manual TalkBack confirmados; estabilização final pendente |
-| 4. APK instalável | APK debug ARM64 local da etapa 8, checksum no relatório; distribuição acadêmica/emulador externo ainda pendentes |
-| 5. Arquitetura/integrações | Contrato, decisões e alternativa Spark documentados; diagramas acadêmicos e modelo ER a consolidar |
-| 6. Relatório de testes | Relatórios das etapas 1–8; execução final de entrega e testes externos pendentes |
+| 1. Repositório organizado | Diagnóstico redundante removido; fontes/testes e guias atuais organizados. Etapa 9 ainda sem push automático |
+| 2. README reproduzível | README reestruturado e INSTALACAO com USB/AVD, build e persistência; instalação limpa externa não ensaiada |
+| 3. Protótipo Android | Release da etapa 9 compilado/instalado; roteiro conectado/manual do release aguarda backend. TalkBack confirmado na etapa 8 |
+| 4. APK instalável | Release acadêmico ARM64/x86_64, assinatura/instalação/hash conferidos em 02/12; checksum em RELATORIO_ENTREGA. AVD e distribuição externa pendentes |
+| 5. Arquitetura/integrações | ARQUITETURA com camadas, dados e diagrama conceitual; conferir com material acadêmico já submetido pelos autores |
+| 6. Relatório de testes | RELATORIO_ENTREGA registra 26 domínio, 91 Flutter, 13 Node e 41 cenários locais aprovados; testes físicos/externos restantes explícitos |
 | 7. Rastreabilidade | `RASTREABILIDADE_ACADEMICA.md` relaciona requisitos, evidências e lacunas; atualizar nas próximas etapas |
-| 8. Implantação | `IMPLANTACAO_ACADEMICA.md`, plano inicial com responsáveis por papel e riscos; execução não registrada como concluída |
-| 9. Demonstração | Roteiro inicial abaixo; ensaio final e tempos reais pendentes |
+| 8. Implantação | `IMPLANTACAO_ACADEMICA.md`, plano local atualizado com passos, papéis, critérios, riscos e recuperação; não equivale a execução externa concluída |
+| 9. Demonstração | `DEMONSTRACAO.md`, roteiro e checklist; ensaio final e tempos reais pendentes |
 | 10. Limitações/trabalhos futuros | `LIMITACOES.md`; atualizar após testes finais |
 | 11. Subsídios do pitch | Estrutura abaixo; gravação e evidências comunitárias não realizadas por esta revisão |
 

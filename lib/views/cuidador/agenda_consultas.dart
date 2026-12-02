@@ -130,7 +130,7 @@ class _AgendaConsultasState extends State<AgendaConsultas>
       });
       await cubit.refresh();
       if (mounted) {
-        setState(() => message = 'Cancelamento confirmado pelo servidor.');
+        setState(() => message = 'Compromisso cancelado.');
       }
     } on ClinicalFailure catch (e) {
       if (mounted) setState(() => message = appointmentFailure(e.code));
@@ -192,7 +192,7 @@ class _AgendaConsultasState extends State<AgendaConsultas>
             ),
           ),
           StatusNotice(
-            state.online ? 'Agenda conferida com o servidor.' : 'Sem confirmação de atualização: confira conexão e servidor local.',
+            state.online ? 'Agenda atualizada.' : 'Não foi possível atualizar. Confira a conexão e tente novamente.',
             warning: !state.online,
           ),
           if (state.message != null)

@@ -234,7 +234,7 @@ class _AlarmeModalState extends State<AlarmeModal> with WidgetsBindingObserver {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        state.online ? 'Dados atualizados pelo servidor.' : 'Dados deste aparelho. Uma confirmação feita em outro aparelho pode ainda não aparecer.',
+                        state.online ? 'Dados atualizados.' : 'Dados deste aparelho. Uma confirmação feita em outro aparelho pode ainda não aparecer.',
                       ),
                       if (record != null) ...[
                         Text(
@@ -276,7 +276,7 @@ class _AlarmeModalState extends State<AlarmeModal> with WidgetsBindingObserver {
                         ),
                       if (rejected)
                         const Text(
-                          'Ação rejeitada pelo servidor. A dose não foi confirmada. Volte aos tratamentos para revisar as ações.',
+                          'Não foi possível confirmar a dose. Volte aos tratamentos para revisar o registro.',
                         ),
                       if (message != null && !rejected)
                         Semantics(liveRegion: true, child: Text(message!)),

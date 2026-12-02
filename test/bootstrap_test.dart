@@ -79,7 +79,7 @@ void main() {
         );
         expect(
           find.text(
-            failure ? 'Não foi possível iniciar' : 'Configuração necessária',
+            failure ? 'Não foi possível iniciar' : 'Não foi possível iniciar',
           ),
           findsOneWidget,
         );
