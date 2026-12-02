@@ -24,6 +24,17 @@ Autores devem preencher nomes/matrículas, ensaiar e ajustar os tempos reais ant
 
 ## Checklist do avaliador
 
+### Operação pelo aplicativo
+
+1. Cadastre/verifique contas fictícias e escolha os perfis. No Idoso gere convite; no Cuidador resgate o código/QR para ativar o vínculo.
+2. No Cuidador abra o acompanhamento da pessoa, cadastre tratamento com dias, horários, período, região e consumo por dose; confira separadamente dosagem clínica e quantidade de estoque. Salve com conexão e atualize a lista antes de repetir em caso de dúvida.
+3. Registre reposição/retirada pela tarefa de estoque, conferindo direção, quantidade e saldo previsto. No Idoso abra a dose e confirme tomada, adiamento ou dose não tomada. Confira autoria/estado e revise pendências em Sincronização; registro local não é confirmação remota.
+4. Nos tratamentos do Idoso, autorize notificações/precisão manualmente e prepare os lembretes. Sem precisão há alternativa aproximada. Instale voz offline pt-BR nas configurações de texto para fala do Android; use leitura/parada pelos controles do app. Não disputar áudio com TalkBack.
+5. No Cuidador abra a agenda da pessoa e crie consulta/exame com calendário, horário, região e local. Jejum exige início/instruções explícitos. No Idoso confira a agenda e autorize seus avisos. Edição/cancelamento só alcança aparelho offline após sincronização.
+6. No Cuidador abra Contato SOS da pessoa e informe o próprio telefone com DDD, verificando o destinatário; no Idoso sincronize e confira o contato. Para demonstração use somente o sinal sem ligação. A permissão de chamada direta é separada e manual; sem ela o SOS abre discador para confirmação. Nunca disque número fictício durante a demonstração.
+
+### Verificações
+
 - Criar/login/verificar perfil e vínculo com dados fictícios.
 - Cadastrar tratamento, registrar dose e conferir estoque sem duplicação.
 - Conferir estados de sincronização e agenda.

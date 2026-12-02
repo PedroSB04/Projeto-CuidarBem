@@ -2,6 +2,7 @@
 
 ## Escopo e precedência
 - `prompt.md` é a especificação original: preservar seu conteúdo byte a byte.
+- Limpeza final autorizada em 02/12/2026: não recriar planos, guias ou relatórios por etapa. README é o índice; manter dez documentos consolidados em docs. Histórico de desenvolvimento permanece no Git até c679b0c, sem necessidade de cópia na entrega.
 - As decisões aprovadas na conversa e registradas em `docs/DECISOES_TECNICAS.md` prevalecem sobre divergências do prompt.
 - Executar as etapas em ordem. Etapa 9 autorizada em 01/12/2026 após sucesso da etapa 8: estabilização, APK acadêmico, instalação USB/emulador externo e documentação. Usuário escolheu manter o plano original/backend local após avaliar Spark; não implementar alternativas A/B. Faturamento e publicação continuam sem autorização.
 - Em 30/11/2026 o usuário autorizou reorganizar a interface antes da etapa 6, preservando funcionalidades e contratos do servidor. Não antecipar funcionalidades ainda não implementadas com botões fictícios.
@@ -16,10 +17,10 @@
 
 ## Entrega acadêmica — atualização de 30/11/2026
 - CSI991 — Projeto Integrador II / Sistemas de Informação / UFOP, em dupla, prazo 04/12/2026. Priorizar protótipo e APK Android; iOS é evolução futura, sem condicionar a entrega à sua compilação/homologação. Não publicar em lojas nesta etapa.
-- Decisão final de 01/12/2026: manter a arquitetura original e demonstração Android com backend local. Spark/processador e cliente direto foram avaliados, não aprovados. Internet entre dispositivos e implantação em nuvem ficam como evolução futura explícita. Preservar análises históricas sem apresentá-las como plano ativo.
+- Decisão final de 01/12/2026: manter a arquitetura original e demonstração Android com backend local. Spark/processador e cliente direto foram avaliados, não aprovados. Internet entre dispositivos e implantação em nuvem ficam como evolução futura explícita. Análises históricas recuperáveis pelo Git; decisões vigentes consolidadas em docs/DECISOES_TECNICAS.md.
 - Não habilitar Blaze nem expor emuladores Firebase na internet. Nenhuma chave administrativa no aplicativo, repositório ou chat. Configurações reais e permissões externas exigem titular; não implantar sem revisar destino/regras e obter autorização correspondente.
 - Preservar contratos e funcionalidades. Propor alternativas gratuitas e limitações; não relaxar autorização, idempotência, estoque ou vínculos para eliminar Functions/Tasks.
-- Preparar os onze entregáveis de `docs/ENTREGA_ACADEMICA.md` ao longo do desenvolvimento. Usar dados fictícios; nenhuma entrevista, validação comunitária, impacto ou teste pode ser inventado. Protótipo acadêmico não é sistema de saúde homologado nem substitui acompanhamento de medicamentos/emergências.
+- Entrega: código organizado, README, protótipo/APK Android, arquitetura, testes, rastreabilidade, implantação, demonstração/pitch e limitações no relatório final. Usar dados fictícios; nenhuma entrevista, validação comunitária, impacto ou teste pode ser inventado. Protótipo acadêmico não é sistema de saúde homologado nem substitui acompanhamento de medicamentos/emergências.
 
 ## Integridade e segurança
 - Confirmar doses e movimentar estoque no servidor, atomicamente, com idempotência por dose; operações locais persistentes aguardam sincronização.

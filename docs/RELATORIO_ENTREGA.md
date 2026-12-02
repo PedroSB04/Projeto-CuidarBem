@@ -7,7 +7,7 @@ Execução iniciada em 01/12/2026; fechamento técnico em 02/12/2026. CSI991 —
 - Interface com mensagens comuns de carregamento, falha e sincronização. Retiradas orientações sobre scripts, servidor local e etapas futuras das telas. Avisos de operações pendentes, conexão, autorização, permissões e contato desatualizado permanecem, em linguagem de tarefa. A limpeza visual não apresenta operação local como sincronizada.
 - Build release acadêmico com ARM64 e x86_64, sem modo de depuração, assinatura local de avaliação. Exceção de HTTP limitada a 127.0.0.1 para backend local via ADB; não libera tráfego claro geral. Sem credencial administrativa ou chave de publicação.
 - Script de conexão aceita aparelho USB e AVD externo já iniciado; nenhum AVD criado/instalado nesta máquina. Novo `Build-Delivery.ps1` compila, informa hash e opcionalmente instala; `Test-Delivery.ps1` centraliza validação de domínio/aplicativo/backend.
-- README reestruturado, índice documental, guias de instalação/testes, arquitetura/modelo conceitual, roteiro de demonstração e plano de implantação. Documentos históricos permanecem identificados, sem serem a entrada principal para o professor.
+- README reestruturado como índice, guias de instalação/testes, arquitetura/modelo conceitual, roteiro de demonstração e plano de implantação. Limpeza final de 02/12 removeu 33 documentos redundantes, incluindo planos/guias/relatórios por etapa, mantendo dez documentos consolidados. Decisões e pendências foram resumidas; limitações ficaram neste relatório e instruções úteis foram incorporadas aos guias finais. Histórico recuperável pelo Git até c679b0c.
 - Removidos `probes/` e seis scripts exclusivos do diagnóstico inicial; código recuperável no histórico até e5e9ae7. Mantidos domínio, fontes atuais Android/iOS, testes, fixtures seguras e evidências de etapas. Configuração IDE/análise não aponta mais para o diagnóstico removido.
 
 ## Testes da revisão
@@ -64,6 +64,8 @@ Depois da entrega: ampliar matriz física Android e acessibilidade com usuários
 Sequência com passos, responsáveis, critérios, riscos e recuperação em [IMPLANTACAO_ACADEMICA.md](IMPLANTACAO_ACADEMICA.md). Guias executáveis em [INSTALACAO.md](INSTALACAO.md); pitch em [DEMONSTRACAO.md](DEMONSTRACAO.md). Autores fornecem APK e checksum por canal acadêmico acordado. Não houve publicação automática, alteração externa Firebase ou habilitação de faturamento.
 
 ## Auditoria de fechamento
+
+Limpeza documental de 02/12: removidos 33 documentos redundantes e dois JSONs do diagnóstico inicial; dez documentos finais mantidos. Inventário resultante de 239 arquivos versionáveis, varredura textual sem achados dos padrões/valores conhecidos pesquisados e 34 links locais válidos. Código/APK não alterados; nenhuma nova execução de testes de produto foi alegada nessa limpeza. Relatórios históricos recuperáveis no Git até c679b0c. A auditoria abaixo registra o fechamento anterior à redução documental.
 
 Inventário de 274 arquivos versionáveis, com varredura textual por padrões de chaves privadas/tokens e valores reais de configuração conhecidos, sem achados nessas verificações; 96 links locais conferidos sem destino ausente. Binários e lockfiles não foram examinados como texto nessa varredura. Parser dos quatro scripts de build/teste/conexão revisados aprovado e diff sem erros. Dependências/lockfiles preservados. Essa varredura não é auditoria de segurança exaustiva.
 

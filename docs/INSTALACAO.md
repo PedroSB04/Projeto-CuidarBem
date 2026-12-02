@@ -45,7 +45,7 @@ firebase emulators:start --project demo-cuidarbem --only auth,firestore,function
 .\scripts\Watch-LocalCare.ps1
 ```
 
-Deixe aberto: executa reconciliação periódica para materializar doses, processar prazos/alertas e recuperar pendências. É a alternativa local ao Scheduler. A entrega de Tasks no ambiente local tem limitações temporais; FCM real não é demonstrado por esses processos. Consulte [limitações](LIMITACOES.md).
+Deixe aberto: executa reconciliação periódica para materializar doses, processar prazos/alertas e recuperar pendências. É a alternativa local ao Scheduler. A entrega de Tasks no ambiente local tem limitações temporais; FCM real não é demonstrado por esses processos. Consulte [limitações](RELATORIO_ENTREGA.md).
 
 ## 4A. Celular Android por USB — terminal C
 

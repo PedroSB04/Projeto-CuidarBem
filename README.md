@@ -113,15 +113,15 @@ test/                # Unitários e widgets Flutter
 integration_test/    # Provas com plugins/dispositivo real
 test_driver/         # Driver de integração
 scripts/             # Instalação local, build, execução e testes
-docs/                # Guias atuais, rastreabilidade e histórico técnico
+docs/                # Documentação final de avaliação e manutenção
 ```
 
-`prompt.md` é a especificação original preservada. Decisões posteriores estão em [DECISOES_TECNICAS.md](docs/DECISOES_TECNICAS.md). O antigo aplicativo diagnóstico `probes/` e scripts exclusivos foram removidos na etapa 9; permanecem recuperáveis no histórico Git até `e5e9ae7`. Relatórios de etapas são evidências históricas, não instruções atuais de instalação. Índice: [docs/README.md](docs/README.md).
+`prompt.md` é a especificação original preservada. Decisões vigentes estão em [DECISOES_TECNICAS.md](docs/DECISOES_TECNICAS.md), regras detalhadas em [CONTRATO_FUNCIONAL.md](docs/CONTRATO_FUNCIONAL.md) e pendências em [PROGRESSO.md](docs/PROGRESSO.md). Os planos, guias e relatórios por etapa foram removidos da entrega; permanecem recuperáveis pelo Git até `c679b0c`. O índice de leitura é a tabela “Comece aqui” deste README.
 
 ## Segurança e limites
 
 Não versionar `.tools`, `node_modules`, build, dumps, arquivos Firebase reais ou chaves de assinatura. Não expor emuladores na internet. Não há credencial administrativa no APK. Leitura depende de identidade/vínculo; escritas clínicas seguem backend confiável. Registro salvo no celular não equivale a registro sincronizado; revogação remota só chega a aparelho offline após reconexão.
 
-Telefonia real, iOS/VoiceOver, push em nuvem, dois aparelhos pela internet e todas as condições de bateria/tela bloqueada não estão homologados. Na apresentação use **Ouvir sinal local — sem ligação**; não disque números fictícios. Consulte [limitações](docs/LIMITACOES.md) e [plano de implantação](docs/IMPLANTACAO_ACADEMICA.md).
+Telefonia real, iOS/VoiceOver, push em nuvem, dois aparelhos pela internet e todas as condições de bateria/tela bloqueada não estão homologados. Na apresentação use **Ouvir sinal local — sem ligação**; não disque números fictícios. Consulte [limitações](docs/RELATORIO_ENTREGA.md) e [plano de implantação](docs/IMPLANTACAO_ACADEMICA.md).
 
 Referências oficiais: [Flutter Android](https://docs.flutter.dev/deployment/android), [Firebase Emulator Suite](https://firebase.google.com/docs/emulator-suite/install_and_configure), [AVDs no Android Studio](https://developer.android.com/studio/run/managing-avds).

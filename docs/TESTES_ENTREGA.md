@@ -11,7 +11,7 @@ Após [instalar e restaurar dependências](INSTALACAO.md), na raiz:
 
 Executa análise/testes de domínio, análise/testes Flutter, sintaxe/unitários Node e integração/regras/HTTP/Tasks isolados. `-BackendOnly` executa apenas a parte Node/Firebase, explicitamente. O runner atual reutiliza `Test-Stage8.ps1`; scripts anteriores permanecem para rastrear evidências específicas, não são o ponto de entrada recomendado.
 
-Os testes HTTP leem a chave **de cliente** `FIREBASE_API_KEY` de `firebase.local.json` ignorado. Quem executa a suíte completa precisa fornecer sua configuração Firebase de cliente conforme [configurações externas](CONFIGURACOES_EXTERNAS.md); não incluir conta de serviço nem inventar valores. O aplicativo em modo demo não precisa desse arquivo. Não confundir dependência do harness HTTP com dependência de credencial administrativa do APK. Sem configuração, executar separadamente:
+Os testes HTTP leem a chave **de cliente** `FIREBASE_API_KEY` de `firebase.local.json` ignorado. No projeto Firebase de desenvolvimento do responsável, consulte Configurações do projeto → Geral → Seus aplicativos e copie a chave de API da configuração de cliente para esse campo do arquivo. Estrutura, sem valor executável: `{"FIREBASE_API_KEY":""}`. Não incluir conta de serviço, senha ou chave privada nem inventar valores. O aplicativo em modo demo não precisa desse arquivo. Não confundir dependência do harness HTTP com credencial administrativa do APK. Sem configuração, executar separadamente:
 
 ```powershell
 flutter analyze --no-pub --fatal-infos
@@ -34,7 +34,7 @@ Isso não executa as regras/integração completas. Os servidores isolados ocupa
 | Integração Android | Plugins e persistência reais no aparelho | Todos os fabricantes/estados de energia |
 | Manual | Observação humana do roteiro | Cobertura exaustiva ou impacto comunitário |
 
-CT-01 a CT-13, implementações e lacunas: [RASTREABILIDADE_ACADEMICA.md](RASTREABILIDADE_ACADEMICA.md). Resultados por execução: relatórios das etapas e [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md). Não somar contagens como número de requisitos aprovados.
+CT-01 a CT-13, testes e lacunas: [RASTREABILIDADE_ACADEMICA.md](RASTREABILIDADE_ACADEMICA.md). Resultados consolidados em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md); registros antigos recuperáveis pelo Git até c679b0c. Não somar contagens como número de requisitos aprovados.
 
 ## Provas Android
 

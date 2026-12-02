@@ -1,6 +1,6 @@
-# Contrato funcional da etapa 1
+# Contrato funcional
 
-Este documento detalha decisões aprovadas; não afirma que backend, persistência, UI final ou integrações de nuvem já existam. A implementação final começa nas etapas seguintes, mediante autorização.
+Regras de negócio e segurança aprovadas. Descreve o contrato esperado; implementação e validação efetivas, incluindo limitações de plataforma e nuvem, estão na rastreabilidade e no relatório de entrega.
 
 ## Identidade e autorização
 - `usuarios/{uid}` e `idosos/{uid}` usam o UID real do Authentication; não gerar UUID concorrente para a mesma identidade.
@@ -16,7 +16,7 @@ Este documento detalha decisões aprovadas; não afirma que backend, persistênc
 - Código gerado no backend com aleatoriedade criptográfica e unicidade verificada atomicamente; validade curta (padrão técnico de 10 minutos), uso único e revogação.
 - Resgate autentica cuidador, valida perfil e convite, cria um único vínculo e consome o convite em transação. Repetição não cria vínculo duplicado.
 - Consultas anônimas/listagens de convites proibidas. Limitação de tentativas combina usuário, instalação e sinais de abuso; App Check não substitui autorização.
-- `InvitationPolicy` desta etapa valida formato/expiração. Não implementa resgate seguro nem rate limiting; isso pertence à etapa 3.
+- `InvitationPolicy` valida formato/expiração; resgate seguro e limitação de tentativas são responsabilidades do backend.
 
 ## Tratamentos e ocorrências
 - Horários recorrentes `HH:mm`, dias de uso, início/fim, fuso IANA, unidade/consumo por dose e versão do tratamento.
@@ -39,7 +39,7 @@ Este documento detalha decisões aprovadas; não afirma que backend, persistênc
 
 ## Confirmação, offline e estoque
 - Ações locais persistentes têm identidade única, usuário/dose de origem e estado local/sincronizado/processado/rejeitado. Não confundir chegada ao Firestore com conclusão do processamento backend.
-- Interface deve reagir à persistência local sem aguardar resposta de callable offline. Reabertura e retorno da conexão serão testados na etapa 4.
+- Interface reage à persistência local sem depender de resposta de callable offline; reabertura/reconexão possuem evidências e limites registrados na rastreabilidade.
 - Servidor valida acesso vigente e aplica dose + movimentação + marcador de consumo em transação. Duas sessões, duas operações e retries devem gerar uma só baixa por dose.
 - Horário declarado pelo aparelho e horário recebido no servidor são distintos; o relógio do cliente não concede privilégios nem muda a auditoria retroativamente.
 - Estoque separa unidade de quantidade de dosagem clínica. Representação canônica com escala explícita para evitar deriva de frações; exibir na unidade cadastrada.
@@ -68,6 +68,5 @@ Este documento detalha decisões aprovadas; não afirma que backend, persistênc
 - Ações/navegação visíveis; paginação acessível por botões. Leitor de tela deve alcançar todo conteúdo. Nenhuma funcionalidade depende de swipe/gesto complexo.
 - Adesão do período usa doses elegíveis e exclui canceladas; discrimina pontual, tardia, ignorada e pendente. Pendência de sincronização aparece separadamente.
 
-## Isolamento do diagnóstico
-`probes/platform_probe` não usa dados de paciente, credenciais ou projeto Firebase. O namespace `local.cuidarbem.cuidarbem_platform_probe` é exclusivo do diagnóstico local, não um applicationId de publicação.
+## Isolamento de testes
 `packages/cuidarbem_domain` é código reutilizável real, sem integrações simuladas. Fakes só estão em `test/`.

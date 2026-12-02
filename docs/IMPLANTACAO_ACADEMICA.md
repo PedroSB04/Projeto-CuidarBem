@@ -41,4 +41,4 @@ Rollback: manter APK anterior com checksum e revisão correspondente em canal pr
 
 ## Evolução futura
 
-Implantação permanente exige nova decisão de ambiente, configuração Firebase/Google Cloud, segurança, IAM, App Check, regras/índices, retenção/backup, transporte Tasks/FCM/Scheduler e ensaios entre dispositivos. Custos e pré-requisitos devem ser avaliados pelo titular antes de qualquer habilitação. Alternativas Spark foram analisadas e não adotadas; [ALTERNATIVAS_SPARK.md](ALTERNATIVAS_SPARK.md) permanece histórico de avaliação. Nenhum faturamento foi habilitado.
+Implantação permanente exige nova decisão de ambiente, configuração Firebase/Google Cloud, segurança, IAM, App Check, regras/índices, retenção/backup, transporte Tasks/FCM/Scheduler e ensaios entre dispositivos. Custos e pré-requisitos devem ser avaliados pelo titular antes de qualquer habilitação. Alternativas Spark foram analisadas e não adotadas; discussão histórica recuperável pelo Git até c679b0c. Nenhum faturamento foi habilitado.

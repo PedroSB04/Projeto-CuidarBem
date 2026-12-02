@@ -1,28 +1,23 @@
-# Rastreabilidade acadêmica — posição em 01/12/2026
+# Rastreabilidade de requisitos e testes
 
-Etapa 9: textos de interface e documentação de entrega revisados, diagnóstico redundante removido. Aprovados 26 testes de domínio, 91 Flutter na última execução, 13 Node e 41 cenários locais backend/regras/HTTP/Tasks. Artefato e limitações de instalação em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md). Não reclassificar provas físicas anteriores como repetidas no release; as lacunas abaixo permanecem até observação correspondente.
+Posição: 02/12/2026. CTs seguem a especificação original `prompt.md`, com decisões aprovadas. A suíte final aprovou 26 testes de domínio, 91 Flutter, 13 Node e 41 cenários locais. Evidência parcial não aprova integralmente um CT. Comandos e resultados: [TESTES_ENTREGA.md](TESTES_ENTREGA.md) e [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md).
 
-Atualização em 01/12/2026: etapa 8 implementada; relatório em [RELATORIO_ETAPA8.md](RELATORIO_ETAPA8.md). Plano original/backend local escolhido; Spark e internet entre aparelhos permanecem evolução futura.
+| Requisito | Implementação / testes localizáveis | Evidência e limitação |
+| --- | --- | --- |
+| CT-01 Perfis | `test/session_test.dart`, `functions/test/identity-emulator.test.js`, `integration_test/identity_flow_test.dart` | Fluxo Android local registrado; Auth real em nuvem não homologado |
+| CT-02 Vínculos | `identity-emulator.test.js`, `identity-rules.test.js`, políticas de convite no domínio | Uso único, limite, expiração/replay/revogação executados; QR óptico completo pendente |
+| CT-03 N:M | `clinical-emulator.test.js`, regras clínicas e fluxo Android | Duas sessões registradas no mesmo aparelho; dois Androids pela internet não testados |
+| CT-04 Alarme | `test/alarm_plan_test.dart`, `alarm_coordinator_test.dart`, `integration_test/alarm_native_test.dart` | Agendamento/permissões com evidência parcial; Doze, reinício, bloqueio e fabricantes não integralmente homologados |
+| CT-05 Dose/estoque | `clinical-emulator.test.js`, `test/dose_sync_test.dart`, `integration_test/clinical_flow_test.dart` | Transação, concorrência e consumo único executados; não equivalem a todos os estados do SO |
+| CT-06 Adiamento | Políticas de dose, testes clínicos/backend e alarmes | Limite de duas ações/prazo/versionamento executados; espera física completa pendente |
+| CT-07 Atraso/push | `automation-emulator.test.js`, `task-runtime-emulator.test.js`, regras e resumo | Transporte Tasks local, reconciliação e persistência de alerta executados; FCM/IAM/Scheduler reais não homologados |
+| CT-08 Offline | `dose_sync_test.dart`, `clinical_flow_test.dart`, SQLCipher | Persistência/reabertura e transporte indisponível registrados; modo avião físico, reinício completo e multiaparelho pendentes |
+| CT-09 Consultas | `test/appointment_test.dart`, widgets, testes appointment do backend e `appointment_native_test.dart` | Planejamento/edição/cancelamento/regras/HTTP e transporte nativo em segundos; sem espera real de 24h/2h |
+| CT-10 Exames/jejum | Mesmos testes da agenda | Jejum explícito, sem avisos retroativos/pós-exame; noite/manhã físicas, background e bloqueio pendentes |
+| CT-11 Fonte ampliada | `emergency_widgets_test.dart`, `task_flows_test.dart`, navegação e formulário | Escalas 1/4 e guidelines; fonte máxima real de todas as telas/contraste raster completo pendentes |
+| CT-12 Leitores de tela | Semântica contextual, widgets e roteiro manual | Usuário confirmou TalkBack no APK anterior ao release; sem auditoria exaustiva ou VoiceOver |
+| CT-13 SOS | Testes emergency do Flutter/backend, regras/HTTP e `sos_native_test.dart` | Três provas nativas sem chamadas: validação antes do intent, sinal aceito e cache reaberto. Ligação/atendimento/audibilidade percebida não testados |
 
-Consolidação dos resultados efetivamente executados em cada etapa, com novas verificações na etapa 8 indicadas abaixo. CTs correspondem à especificação original, preservada em `prompt.md`. Evidência parcial não é aprovação integral do cenário ou do ambiente Spark.
+Segurança: regras negativas, autorização, origem, vínculo vigente, concorrência e replay fazem parte dos testes executados; não constituem auditoria de produção. APK release: build, assinatura, instalação, abertura da atividade e hash coincidente conferidos; roteiro conectado, instalação limpa e AVD externo pendentes. iOS é evolução futura, sem build homologado.
 
-| Requisito / cenário | Implementação | Evidência registrada | Lacuna atual |
-| --- | --- | --- | --- |
-| Perfis / CT-01 | Auth, perfil e roteamento, etapa 3 | `RELATORIO_ETAPA3.md`: fluxo Android local | Revalidar Auth real e novo transporte |
-| Vínculos / CT-02 | Convite curto, uso único, limite e revogação | Relatório etapa 3, regras e integração | QR óptico completo e ambiente Spark |
-| N:M / CT-03 | Acesso por vínculo e streams Firestore | Etapa 4: duas sessões no mesmo aparelho | Dois Androids independentes pela internet não testados |
-| Alarme / CT-04 | Agendamento Android, permissões e alternativa | `RELATORIO_ETAPA5.md`; diagnóstico histórico separado | Tela bloqueada, reinício, Doze e parada forçada no app final não homologados integralmente |
-| Dose/estoque / CT-05 | Transação backend, opId e fila criptografada | Etapa 4: integração e idempotência; etapa 6: regressões | Novo transporte deve preservar atomicidade/replay |
-| Adiamento / CT-06 | Até dois, prazo/versionamento | Etapa 5: política e integração | Espera física completa e condições do SO pendentes |
-| Atraso/push / CT-07 | Tasks/outbox/reconciliação e painel | Etapa 6: transporte Tasks local e alertas persistidos | FCM real/IAM/Scheduler não validados; alternativa Spark não implementada |
-| Offline / CT-08 | SQLCipher por conta, fila e sincronização | Etapa 4: persistência/reabertura e transporte indisponível | Reinício de processo/SO, modo avião físico e internet multiaparelho pendentes |
-| Consultas / CT-09 | Agenda, edição/cancelamento, cache e plano 24h/2h | Etapa 7: políticas, widgets, regras, HTTP e agendamento nativo Android | Ensaio manual completo, clique em aviso e condições físicas restantes pendentes; sem espera real de 24h/2h |
-| Exames/jejum / CT-10 | Instruções/início explícitos, avisos anteriores ao exame | Etapa 7: validação, política temporal, integração e transporte nativo em intervalo curto | Noite/manhã físicas, background/bloqueio e iOS não homologados |
-| Fonte ampliada / CT-11 | Títulos roláveis, Voltar e alvos grandes sem limitar escala | Etapa 8: widgets nas escalas 1/4, guidelines de toque/rótulos e contraste numérico do botão SOS | Fonte máxima do SO em todas as telas e contraste raster completo pendentes |
-| Leitores de tela / CT-12 | Semântica contextual SOS/doses/rolagem e revisão comum | Etapa 8: widgets; usuário confirmou “Tudo certo” após roteiro de navegação/rótulos com TalkBack no APK normal | Relato manual limitado ao roteiro; cobertura exaustiva, VoiceOver e outros aparelhos pendentes |
-| SOS / CT-13 | Contato protegido, cache, telefonia/sinal Android e permissões explícitas | Etapa 8: backend/regras/HTTP, widgets e três provas nativas sem chamada; validação antes do intent, sinal aceito e SQLCipher reaberto | Ligação real/atendimento e audibilidade percebida não testados; iOS futuro; CT completo não aprovado |
-| Segurança | Regras restritivas e autorização backend | Etapa 6: testes negativos/revogação/concorrência | Nova arquitetura exige novas regras/testes; sem produção homologada |
-| APK | Release acadêmico ARM64/x86_64, assinatura local | Etapa 9: build, assinatura, instalação no Samsung API 33, abertura e hash coincidente no celular | Roteiro conectado/manual do release, AVD externo e instalação limpa pendentes |
-| iOS | Estrutura Flutter preservada | Nenhum build iOS aprovado | Evolução futura, não critério de conclusão Android |
-
-Etapa 8: análise Flutter sem apontamentos, 90 testes Flutter, 13 unitários Node, 41 cenários locais de integração/regras/HTTP/Tasks e três provas nativas sem ligação aprovados. Contagens são de suítes diferentes e não significam quantidade de requisitos integralmente atendidos. TalkBack: aprovação relatada pelo usuário para o roteiro manual após instalação, sem telefonia. Detalhes: `RELATORIO_ETAPA8.md` e `PROGRESSO.md`; histórico de diagnóstico: `MATRIZ_TESTES.md`.
+Nomes sem caminho completo nas linhas de backend referem-se a `functions/test/`; testes do domínio ficam em `packages/cuidarbem_domain/test/`. Arquivo de teste existente não significa que toda execução possível foi realizada. Registros detalhados antigos permanecem no histórico Git até c679b0c; os resultados finais e limites foram consolidados, sem novas alegações de aprovação.
