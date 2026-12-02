@@ -11,7 +11,11 @@
 
 - Backend local estava desligado na retomada; usuário consultado sobre iniciar seu ambiente habitual ou um novo fictício. Roteiro conectado/revisão visual manual do release não executados; não reiniciar ambiente vazio presumindo recuperação dos cadastros.
 - Instalação limpa externa, AVD externo, telefonia real, iOS/VoiceOver e nuvem/push real não validados. TalkBack e provas nativas anteriores têm os limites registrados no relatório.
-- Autores preencherão nomes/matrículas depois; ensaio/gravação do vídeo e distribuição acadêmica do APK pendentes. Não há validação comunitária ou impacto medido inventados.
+- Distribuição do APK pendente; não há publicação remota automática. Não existe validação assistencial ou impacto medido comprovado.
 - Commit local da entrega: c679b0c; a limpeza documental recebe registro separado. Nenhum push desta revisão realizado automaticamente.
 
-Próxima verificação: retomar backend conscientemente e executar [DEMONSTRACAO.md](DEMONSTRACAO.md). Instalação: [INSTALACAO.md](INSTALACAO.md). Sem avanço que oculte uma pendência.
+Revisão documental: removido o roteiro de apresentação; implantação e rastreabilidade renomeadas sem sufixo de contexto. Nove documentos mantidos. Instruções do emulador ampliadas com criação do AVD, identificação, conexão, instalação, abertura e diagnóstico. Código e APK preservados; execução no emulador continua não validada.
+
+Verificações desta revisão: 29 links locais válidos, diff sem erros, prompt original intacto e hash do APK inalterado. Varredura textual do inventário de 238 arquivos versionáveis sem achados dos padrões/valores conhecidos pesquisados. Testes de produto não repetidos por ausência de alterações executáveis.
+
+Próxima verificação: retomar backend conscientemente e conferir os fluxos de acesso, vínculos, tratamentos, doses, estoque e agenda. Procedimento: [INSTALACAO.md](INSTALACAO.md).

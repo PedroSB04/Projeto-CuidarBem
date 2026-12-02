@@ -1,11 +1,11 @@
 # Relatório de estabilização e entrega — etapa 9
 
-Execução iniciada em 01/12/2026; fechamento técnico em 02/12/2026. CSI991 — Projeto Integrador II / UFOP. Entrega acadêmica prevista para 04/12/2026. Usuário autorizou estabilização, APK de avaliação, limpeza da interface/repositório e documentação. Não autorizou publicação em lojas, faturamento ou mudança de arquitetura.
+Execução iniciada em 01/12/2026; fechamento técnico em 02/12/2026. Esta revisão abrange estabilização, APK release, organização do repositório e documentação operacional. Publicação em lojas, faturamento e mudança de arquitetura permanecem fora do escopo autorizado.
 
 ## Resultado implementado
 
 - Interface com mensagens comuns de carregamento, falha e sincronização. Retiradas orientações sobre scripts, servidor local e etapas futuras das telas. Avisos de operações pendentes, conexão, autorização, permissões e contato desatualizado permanecem, em linguagem de tarefa. A limpeza visual não apresenta operação local como sincronizada.
-- Build release acadêmico com ARM64 e x86_64, sem modo de depuração, assinatura local de avaliação. Exceção de HTTP limitada a 127.0.0.1 para backend local via ADB; não libera tráfego claro geral. Sem credencial administrativa ou chave de publicação.
+- Build release de desenvolvimento com ARM64 e x86_64, sem modo de depuração, assinatura local de desenvolvimento. Exceção de HTTP limitada a 127.0.0.1 para backend local via ADB; não libera tráfego claro geral. Sem credencial administrativa ou chave de publicação.
 - Script de conexão aceita aparelho USB e AVD externo já iniciado; nenhum AVD criado/instalado nesta máquina. Novo `Build-Delivery.ps1` compila, informa hash e opcionalmente instala; `Test-Delivery.ps1` centraliza validação de domínio/aplicativo/backend.
 - README reestruturado como índice, guias de instalação/testes, arquitetura/modelo conceitual, roteiro de demonstração e plano de implantação. Limpeza final de 02/12 removeu 33 documentos redundantes, incluindo planos/guias/relatórios por etapa, mantendo dez documentos consolidados. Decisões e pendências foram resumidas; limitações ficaram neste relatório e instruções úteis foram incorporadas aos guias finais. Histórico recuperável pelo Git até c679b0c.
 - Removidos `probes/` e seis scripts exclusivos do diagnóstico inicial; código recuperável no histórico até e5e9ae7. Mantidos domínio, fontes atuais Android/iOS, testes, fixtures seguras e evidências de etapas. Configuração IDE/análise não aponta mais para o diagnóstico removido.
@@ -28,9 +28,9 @@ Primeira execução após trocar mensagens: análise passou e 89 testes Flutter 
 
 Primeiro build release falhou por registrador debug reaproveitado com plugin de integração ausente no release; removido `--no-pub` dos scripts de build para o Flutter regenerar metadados por variante. Segunda tentativa chegou ao lint Android, que exigiu `includeSubdomains` explícito: configurado `false` para loopback, mantendo lint e bloqueio base de HTTP. SDK e fontes geradas não foram editados para contornar o erro. Aviso conhecido KGP/flutter_tts permanece, a acompanhar antes de atualizações futuras.
 
-Os números são de suítes diferentes; não equivalem a todos os CTs aprovados. [Rastreabilidade](RASTREABILIDADE_ACADEMICA.md) mantém lacunas por requisito. Fonte ampliada e semântica automatizadas não substituem observação completa no dispositivo. Nenhuma ligação foi realizada pelos testes.
+Os números são de suítes diferentes; não equivalem a todos os CTs aprovados. [Rastreabilidade](RASTREABILIDADE.md) mantém lacunas por requisito. Fonte ampliada e semântica automatizadas não substituem observação completa no dispositivo. Nenhuma ligação foi realizada pelos testes.
 
-## APK de avaliação
+## APK release
 
 - Arquivo: `build/app/outputs/flutter-apk/app-release.apk`, ignorado pelo Git.
 - Tamanho: **73.095.907 bytes**; versão **0.1.0+1**; pacote `local.cuidarbem.cuidarbem`.
@@ -50,18 +50,18 @@ A primeira tentativa de instalação pelo wrapper parou no preflight porque os s
 4. **Android:** notificações, precisão, tela bloqueada, bateria, Doze, reinício/parada forçada e áudio dependem de permissões/SO/fabricante e não foram homologados em todas as combinações. Voz offline pt-BR precisa ser instalada no dispositivo.
 5. **SOS:** linha não tem titularidade/disponibilidade verificada. Intent de chamada não comprova conexão/atendimento. Contato offline pode estar desatualizado, inclusive após revogação remota. Sinal aceito pelo mecanismo de áudio não comprova audibilidade percebida. Demonstração segura pelo botão de sinal sem ligação.
 6. **iOS:** estrutura arquitetural preservada, sem compilação/assinatura/VoiceOver ou ponte SOS homologados. Exige Mac/Xcode e provas próprias; evolução futura.
-7. **Distribuição:** assinatura local é para avaliação, não publicação. AVD externo, ARM32, instalação limpa em outra máquina e migração entre certificados não estão validados. APK entregue separadamente, fora do Git.
-8. **Validação comunitária:** não há entrevistas, aprovação assistencial ou impacto medido inventados. Aplicativo acadêmico não homologado para saúde; usar dados fictícios.
+7. **Distribuição:** o APK release usa certificado de desenvolvimento (debug), não uma chave de publicação. AVD externo, ARM32, instalação limpa em outra máquina e migração entre certificados não estão validados. APK distribuído separadamente, fora do Git.
+8. **Validação comunitária:** não há entrevistas, aprovação assistencial ou impacto medido inventados. Aplicativo de desenvolvimento não homologado para saúde; usar dados fictícios.
 
 ## Próximos passos priorizados
 
-Antes da apresentação: autores preencherem nomes/matrículas e compararem documentação com trabalhos já submetidos, reproduzirem instalação em outra máquina/AVD quando disponível, conferirem APK no roteiro, ensaiarem vídeo de até três minutos e preservarem exportação/backup. Falhas observadas devem ser corrigidas e testadas sem reclassificar pendências silenciosamente.
+Prioridade imediata: reproduzir a instalação em outra máquina/AVD, conferir os fluxos conectados do APK release e validar exportação/recuperação de dados. Falhas observadas devem ser corrigidas e testadas, mantendo o registro das condições executadas.
 
 Depois da entrega: ampliar matriz física Android e acessibilidade com usuários mediante consentimento, avaliar infraestrutura permanente/segurança/retentiva, obter decisão de custos e configuração antes de deploy, validar FCM/Tasks/Scheduler reais e comunicação entre aparelhos, e desenvolver/homologar iOS em ambiente apropriado.
 
 ## Plano de implantação
 
-Sequência com passos, responsáveis, critérios, riscos e recuperação em [IMPLANTACAO_ACADEMICA.md](IMPLANTACAO_ACADEMICA.md). Guias executáveis em [INSTALACAO.md](INSTALACAO.md); pitch em [DEMONSTRACAO.md](DEMONSTRACAO.md). Autores fornecem APK e checksum por canal acadêmico acordado. Não houve publicação automática, alteração externa Firebase ou habilitação de faturamento.
+Sequência com passos, responsáveis, critérios, riscos e recuperação em [IMPLANTACAO.md](IMPLANTACAO.md). Procedimento operacional em [INSTALACAO.md](INSTALACAO.md). A distribuição do APK deve incluir seu checksum. Não houve publicação automática, alteração externa Firebase ou habilitação de faturamento.
 
 ## Auditoria de fechamento
 
@@ -69,4 +69,4 @@ Limpeza documental de 02/12: removidos 33 documentos redundantes e dois JSONs do
 
 Inventário de 274 arquivos versionáveis, com varredura textual por padrões de chaves privadas/tokens e valores reais de configuração conhecidos, sem achados nessas verificações; 96 links locais conferidos sem destino ausente. Binários e lockfiles não foram examinados como texto nessa varredura. Parser dos quatro scripts de build/teste/conexão revisados aprovado e diff sem erros. Dependências/lockfiles preservados. Essa varredura não é auditoria de segurança exaustiva.
 
-`prompt.md` permanece byte a byte com SHA-256 `883934E104551C4BA4D2372722BE1CE36EFFC455FEC854202E8E093EA92EA272`. APK, ferramentas, dados e configurações privadas continuam ignorados. Registro local da unidade validada; sem push da etapa 9 ou publicação de APK. Autores optaram por preencher nomes/matrículas depois. As pendências de backend/revisão manual e instalação externa continuam explícitas, sem declaração de homologação integral.
+`prompt.md` permanece byte a byte com SHA-256 `883934E104551C4BA4D2372722BE1CE36EFFC455FEC854202E8E093EA92EA272`. APK, ferramentas, dados e configurações privadas continuam ignorados. As pendências de backend/revisão manual e instalação externa continuam explícitas, sem declaração de homologação integral.

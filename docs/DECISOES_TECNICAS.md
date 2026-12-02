@@ -4,7 +4,7 @@ Estas decisões aprovadas prevalecem sobre divergências de `prompt.md`, preserv
 
 | Tema | Decisão |
 | --- | --- |
-| Escopo acadêmico | Android prioritário; iOS futuro, sem lojas ou homologação assistencial. Prazo 04/12/2026. Dados fictícios, sem alegações de impacto não comprovadas |
+| Escopo de desenvolvimento | Android prioritário; iOS futuro, sem lojas ou homologação assistencial. Prazo 04/12/2026. Dados fictícios, sem alegações de impacto não comprovadas |
 | Ambiente | Arquitetura original com backend local. Alternativas Spark/processador/cliente direto foram avaliadas e não adotadas. Não habilitar faturamento, publicar ou fazer deploy sem autorização |
 | Aplicativo | Flutter, Cubit/flutter_bloc, separação entre apresentação, aplicação, modelos e repositórios. Políticas independentes no pacote de domínio |
 | Segurança | Auth verificado, autorização por identidade/vínculo no servidor e regras; escritas clínicas privilegiadas somente no backend. Sem credencial administrativa no APK |
@@ -16,7 +16,7 @@ Estas decisões aprovadas prevalecem sobre divergências de `prompt.md`, preserv
 | Agenda | Instantes UTC e fuso IANA; jejum informado explicitamente. Avisos somente futuros e anteriores ao exame; edição remota exige sincronização para retirar aviso local |
 | SOS | Contato principal definido por cuidador vinculado; nome derivado no servidor, versão/opId e revogação atômica. Android solicita chamada com permissão ou discador; sinal respeita áudio/TalkBack. Nenhuma chamada automatizada ou promessa de atendimento |
 | Acessibilidade | Fonte base >=20, alvos >=56, escala do SO sem corte artificial, navegação visível e semântica contextual. Provas automatizadas não substituem leitores de tela reais |
-| APK | Release acadêmico com assinatura local de avaliação; AOT ARM64/x86_64. HTTP restrito a 127.0.0.1 via ADB; não é configuração de nuvem. Certificado diferente pode impedir atualização |
+| APK | Release de desenvolvimento com assinatura local de desenvolvimento; AOT ARM64/x86_64. HTTP restrito a 127.0.0.1 via ADB; não é configuração de nuvem. Certificado diferente pode impedir atualização |
 | Entrega | README como índice. Removidos diagnóstico redundante e documentos por etapa, mantendo testes, evidências úteis e documentação final. Limitações/testes pendentes permanecem explícitos |
 
 Contratos: [CONTRATO_FUNCIONAL.md](CONTRATO_FUNCIONAL.md). Resultados e limitações: [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md).

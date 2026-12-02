@@ -34,7 +34,7 @@ Isso não executa as regras/integração completas. Os servidores isolados ocupa
 | Integração Android | Plugins e persistência reais no aparelho | Todos os fabricantes/estados de energia |
 | Manual | Observação humana do roteiro | Cobertura exaustiva ou impacto comunitário |
 
-CT-01 a CT-13, testes e lacunas: [RASTREABILIDADE_ACADEMICA.md](RASTREABILIDADE_ACADEMICA.md). Resultados consolidados em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md); registros antigos recuperáveis pelo Git até c679b0c. Não somar contagens como número de requisitos aprovados.
+CT-01 a CT-13, testes e lacunas: [RASTREABILIDADE.md](RASTREABILIDADE.md). Resultados consolidados em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md); registros antigos recuperáveis pelo Git até c679b0c. Não somar contagens como número de requisitos aprovados.
 
 ## Provas Android
 

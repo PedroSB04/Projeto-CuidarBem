@@ -2,9 +2,9 @@
 
 ## Escopo e precedência
 - `prompt.md` é a especificação original: preservar seu conteúdo byte a byte.
-- Limpeza final autorizada em 02/12/2026: não recriar planos, guias ou relatórios por etapa. README é o índice; manter dez documentos consolidados em docs. Histórico de desenvolvimento permanece no Git até c679b0c, sem necessidade de cópia na entrega.
+- Limpeza final autorizada em 02/12/2026: não recriar planos, guias ou relatórios por etapa nem roteiro de apresentação. README é o índice; manter nove documentos consolidados em docs, com linguagem profissional e limitações explícitas. Histórico permanece no Git.
 - As decisões aprovadas na conversa e registradas em `docs/DECISOES_TECNICAS.md` prevalecem sobre divergências do prompt.
-- Executar as etapas em ordem. Etapa 9 autorizada em 01/12/2026 após sucesso da etapa 8: estabilização, APK acadêmico, instalação USB/emulador externo e documentação. Usuário escolheu manter o plano original/backend local após avaliar Spark; não implementar alternativas A/B. Faturamento e publicação continuam sem autorização.
+- Executar as etapas em ordem. Etapa 9 autorizada em 01/12/2026 após sucesso da etapa 8: estabilização, APK de desenvolvimento, instalação USB/emulador externo e documentação. Usuário escolheu manter o plano original/backend local após avaliar Spark; não implementar alternativas A/B. Faturamento e publicação continuam sem autorização.
 - Em 30/11/2026 o usuário autorizou reorganizar a interface antes da etapa 6, preservando funcionalidades e contratos do servidor. Não antecipar funcionalidades ainda não implementadas com botões fictícios.
 - Não apresentar protótipos, testes locais ou mocks como aplicativo final ou homologação em dispositivos.
 
@@ -15,12 +15,12 @@
 - Backend Node.js/JavaScript modular, Firebase Authentication, Firestore, Functions, FCM, Cloud Tasks e rotina de reconciliação com Cloud Scheduler.
 - Nunca substituir definitivamente uma integração real por dados simulados.
 
-## Entrega acadêmica — atualização de 30/11/2026
-- CSI991 — Projeto Integrador II / Sistemas de Informação / UFOP, em dupla, prazo 04/12/2026. Priorizar protótipo e APK Android; iOS é evolução futura, sem condicionar a entrega à sua compilação/homologação. Não publicar em lojas nesta etapa.
+## Entrega de desenvolvimento — atualização de 30/11/2026
+- Priorizar APK Android; iOS é evolução futura, sem condicionar a entrega à sua compilação/homologação. Não publicar em lojas nesta etapa.
 - Decisão final de 01/12/2026: manter a arquitetura original e demonstração Android com backend local. Spark/processador e cliente direto foram avaliados, não aprovados. Internet entre dispositivos e implantação em nuvem ficam como evolução futura explícita. Análises históricas recuperáveis pelo Git; decisões vigentes consolidadas em docs/DECISOES_TECNICAS.md.
 - Não habilitar Blaze nem expor emuladores Firebase na internet. Nenhuma chave administrativa no aplicativo, repositório ou chat. Configurações reais e permissões externas exigem titular; não implantar sem revisar destino/regras e obter autorização correspondente.
 - Preservar contratos e funcionalidades. Propor alternativas gratuitas e limitações; não relaxar autorização, idempotência, estoque ou vínculos para eliminar Functions/Tasks.
-- Entrega: código organizado, README, protótipo/APK Android, arquitetura, testes, rastreabilidade, implantação, demonstração/pitch e limitações no relatório final. Usar dados fictícios; nenhuma entrevista, validação comunitária, impacto ou teste pode ser inventado. Protótipo acadêmico não é sistema de saúde homologado nem substitui acompanhamento de medicamentos/emergências.
+- Entrega: código organizado, README, APK Android, arquitetura, testes, rastreabilidade, implantação e limitações no relatório final. Usar dados fictícios em testes; nenhuma validação, impacto ou teste pode ser inventado. Não apresentar a versão como sistema de saúde homologado.
 
 ## Integridade e segurança
 - Confirmar doses e movimentar estoque no servidor, atomicamente, com idempotência por dose; operações locais persistentes aguardam sincronização.
@@ -49,7 +49,7 @@
 ## Ambiente, validação e versionamento
 - Instalar ferramentas preferencialmente em `.tools/`, ignorada pelo Git, com caches locais. Não alterar PATH/registro/configurações globais sem autorização.
 - Por decisão do usuário em 25/11/2026, não instalar, criar ou iniciar emulador Android, imagem de sistema ou AVD neste repositório. Usar dispositivo de teste já iniciado externamente pelo usuário. Preservar ferramentas de compilação; verificar espaço e tamanho antes de novos downloads grandes.
-- Entrega acadêmica deve incluir instruções opcionais para emulador Android instalado externamente pelo avaliador e APK com arquitetura compatível; não autoriza reinstalar AVD neste computador nem declarar ensaio não executado.
+- Entrega de desenvolvimento deve incluir instruções opcionais para emulador Android instalado externamente pelo operador e APK com arquitetura compatível; não autoriza reinstalar AVD neste computador nem declarar ensaio não executado.
 - Em 26/11/2026 o usuário escolheu celular Android por USB como alvo de testes. Solicitar autorização RSA no próprio aparelho; não conceder permissões via shell nem realizar chamadas automatizadas. Builds avulsos usam ARM64 por padrão; `flutter run -d ID` seleciona a arquitetura do aparelho.
 - O usuário autorizou expressamente em 24/11/2026 o aceite das licenças dos componentes Android estáveis necessários à instalação local. Não alterar virtualização nem autorizar aparelho físico automaticamente. Documentar passos manuais quando necessários.
 - Conferir versões e hashes de downloads oficiais. Fixar versões resolvidas das dependências.

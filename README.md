@@ -1,6 +1,6 @@
 # CuidarBem
 
-Aplicativo Android para organizar rotinas de medicamentos e aproximar idosos e cuidadores. Trabalho acadêmico extensionista da **CSI991 — Projeto Integrador II**, Sistemas de Informação, **UFOP**, com entrega em **04/12/2026**. Desenvolvido em Flutter e Firebase, com foco em acessibilidade e segurança das operações.
+Aplicativo Android para organizar rotinas de medicamentos e facilitar o acompanhamento entre idosos e cuidadores. Desenvolvido em Flutter e Firebase, com foco em acessibilidade, privacidade e integridade dos registros.
 
 > A entrega usa backend local no computador. Não é sistema de saúde homologado nem substitui acompanhamento de medicamentos ou serviços reais de emergência. Demonstrações usam dados fictícios. iOS, implantação em nuvem e push remoto real não estão validados.
 
@@ -11,9 +11,8 @@ Aplicativo Android para organizar rotinas de medicamentos e aproximar idosos e c
 | Instalar ferramentas, executar por USB ou emulador, gerar APK | [Instalação passo a passo](docs/INSTALACAO.md) |
 | Entender componentes e modelo de dados | [Arquitetura](docs/ARQUITETURA.md) |
 | Reproduzir verificações e interpretar resultados | [Testes](docs/TESTES_ENTREGA.md) |
-| Apresentar o projeto em até três minutos | [Demonstração](docs/DEMONSTRACAO.md) |
 | Conferir limitações, próximos passos e implantação | [Relatório de entrega](docs/RELATORIO_ENTREGA.md) |
-| Localizar requisitos e evidências CT-01 a CT-13 | [Rastreabilidade](docs/RASTREABILIDADE_ACADEMICA.md) |
+| Localizar requisitos e evidências CT-01 a CT-13 | [Rastreabilidade](docs/RASTREABILIDADE.md) |
 
 ## Funcionalidades
 
@@ -85,7 +84,7 @@ O backend local não exige credenciais administrativas nem plano pago. Não há 
 .\scripts\Build-Delivery.ps1 -DeviceId ID
 ```
 
-Artefato: `build/app/outputs/flutter-apk/app-release.apk`, ARM64 + x86_64, modo release, backend local. Assinatura local de avaliação, sem chave de loja. Certificados de máquinas diferentes podem impedir atualização sobre instalação anterior; não desinstale automaticamente nem perca operações pendentes. APK, certificados e configurações privadas ficam fora do Git; autores fornecem o APK pelo canal acadêmico acordado. Consulte o relatório para o hash e resultados efetivamente obtidos, sem presumir execução em AVD ou instalação limpa.
+Artefato: `build/app/outputs/flutter-apk/app-release.apk`, ARM64 + x86_64, modo release, backend local. Assinado com certificado de desenvolvimento, sem chave de loja. Certificados de máquinas diferentes podem impedir atualização sobre instalação anterior; preserve operações pendentes. APK, certificados e configurações privadas ficam fora do Git; a distribuição do binário é separada do código-fonte. Consulte o relatório para o hash e os resultados verificados.
 
 ## Testes
 
@@ -113,7 +112,7 @@ test/                # Unitários e widgets Flutter
 integration_test/    # Provas com plugins/dispositivo real
 test_driver/         # Driver de integração
 scripts/             # Instalação local, build, execução e testes
-docs/                # Documentação final de avaliação e manutenção
+docs/                # Documentação de instalação, arquitetura e manutenção
 ```
 
 `prompt.md` é a especificação original preservada. Decisões vigentes estão em [DECISOES_TECNICAS.md](docs/DECISOES_TECNICAS.md), regras detalhadas em [CONTRATO_FUNCIONAL.md](docs/CONTRATO_FUNCIONAL.md) e pendências em [PROGRESSO.md](docs/PROGRESSO.md). Os planos, guias e relatórios por etapa foram removidos da entrega; permanecem recuperáveis pelo Git até `c679b0c`. O índice de leitura é a tabela “Comece aqui” deste README.
@@ -122,6 +121,6 @@ docs/                # Documentação final de avaliação e manutenção
 
 Não versionar `.tools`, `node_modules`, build, dumps, arquivos Firebase reais ou chaves de assinatura. Não expor emuladores na internet. Não há credencial administrativa no APK. Leitura depende de identidade/vínculo; escritas clínicas seguem backend confiável. Registro salvo no celular não equivale a registro sincronizado; revogação remota só chega a aparelho offline após reconexão.
 
-Telefonia real, iOS/VoiceOver, push em nuvem, dois aparelhos pela internet e todas as condições de bateria/tela bloqueada não estão homologados. Na apresentação use **Ouvir sinal local — sem ligação**; não disque números fictícios. Consulte [limitações](docs/RELATORIO_ENTREGA.md) e [plano de implantação](docs/IMPLANTACAO_ACADEMICA.md).
+Telefonia real, iOS/VoiceOver, push em nuvem, dois aparelhos pela internet e todas as condições de bateria/tela bloqueada não estão homologados. Na apresentação use **Ouvir sinal local — sem ligação**; não disque números fictícios. Consulte [limitações](docs/RELATORIO_ENTREGA.md) e [plano de implantação](docs/IMPLANTACAO.md).
 
 Referências oficiais: [Flutter Android](https://docs.flutter.dev/deployment/android), [Firebase Emulator Suite](https://firebase.google.com/docs/emulator-suite/install_and_configure), [AVDs no Android Studio](https://developer.android.com/studio/run/managing-avds).
