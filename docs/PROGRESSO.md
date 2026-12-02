@@ -11,7 +11,7 @@
 
 - Backend local estava desligado na retomada; usuário consultado sobre iniciar seu ambiente habitual ou um novo fictício. Roteiro conectado/revisão visual manual do release não executados; não reiniciar ambiente vazio presumindo recuperação dos cadastros.
 - Instalação limpa externa, AVD externo, telefonia real, iOS/VoiceOver e nuvem/push real não validados. TalkBack e provas nativas anteriores têm os limites registrados no relatório.
-- Distribuição do APK pendente; não há publicação remota automática. Não existe validação assistencial ou impacto medido comprovado.
+- Publicação da Release v0.1.0 com APK e checksum autorizada em 02/12. Guia de instalação reorganizado para APK pronto: backend com Node/JDK/Firebase CLI e Android Studio/ADB, sem Flutter obrigatório. Publicação e verificação remotas registradas após execução. Não existe validação assistencial ou impacto medido comprovado.
 - Commit local da entrega: c679b0c; a limpeza documental recebe registro separado. Nenhum push desta revisão realizado automaticamente.
 
 Revisão documental: removido o roteiro de apresentação; implantação e rastreabilidade renomeadas sem sufixo de contexto. Nove documentos mantidos. Instruções do emulador ampliadas com criação do AVD, identificação, conexão, instalação, abertura e diagnóstico. Código e APK preservados; execução no emulador continua não validada.

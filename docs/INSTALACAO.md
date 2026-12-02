@@ -1,117 +1,153 @@
 # Instalação e execução
 
-Execute na raiz, onde estão `pubspec.yaml` e `firebase.json`. Servidores Firebase emulados são processos no computador; emulador Android é um celular virtual separado. Ambos podem ser usados juntos. O APK não inclui os servidores.
+## Visão geral
 
-## 1. Obter código e preparar ferramentas (Windows)
+**O APK pronto está disponível na [Release v0.1.0](https://github.com/PedroSB04/Projeto-CuidarBem/releases/tag/v0.1.0). Não é necessário compilar o aplicativo para instalá-lo.**
 
-Instale Git. Abra PowerShell e escolha uma pasta com espaço livre; planeje pelo menos 30 GB livres para SDKs, downloads, caches e compilação, acrescentando espaço para Android Studio/imagem virtual. É uma reserva recomendada, não um limite máximo garantido; confira o disco antes de downloads grandes.
+O funcionamento envolve duas partes:
+
+| Parte | Onde fica | Para que serve |
+| --- | --- | --- |
+| Aplicativo APK | Celular Android ou emulador Android | Interface do CuidarBem |
+| Backend local | Computador | Contas, vínculos, dados e processamento das operações |
+
+O emulador Android é um celular virtual. Ele substitui o aparelho físico, mas não substitui o backend. O computador deve manter os serviços descritos abaixo em execução. Não há contratação de nuvem ou habilitação de faturamento neste procedimento.
+
+O guia principal é para **Windows x64 com APK pronto**. Ele não exige Flutter. Instalação limpa em outra máquina e execução em AVD externo ainda não foram validadas; o APK possui código x86_64 compatível com a configuração indicada, sem garantia de todas as condições de emulação. Telefonia real, fabricantes e políticas de bateria exigem testes próprios.
+
+## 1. Baixar os arquivos
+
+1. Abra a [página da versão v0.1.0](https://github.com/PedroSB04/Projeto-CuidarBem/releases/tag/v0.1.0).
+2. Na seção **Assets**, baixe:
+   - [CuidarBem-0.1.0.apk](https://github.com/PedroSB04/Projeto-CuidarBem/releases/download/v0.1.0/CuidarBem-0.1.0.apk): aplicativo pronto.
+   - [SHA256SUMS.txt](https://github.com/PedroSB04/Projeto-CuidarBem/releases/download/v0.1.0/SHA256SUMS.txt): checksum para conferir o download.
+   - **Source code (zip)**: arquivos necessários para iniciar o backend e seus scripts. Não será necessário compilar esse código para usar o APK.
+3. No Explorador de Arquivos, clique com o botão direito no ZIP e escolha **Extrair Tudo**. Não execute scripts de dentro da pasta compactada.
+4. Abra a pasta extraída que contém **scripts**, **functions**, **lib** e **firebase.json**. Essa é a **raiz do projeto**. Salve o APK baixado nessa pasta, mantendo o nome `CuidarBem-0.1.0.apk`.
+
+O APK e o ZIP têm funções diferentes: o APK é instalado no Android; os arquivos do ZIP permitem executar o backend no computador. O APK não fica dentro do ZIP de código-fonte nem é enviado ao Git como arquivo comum.
+
+## 2. Preparar o emulador Android
+
+Se for usar celular físico, pule para o passo 3 e depois siga a alternativa USB do passo 5.
+
+1. Baixe e instale o [Android Studio oficial](https://developer.android.com/studio), seguindo o instalador. Reserve espaço adicional para o programa e a imagem Android; downloads podem ocupar vários GB.
+2. Na tela inicial do Studio, abra **More Actions → Virtual Device Manager**. Com um projeto aberto, procure **View → Tool Windows → Device Manager**. Não precisa importar o projeto Flutter.
+3. Clique em **Create Virtual Device** ou **+**. Escolha um telefone, por exemplo Pixel, e clique em **Next**.
+4. Escolha uma imagem **Android API 33 ou superior**, arquitetura **x86_64**, preferencialmente **Google APIs**. Não escolha x86 de 32 bits. Se a imagem ainda não estiver instalada, faça o download, leia os termos e conclua com **Finish**.
+5. Clique no botão triangular de iniciar ao lado do dispositivo. Espere aparecer a tela inicial do Android; a animação de inicialização ainda não significa que terminou.
+6. Confira o local do SDK em **More Actions → SDK Manager**, campo **Android SDK Location**. Anote esse caminho. O valor padrão costuma ser `C:\Users\SEU_USUARIO\AppData\Local\Android\Sdk`, mas use o que o Studio mostrar. Em **SDK Tools**, confira se **Android SDK Platform-Tools** está instalado: ele fornece o comando ADB usado adiante.
+
+Se o Studio informar problema de aceleração/virtualização, siga seu diagnóstico; configurações de Windows/BIOS devem ser feitas pelo proprietário do computador. Referência: [criar dispositivos virtuais](https://developer.android.com/studio/run/managing-avds).
+
+## 3. Preparar o backend — uma vez por computador
+
+O backend precisa de Node.js/npm, Java JDK e Firebase CLI. Os scripts abaixo instalam essas ferramentas em `.tools`, dentro do projeto, sem alterar o PATH global. Downloads precisam de internet. Não são instalados Flutter ou imagens de emulador por esses comandos.
+
+1. Na raiz do projeto, clique na barra de endereço do Explorador, digite `powershell` e pressione Enter. Isso abre um terminal já na pasta correta.
+2. Copie e execute os comandos abaixo, um bloco de cada vez. Aguarde cada instalação terminar; se houver erro, corrija antes de continuar.
 
 ```powershell
-git clone https://github.com/PedroSB04/Projeto-CuidarBem.git
-cd Projeto-CuidarBem
 powershell.exe -NoProfile -ExecutionPolicy Bypass
-.\scripts\Install-LocalToolchain.ps1 -Component All
+.\scripts\Install-LocalToolchain.ps1 -Component Node
+.\scripts\Install-LocalToolchain.ps1 -Component Jdk
+.\scripts\Install-LocalToolchain.ps1 -Component FirebaseCli
 . .\scripts\Enter-DevEnvironment.ps1
-.\scripts\Initialize-AndroidSdk.ps1 -AcceptLicenses
-.\scripts\Restore-Stage2.ps1
-flutter doctor -v
 ```
 
-Leia [os termos Android](https://developer.android.com/studio/terms) antes de executar `-AcceptLicenses`. Não é necessário aceitar uma alteração global do Windows: a sessão Bypass termina ao fechar o terminal. Downloads exigem internet. Ferramentas/caches ficam em `.tools/`, fora do Git; repetir instalações não exige limpar essa pasta.
+O Bypass é restrito à sessão e termina ao fechar o terminal. Não altera a política global do Windows. Agora instale as bibliotecas do backend:
 
-Versões fixadas: Flutter 3.50.1/Dart 3.14, Node 22.23.5, JDK 21.0.13.1, Firebase CLI 15.37.0; Android compile SDK 37 e NDK 28.2.13676358. URLs e hashes em `scripts/toolchain.json`. Dependências em `pubspec.lock` e `functions/package-lock.json`; não executar atualizações indiscriminadas. O script instala SDK de compilação, sem AVD. Avisos de Chrome/Windows desktop no doctor não bloqueiam Android; erros no Android toolchain precisam ser resolvidos antes do build.
+```powershell
+cd functions
+npm.cmd ci --ignore-scripts --engine-strict
+cd ..
+node --version
+java -version
+firebase --version
+```
 
-Se as ferramentas já estiverem em `.tools`, basta ativar o ambiente e restaurar dependências. Em cada novo terminal, entre na raiz e execute `. .\scripts\Enter-DevEnvironment.ps1`. Os comandos abaixo pressupõem essa ativação. SDKs instalados externamente podem ser usados configurando o ambiente manualmente; o script prioriza as ferramentas locais do projeto.
+`npm ci` deve terminar sem erro. As versões usadas no projeto são Node 22.23.5, JDK 21.0.13.1 e Firebase CLI 15.37.0; fontes/hashes estão em `scripts/toolchain.json`. As bibliotecas seguem `functions/package-lock.json`.
 
-## 2. Iniciar backend local — terminal A
+## 4. Manter dois terminais abertos
+
+### Terminal A — contas e banco de dados
+
+No terminal preparado no passo 3, execute:
 
 ```powershell
 firebase emulators:start --project demo-cuidarbem --only auth,firestore,functions --export-on-exit=emulator-data
 ```
 
-Não exige login Firebase nem Blaze para executar o app nesse modo. `demo-cuidarbem` é identificador de ambiente local suportado pelo SDK, não credencial de produção. Primeira execução baixa os emuladores necessários. Não abra as portas na internet. Não inicie uma segunda instância sobre os servidores existentes.
+Na primeira execução, o Firebase pode baixar seus componentes locais. Espere a mensagem indicando que os emuladores estão prontos e confira se não houve erro de inicialização. Aqui “emuladores” significa serviços Firebase, não o celular virtual.
 
-Ao terminar, encerre com Ctrl+C e aguarde exportação. Para retomar **quando a exportação já existir**:
+**Deixe esse terminal aberto.** Não precisa fazer login Firebase, informar cartão ou fornecer credencial administrativa. `demo-cuidarbem` é um ambiente local oficial do SDK. Não exponha suas portas na internet.
+
+Se já existe uma exportação de uma sessão anterior, use **em vez do comando anterior**:
 
 ```powershell
 firebase emulators:start --project demo-cuidarbem --only auth,firestore,functions --import=emulator-data --export-on-exit=emulator-data
 ```
 
-`emulator-data` é privado/ignorado. Não distribua dumps de contas. Servidores sem exportação são efêmeros. Não interrompa um ambiente existente antes de conferir seus dados e backup.
+Não inicie outra instância sobre um ambiente já ativo. Não confunda iniciar um banco novo com recuperar cadastros antigos.
 
-## 3. Manter automação — terminal B
+### Terminal B — processamento periódico
+
+Abra outra janela PowerShell na mesma raiz, como no passo 3. Execute:
 
 ```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass
+. .\scripts\Enter-DevEnvironment.ps1
 .\scripts\Watch-LocalCare.ps1
 ```
 
-Deixe aberto: executa reconciliação periódica para materializar doses, processar prazos/alertas e recuperar pendências. É a alternativa local ao Scheduler. A entrega de Tasks no ambiente local tem limitações temporais; FCM real não é demonstrado por esses processos. Consulte [limitações](RELATORIO_ENTREGA.md).
+**Deixe também esse terminal aberto.** Ele renova ocorrências e processa prazos/alertas por reconciliação local. Não equivale a Scheduler ou FCM em nuvem. Limitações em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md).
 
-## 4A. Celular Android por USB — terminal C
+## 5. Instalar o APK — terminal C
 
-1. Ative Opções do desenvolvedor e Depuração USB no celular. Conecte cabo de dados, desbloqueie e aceite a autorização RSA no aparelho.
-2. Liste os dispositivos:
+O emulador precisa estar na tela inicial e os terminais A/B devem continuar abertos. Abra uma terceira janela PowerShell na raiz.
 
-```powershell
-flutter devices
-adb devices
-```
-
-3. Copie o identificador do celular; nos comandos abaixo substitua `ID` pelo valor listado, sem sinais `< >`:
+Primeiro execute:
 
 ```powershell
-.\scripts\Connect-LocalAndroid.ps1 -DeviceId ID
-.\scripts\Run-LocalAndroid.ps1 -DeviceId ID
-```
-
-Para avaliar o APK release em vez de compilar em modo debug, use o passo 5. Depois de instalar, abra CuidarBem pelo ícone. A interface funciona sem uma sessão `flutter run`, mas o backend exige os terminais A/B e o encaminhamento USB. Ao reconectar cabo, reiniciar aparelho/ADB ou computador, repita Connect. Não desinstale para resolver erros sem considerar perda de dados pendentes.
-
-## 4B. Abrir o APK pronto no emulador — Windows x64
-
-O APK contém código Flutter x86_64 e deve ser compatível com esse ambiente, mas a execução em AVD ainda não foi validada. O emulador substitui o celular; os servidores Firebase continuam rodando no computador. Com o APK pronto, não é necessário executar `flutter build` ou `flutter run`.
-
-### Preparar o computador
-
-Conclua o passo 1 deste guia e mantenha os terminais A e B dos passos 2 e 3 abertos. Tenha o arquivo `app-release.apk` fornecido pela equipe ou gerado pelo passo 5. O clone do repositório não contém esse binário.
-
-### Criar e iniciar o celular virtual
-
-1. Instale o [Android Studio oficial](https://developer.android.com/studio). Reserve espaço adicional para o programa e a imagem Android. Isso não faz parte do instalador do projeto.
-2. Na tela inicial do Studio, escolha **More Actions → Virtual Device Manager**. Se um projeto estiver aberto, procure **View → Tool Windows → Device Manager**. Não precisa importar o projeto Flutter.
-3. Clique em **Create Virtual Device** ou no botão **+**, selecione um telefone, por exemplo Pixel, e avance em **Next**.
-4. Selecione uma imagem **Android API 33 ou superior**, com arquitetura **x86_64**, preferencialmente **Google APIs**. Faça o download se solicitado, leia os termos e conclua em **Finish**. Não escolha imagem x86 de 32 bits.
-5. Clique no botão de iniciar, normalmente um triângulo, ao lado do dispositivo. Espere até aparecer a tela inicial do Android, não apenas a animação de inicialização.
-
-A criação de AVD e os nomes dos menus dependem da versão do Studio: [guia oficial](https://developer.android.com/studio/run/managing-avds). Se aparecer erro de aceleração/virtualização, siga o diagnóstico do Studio; configurações de Windows/BIOS precisam ser feitas pelo proprietário da máquina.
-
-### Instalar e abrir o APK
-
-No terminal C, entre na raiz do projeto. Ative o ambiente e liste os dispositivos:
-
-```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass
+$studioSdk = "$env:LOCALAPPDATA\Android\Sdk"
 . .\scripts\Enter-DevEnvironment.ps1
+```
+
+Se o caminho anotado no SDK Manager for diferente do padrão, ajuste `$studioSdk` antes de prosseguir, por exemplo `$studioSdk = "D:\Android\Sdk"`. A variável é capturada antes da ativação porque o projeto isola preferências locais. Agora disponibilize o ADB somente neste terminal:
+
+```powershell
+$env:PATH = (Join-Path $studioSdk "platform-tools") + ";" + $env:PATH
 adb devices
 ```
 
-Procure uma linha como `emulator-5554 device`. Se houver mais de um Android conectado, use o ID do emulador. Nos comandos seguintes, altere o valor da primeira linha para o ID listado e o caminho da segunda para o arquivo APK existente:
+Procure uma linha como `emulator-5554 device`. O ID pode ser diferente. Se nenhum dispositivo aparecer, confirme que o emulador terminou de iniciar e se o caminho do SDK está correto.
+
+### Alternativa: celular por USB
+
+Habilite Opções do desenvolvedor e Depuração USB no Android, conecte cabo de dados e aceite a autorização RSA no aparelho desbloqueado. O `adb devices` deve mostrar seu ID seguido de `device`. Drivers do fabricante podem ser necessários. Use esse ID em vez do ID do emulador. Não conceda permissões por comandos.
+
+### Conferir arquivo, conexão e instalação
+
+No terminal C, substitua o valor da primeira linha pelo ID realmente listado:
 
 ```powershell
 $androidId = "emulator-5554"
-$apkPath = "C:\Downloads\app-release.apk"
+$apkPath = Join-Path (Get-Location) "CuidarBem-0.1.0.apk"
 Test-Path -LiteralPath $apkPath
+Get-FileHash -LiteralPath $apkPath -Algorithm SHA256
 ```
 
-O resultado deve ser `True`. Se for `False`, corrija o caminho antes de continuar. Para usar o APK compilado neste repositório, o caminho é `.\build\app\outputs\flutter-apk\app-release.apk`.
+`Test-Path` deve retornar **True**. Se retornar False, confira se o APK foi salvo na raiz e se não foi renomeado pelo navegador. O hash deve coincidir com o do arquivo `SHA256SUMS.txt` da mesma Release; letras maiúsculas/minúsculas não mudam o valor. Não instale se o download não corresponder.
 
-Se recebeu o APK pronto, confira seu hash com o relatório da versão. Um APK recompilado em outra máquina pode ter hash e certificado diferentes; nesse caso, registre o hash do novo build. Em seguida, conecte o emulador ao backend:
+Conecte o Android aos serviços do computador:
 
 ```powershell
-Get-FileHash -LiteralPath $apkPath -Algorithm SHA256
 .\scripts\Connect-LocalAndroid.ps1 -DeviceId $androidId
 adb -s $androidId reverse --list
 ```
 
-Devem aparecer encaminhamentos para **9099, 8080 e 5001**. Se Connect informar que os servidores estão indisponíveis, confira o terminal A, o projeto `demo-cuidarbem` e os erros de inicialização. Não prossiga presumindo que instalar o APK iniciará o backend.
+Devem aparecer encaminhamentos **9099, 8080 e 5001**. Se Connect informar indisponibilidade, confira o terminal A e resolva os erros antes de continuar. O APK usa loopback via `adb reverse`; não é necessário editar o código para `10.0.2.2`.
 
 Instale e abra:
 
@@ -120,56 +156,50 @@ adb -s $androidId install -r $apkPath
 adb -s $androidId shell am start -n local.cuidarbem.cuidarbem/.AlarmGateActivity
 ```
 
-A instalação deve retornar **Success**. Também é possível abrir pelo ícone **CuidarBem** na lista de aplicativos do Android virtual. Se houver incompatibilidade de assinatura, preserve os dados e consulte o passo 5; não desinstale automaticamente.
+A instalação deve retornar **Success**. Também pode abrir pelo ícone **CuidarBem** na lista de aplicativos do Android virtual. Não precisa executar `flutter run`. Se houver assinatura incompatível, preserve os dados antes de qualquer reinstalação; não desinstale automaticamente.
 
-Mantenha em execução o emulador e os terminais A/B. O terminal C pode permanecer aberto para reconectar quando necessário; não precisa manter `flutter run`. Depois de reiniciar emulador, ADB ou computador, liste os dispositivos novamente e repita Connect com o ID atual. O aplicativo usa loopback via `adb reverse`; não altere o código para `10.0.2.2`.
+## 6. Primeiro acesso
 
-### Primeiro acesso e diagnóstico
+Não há conta universal. Crie contas fictícias pelo aplicativo. O terminal A mostra o link local de verificação do e-mail: abra esse link no navegador do computador, conclua a verificação e volte ao app em **Já verifiquei meu e-mail**. Não há envio real de e-mail nesse ambiente.
 
-Siga o passo 6 para criar e verificar contas. No ambiente local, o link de verificação aparece no terminal A e deve ser aberto no navegador do computador. Se a tela abrir mas login/salvamento falharem, confira backend e encaminhamentos. Se o AVD não aparecer em `adb devices`, confirme que terminou de iniciar e confira conflitos entre os ADBs do SDK local e do Studio; ambos usam um servidor na porta 5037. Referência: [ADB](https://developer.android.com/tools/adb).
+Escolha os perfis e gere um convite no Idoso para resgate pelo Cuidador. Em um aparelho, sincronize antes de sair e alternar contas. Isso não comprova uso simultâneo em dois dispositivos. Notificações, precisão, câmera e telefonia são permissões manuais. Voz pt-BR requer dados de texto para fala instalados no Android. Não acione SOS com números fictícios; para conferir o áudio use **Ouvir sinal local — sem ligação**.
 
-A documentação de [criação de AVDs](https://developer.android.com/studio/run/managing-avds) orienta a configuração externa. **Esta execução no emulador não foi ensaiada na etapa 9**: não se instalou AVD nesta máquina. Emulador não valida telefonia real, Doze/fabricante, audibilidade física ou atendimento SOS.
+## 7. Fechar e abrir novamente
 
-## 5. Gerar e instalar APK de entrega
-
-```powershell
-.\scripts\Build-Delivery.ps1
-```
-
-Saída: `build/app/outputs/flutter-apk/app-release.apk`. Código Flutter disponível para ARM64 (celular usado) e x86_64 (emulador Windows x64), sem suporte a ARM32. Usa certificado de desenvolvimento (debug), sem chave de loja. Builds feitos em outras máquinas podem ter certificados diferentes: atualização sobre outra assinatura pode ser recusada. Preserve e sincronize dados pendentes antes de qualquer reinstalação.
-
-Para gerar e instalar num Android já autorizado/iniciado:
-
-```powershell
-.\scripts\Build-Delivery.ps1 -DeviceId ID
-```
-
-Se recebeu o APK pronto, confira o SHA-256 informado no relatório e instale sem recompilar:
-
-```powershell
-Get-FileHash .\app-release.apk -Algorithm SHA256
-.\scripts\Connect-LocalAndroid.ps1 -DeviceId ID
-adb -s ID install -r .\app-release.apk
-```
-
-No celular também pode abrir o APK e autorizar manualmente a instalação por aquela origem. Isso não conecta o backend sozinho; prepare o computador/ADB. APK não é armazenado no Git por padrão e deve ser fornecido separadamente. Não há release GitHub publicado automaticamente.
-
-## 6. Primeiro acesso e demonstração
-
-Não há login universal. Crie contas fictícias pelo aplicativo. O terminal A mostra o link local de verificação do e-mail; abra no navegador do computador e volte ao app em **Já verifiquei meu e-mail**. Não há e-mail real enviado. Escolha perfil uma vez, gere convite no Idoso e resgate pelo Cuidador. No mesmo aparelho, sincronize antes de sair e alterne contas; isso não comprova dois celulares simultâneos.
-
-Permissões de notificações, precisão, câmera e telefonia são decididas manualmente pelo usuário. Voz pt-BR depende de dados TTS instalados no Android. Não acione ligação SOS com números fictícios.
+- Durante o uso, mantenha o Android e os terminais A/B ativos. O terminal C não precisa executar um processo Flutter.
+- Para encerrar, pare primeiro a reconciliação no terminal B com **Ctrl+C**. Depois encerre o terminal A com **Ctrl+C** e espere a exportação concluir antes de fechar a janela. Preserve a pasta privada `emulator-data`.
+- Na próxima sessão, use o comando com `--import=emulator-data` se a exportação existir. Abra novamente A/B, inicie o Android, confira o ID e repita Connect no terminal C.
+- Desconectar USB ou reiniciar ADB/emulador pode retirar os encaminhamentos. O APK permanece instalado; basta restaurar a conexão quando necessário.
 
 ## Problemas comuns
 
-| Sintoma | Verificação |
+| Sintoma | O que conferir |
 | --- | --- |
-| `flutter` não encontrado | Ative Enter-DevEnvironment na raiz; confira instalação local |
-| `unauthorized` | Desbloqueie e aceite RSA no dispositivo; não conceda por shell |
-| Falha ao entrar/salvar | Terminal A ativo, projeto demo correto, porta livre, Connect executado para o ID certo |
-| Dados sumiram após reiniciar | Confira importação/exportação; não sobrescreva backups existentes |
-| Alertas não mudam | Terminal B ativo; confira horário/fuso e sincronização; não encurte políticas para fingir teste real |
-| Nenhum aparelho listado | Confira cabo/driver ou inicialização do AVD externo |
-| Assinatura incompatível | Preserve dados; use APK do mesmo autor/certificado para atualizar |
+| Script não encontrado | Terminal na raiz que contém `scripts` e `firebase.json`, com ZIP extraído |
+| Comando não encontrado | Ativação do ambiente; para ADB, Platform-Tools e caminho do SDK |
+| `offline` ou nenhum emulador listado | Espere inicialização, confira SDK/ADB e se o dispositivo está ativo |
+| `unauthorized` no celular | Desbloqueie e aceite a autorização RSA manualmente |
+| Falha de login/salvamento | Terminal A pronto, projeto demo correto e três encaminhamentos ativos |
+| Alertas não atualizam | Terminal B ativo, horário/fuso e sincronização |
+| Dados antigos ausentes | Confira importação/exportação; iniciar vazio não recupera contas anteriores |
+| `INSTALL_FAILED_NO_MATCHING_ABIS` | Imagem de arquitetura incompatível; use x86_64 em Windows x64 ou aparelho ARM64 |
+| Assinatura incompatível | Atualize com arquivo do mesmo certificado; preserve pendências antes de reinstalar |
 
-Este roteiro está documentado; instalação limpa em outro computador e AVD externo continuam provas separadas, não presumidas pela execução no ambiente já preparado.
+Referências oficiais: [Device Manager](https://developer.android.com/studio/run/managing-avds), [ADB](https://developer.android.com/tools/adb), [Firebase local](https://firebase.google.com/docs/emulator-suite/install_and_configure).
+
+## Desenvolvimento: compilar em vez de usar o APK fornecido
+
+Esta seção é opcional. Exige Git e o ambiente completo; planeje dezenas de GB para SDKs/caches, além do espaço do emulador. Na raiz, em sessão PowerShell temporária:
+
+```powershell
+.\scripts\Install-LocalToolchain.ps1 -Component All
+. .\scripts\Enter-DevEnvironment.ps1
+.\scripts\Initialize-AndroidSdk.ps1 -AcceptLicenses
+.\scripts\Restore-Stage2.ps1
+flutter doctor -v
+.\scripts\Build-Delivery.ps1
+```
+
+Leia [os termos Android](https://developer.android.com/studio/terms) antes de aceitar licenças. A saída é `build/app/outputs/flutter-apk/app-release.apk`, com código Flutter ARM64/x86_64, sem suporte ARM32. Certificado de desenvolvimento (debug), sem chave de loja. Um APK recompilado em outra máquina pode ter hash/certificado diferentes: registre o hash do novo build em vez de compará-lo ao binário distribuído.
+
+Para execução em debug com ferramentas completas e backend ativo: `scripts/Run-LocalAndroid.ps1 -DeviceId ID`. Testes em [TESTES_ENTREGA.md](TESTES_ENTREGA.md). A distribuição pela Release não altera as limitações de backend, iOS, push real ou validação em AVD.

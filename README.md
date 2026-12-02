@@ -6,6 +6,8 @@ Aplicativo Android para organizar rotinas de medicamentos e facilitar o acompanh
 
 ## Comece aqui
 
+**[Baixar o APK pronto — v0.1.0](https://github.com/PedroSB04/Projeto-CuidarBem/releases/tag/v0.1.0)**. Não precisa compilar o app. O [guia de instalação](docs/INSTALACAO.md) explica como baixar os arquivos, preparar o backend e instalar no celular ou emulador, sem Flutter no caminho do APK pronto.
+
 | Objetivo | Documento |
 | --- | --- |
 | Instalar ferramentas, executar por USB ou emulador, gerar APK | [Instalação passo a passo](docs/INSTALACAO.md) |
@@ -44,7 +46,7 @@ flowchart LR
     Tela --> Android[Alarmes / TTS / SOS Android]
 ```
 
-## Execução rápida — ambiente já preparado
+## Desenvolvimento — execução em debug com ambiente completo
 
 Na raiz, abra uma sessão temporária PowerShell, ative as ferramentas e restaure dependências:
 
@@ -77,6 +79,10 @@ flutter devices
 O backend local não exige credenciais administrativas nem plano pago. Não há conta padrão: cadastre usuários fictícios. A verificação de e-mail é aberta pelo link exibido no terminal Firebase; não há envio real de e-mail. O guia completo explica instalação do SDK, emulador externo, persistência dos dados e problemas comuns.
 
 ## APK de entrega
+
+Disponível na [Release v0.1.0](https://github.com/PedroSB04/Projeto-CuidarBem/releases/tag/v0.1.0), com [APK](https://github.com/PedroSB04/Projeto-CuidarBem/releases/download/v0.1.0/CuidarBem-0.1.0.apk) e [checksum SHA-256](https://github.com/PedroSB04/Projeto-CuidarBem/releases/download/v0.1.0/SHA256SUMS.txt). O download é separado do clone/ZIP de código-fonte. O backend continua local e deve estar ativo durante o uso conectado.
+
+Para recompilar, opcionalmente:
 
 ```powershell
 .\scripts\Build-Delivery.ps1

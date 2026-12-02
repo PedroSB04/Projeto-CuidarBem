@@ -2,6 +2,7 @@
 
 ## Escopo e precedência
 - `prompt.md` é a especificação original: preservar seu conteúdo byte a byte.
+- Em 02/12/2026 o usuário autorizou publicar o APK existente com checksum em uma Release do GitHub e atualizar/enviar os guias necessários. Não inclui deploy Firebase, faturamento ou lojas. Identificar revisão de código, conferir artefatos e registrar limites; não declarar AVD ou instalação limpa testados sem execução.
 - Limpeza final autorizada em 02/12/2026: não recriar planos, guias ou relatórios por etapa nem roteiro de apresentação. README é o índice; manter nove documentos consolidados em docs, com linguagem profissional e limitações explícitas. Histórico permanece no Git.
 - As decisões aprovadas na conversa e registradas em `docs/DECISOES_TECNICAS.md` prevalecem sobre divergências do prompt.
 - Executar as etapas em ordem. Etapa 9 autorizada em 01/12/2026 após sucesso da etapa 8: estabilização, APK de desenvolvimento, instalação USB/emulador externo e documentação. Usuário escolheu manter o plano original/backend local após avaliar Spark; não implementar alternativas A/B. Faturamento e publicação continuam sem autorização.
