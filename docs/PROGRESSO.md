@@ -1,23 +1,20 @@
-# Estado da entrega — 02/12/2026
+# Estado da versão — 02/12/2026
 
 ## Validado
 
-- Código funcional até SOS/acessibilidade, interface com mensagens comuns e documentação consolidada. Sem mudança de arquitetura, faturamento ou deploy.
-- Análise domínio/Flutter sem apontamentos; 26 testes de domínio, 91 Flutter, 13 Node e 41 cenários locais backend/regras/HTTP/Tasks aprovados em 01/12. Não repetidos na limpeza exclusivamente documental de 02/12.
-- APK release compilado, assinatura inspecionada e instalado no Samsung API 33 com dados preservados. Hash do pacote instalado coincide com o artefato. Metadados em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md).
-- Removidos diagnóstico antigo e scripts exclusivos. Limpeza adicional autorizada em 02/12: 33 documentos redundantes e dois JSONs do diagnóstico inicial removidos, dez documentos finais mantidos; decisões e este estado resumidos. Histórico recuperável pelo Git até c679b0c. Código/APK/testes preservados; não foram executados novamente por uma revisão exclusivamente documental. Conferidos links, diff e hash original do prompt.
+- Código funcional até SOS/acessibilidade e interface com mensagens comuns. Análise domínio/Flutter sem apontamentos; 26 testes domínio, 91 Flutter, 13 Node e 41 cenários locais backend/regras/HTTP/Tasks aprovados em 01/12. Não repetidos na revisão documental.
+- APK release compilado, assinatura/hash inspecionados e instalação no Samsung API 33 registrada, preservando dados. Código executável inalterado desde c679b0c; metadados em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md).
+- [Release v0.1.0](https://github.com/PedroSB04/Projeto-CuidarBem/releases/tag/v0.1.0) publicada sob autorização, com APK e SHA256SUMS.txt. Tag fixa em 06569025b2b628688ed967609a618f7bd4d1f74d. Digests dos assets, download público do APK e ZIP com arquivos essenciais conferidos.
+- **Ensaio manual assistido em 02/12:** usuário extraiu o ZIP em nova pasta no disco D do mesmo computador. Capturas mostraram Node 22.23.5, JDK 21.0.13.1, Firebase CLI 15.37.0, instalação npm concluída, serviços nas portas 9099/8080/5001 e emulador identificado como emulator-5554. Houve falha inicial de carga da função; após nova tentativa, terminal B mostrou dois ciclos concluídos. Usuário confirmou que conseguiu testar o aplicativo e que “funcionou tudo”. Registro é relato de execução básica, sem inventário de fluxos ou observação detalhada de cada CT.
+- Guia de instalação reescrito a partir dessas dúvidas: pasta interna/extração, APK separado, uma preparação por cópia, comandos individuais e resultados esperados, terminais A/B/C, caminho SDK antes da ativação, timeout inicial da reconciliação, checksum, instalação, abertura e retomada. Nove documentos consolidados; histórico removido continua recuperável pelo Git.
 
 ## Pendências reais
 
-- Backend local estava desligado na retomada; usuário consultado sobre iniciar seu ambiente habitual ou um novo fictício. Roteiro conectado/revisão visual manual do release não executados; não reiniciar ambiente vazio presumindo recuperação dos cadastros.
-- Instalação limpa externa, AVD externo, telefonia real, iOS/VoiceOver e nuvem/push real não validados. TalkBack e provas nativas anteriores têm os limites registrados no relatório.
-- [Release v0.1.0](https://github.com/PedroSB04/Projeto-CuidarBem/releases/tag/v0.1.0) publicada em 02/12 após autorização, como pré-lançamento, com APK e SHA256SUMS.txt. Tag aponta para 06569025b2b628688ed967609a618f7bd4d1f74d; código executável inalterado desde c679b0c. Tamanho/digest dos dois assets conferidos pela API antes de publicar. Download público do APK repetido e hash conferido; ZIP da tag baixado e arquivos essenciais presentes. Guia reorganizado para backend com Node/JDK/Firebase CLI e Android Studio/ADB, sem Flutter obrigatório no caminho do APK pronto. Não existe validação assistencial ou impacto medido comprovado.
-- Código executável registrado em c679b0c; documentação e Release enviadas ao GitHub sob autorização. A tag v0.1.0 permanece fixada em 06569025b2b628688ed967609a618f7bd4d1f74d; registros posteriores de verificação podem existir na branch main sem alterar o APK publicado.
+- Instalação em outro computador limpo e matriz detalhada de fluxos/dispositivos ainda não validadas. O ensaio em nova pasta no mesmo computador não substitui essa prova.
+- Telefonia real, atendimento, condições completas de alarmes/bateria/reinício, iOS/VoiceOver e nuvem/push real continuam pendentes. TalkBack e integrações nativas têm os limites registrados no relatório.
+- Exportação/importação completa e recuperação após falhas precisam de ensaio próprio. Não reiniciar banco vazio presumindo recuperação de cadastros.
+- Nenhum faturamento, deploy Firebase ou publicação em lojas. Nenhuma validação assistencial ou impacto comunitário medido comprovado.
 
-Revisão documental: removido o roteiro de apresentação; implantação e rastreabilidade renomeadas sem sufixo de contexto. Nove documentos mantidos. Instruções do emulador ampliadas com criação do AVD, identificação, conexão, instalação, abertura e diagnóstico. Código e APK preservados; execução no emulador continua não validada.
+Próximo passo: registrar fluxos e condições efetivamente exercitados, ampliar testes restantes e reproduzir o [guia](INSTALACAO.md) em outra máquina. A branch main mantém a documentação atualizada; a tag e o APK v0.1.0 permanecem inalterados.
 
-Verificações desta revisão: 29 links locais válidos, diff sem erros, prompt original intacto e hash do APK inalterado. Varredura textual do inventário de 238 arquivos versionáveis sem achados dos padrões/valores conhecidos pesquisados. Testes de produto não repetidos por ausência de alterações executáveis.
-
-Verificações da distribuição: 11 blocos PowerShell do guia analisados sem erros de sintaxe; 32 links locais válidos; publicação e downloads públicos verificados, incluindo o conteúdo UTF-8 do checksum. Nenhum AVD foi instalado/iniciado nesta máquina. O preparo de backend sem Flutter foi documentado a partir dos instaladores existentes, sem alegar execução completa em máquina limpa. Nenhuma suíte de produto foi repetida nessa revisão documental/de distribuição.
-
-Próxima verificação: retomar backend conscientemente e conferir os fluxos de acesso, vínculos, tratamentos, doses, estoque e agenda. Procedimento: [INSTALACAO.md](INSTALACAO.md).
+Verificação desta revisão: 20 blocos PowerShell do guia analisados sem erros, 33 links locais com destinos presentes, diff sem erros, prompt preservado e APK com hash original inalterado. Apenas documentação modificada, sem repetir testes automatizados de produto. Ensaio em emulador registrado por relato/capturas do usuário, não como execução automatizada pelo agente. As notas da Release passam a apontar para o guia atual da branch main; o ZIP da tag conserva a documentação da publicação.

@@ -6,7 +6,7 @@ Execução iniciada em 01/12/2026; fechamento técnico em 02/12/2026. Esta revis
 
 - Interface com mensagens comuns de carregamento, falha e sincronização. Retiradas orientações sobre scripts, servidor local e etapas futuras das telas. Avisos de operações pendentes, conexão, autorização, permissões e contato desatualizado permanecem, em linguagem de tarefa. A limpeza visual não apresenta operação local como sincronizada.
 - Build release de desenvolvimento com ARM64 e x86_64, sem modo de depuração, assinatura local de desenvolvimento. Exceção de HTTP limitada a 127.0.0.1 para backend local via ADB; não libera tráfego claro geral. Sem credencial administrativa ou chave de publicação.
-- Script de conexão aceita aparelho USB e AVD externo já iniciado; nenhum AVD criado/instalado nesta máquina. Novo `Build-Delivery.ps1` compila, informa hash e opcionalmente instala; `Test-Delivery.ps1` centraliza validação de domínio/aplicativo/backend.
+- Script de conexão aceita aparelho USB e AVD externo já iniciado. O agente não instalou AVD; houve ensaio manual posterior pelo usuário, descrito abaixo. `Build-Delivery.ps1` compila, informa hash e opcionalmente instala; `Test-Delivery.ps1` centraliza validação de domínio/aplicativo/backend.
 - README reestruturado como índice, guias de instalação/testes, arquitetura/modelo conceitual, roteiro de demonstração e plano de implantação. Limpeza final de 02/12 removeu 33 documentos redundantes, incluindo planos/guias/relatórios por etapa, mantendo dez documentos consolidados. Decisões e pendências foram resumidas; limitações ficaram neste relatório e instruções úteis foram incorporadas aos guias finais. Histórico recuperável pelo Git até c679b0c.
 - Removidos `probes/` e seis scripts exclusivos do diagnóstico inicial; código recuperável no histórico até e5e9ae7. Mantidos domínio, fontes atuais Android/iOS, testes, fixtures seguras e evidências de etapas. Configuração IDE/análise não aponta mais para o diagnóstico removido.
 
@@ -21,7 +21,8 @@ Execução iniciada em 01/12/2026; fechamento técnico em 02/12/2026. Esta revis
 | APK release | **Aprovados build, assinatura v2, inspeção e instalação com `adb install -r`**; hash do pacote instalado coincide com o artefato, abertura da atividade concluída |
 | TalkBack | Roteiro manual confirmado pelo usuário na etapa 8; não repetido ainda no release |
 | Provas nativas SOS/agenda | Resultados anteriores preservados nos relatórios, não reclassificados como repetidos nesta etapa |
-| Instalação limpa em outro computador / AVD externo | **Não executadas**; instruções fornecidas para reprodução |
+| AVD externo / nova cópia no mesmo computador | **Sucesso relatado pelo usuário em 02/12** após acompanhamento do preparo; escopo básico, sem lista detalhada de fluxos/CTs |
+| Instalação limpa em outro computador | **Não executada** |
 | Telefonia real, iOS/VoiceOver, nuvem/FCM real | **Não executados** |
 
 Primeira execução após trocar mensagens: análise passou e 89 testes Flutter passaram, um falhou por procurar o texto antigo “Sem resposta do servidor”. Corrigida a expectativa para o novo texto, preservadas as verificações de formulário e envio único. A suíte completa seguinte passou com 90 testes e executou domínio/backend. Na revisão final foi acrescentado o caso de erro interno sem código técnico visível; uma vírgula indevida na mensagem de perfil foi detectada pela análise e corrigida. A última análise passou e os 91 testes Flutter passaram. Nenhuma regra de segurança foi relaxada.
@@ -42,7 +43,7 @@ Distribuição: [Release v0.1.0](https://github.com/PedroSB04/Projeto-CuidarBem/
 - SDK mínimo 24, alvo 36 e compilação 37, conforme inspeção do pacote. Esses números não homologam todas as versões/dispositivos Android.
 - Configuração de rede compilada inspecionada: tráfego claro bloqueado na base e permitido somente para `127.0.0.1`, sem subdomínios. Não foi desligada validação de certificados.
 
-A primeira tentativa de instalação pelo wrapper parou no preflight porque os servidores locais estavam desligados. **O build já havia passado**. Instalado depois diretamente por ADB, sem reiniciar servidor vazio nem apagar cadastros. Encaminhamentos não estavam ativos na retomada de 02/12. Fluxos conectados e revisão visual manual do release aguardam retomada consciente do backend e execução do roteiro; não foram promovidos a aprovação por instalar/abrir o APK. Instalação limpa e AVD externo continuam não executados.
+A primeira tentativa de instalação pelo wrapper parou no preflight porque os servidores locais estavam desligados. **O build já havia passado**. Instalado depois diretamente por ADB, sem reiniciar servidor vazio nem apagar cadastros. Esse registro de instalação no Samsung não comprovava fluxos conectados. Posteriormente, em 02/12, o usuário preparou uma nova cópia no disco D, iniciou os serviços locais e a reconciliação, identificou o emulador e informou que conseguiu testar o APK e que “funcionou tudo”. É evidência manual de execução básica; não aprova cada fluxo, permissões, áudio, alarmes ou SOS individualmente. Instalação em outro computador limpo continua não executada.
 
 ## Limitações atuais
 
@@ -52,12 +53,12 @@ A primeira tentativa de instalação pelo wrapper parou no preflight porque os s
 4. **Android:** notificações, precisão, tela bloqueada, bateria, Doze, reinício/parada forçada e áudio dependem de permissões/SO/fabricante e não foram homologados em todas as combinações. Voz offline pt-BR precisa ser instalada no dispositivo.
 5. **SOS:** linha não tem titularidade/disponibilidade verificada. Intent de chamada não comprova conexão/atendimento. Contato offline pode estar desatualizado, inclusive após revogação remota. Sinal aceito pelo mecanismo de áudio não comprova audibilidade percebida. Demonstração segura pelo botão de sinal sem ligação.
 6. **iOS:** estrutura arquitetural preservada, sem compilação/assinatura/VoiceOver ou ponte SOS homologados. Exige Mac/Xcode e provas próprias; evolução futura.
-7. **Distribuição:** o APK release usa certificado de desenvolvimento (debug), não uma chave de publicação. AVD externo, ARM32, instalação limpa em outra máquina e migração entre certificados não estão validados. APK distribuído separadamente, fora do Git.
+7. **Distribuição:** o APK release usa certificado de desenvolvimento (debug), não uma chave de publicação. Execução básica em AVD foi relatada pelo usuário; ARM32, instalação limpa em outra máquina, matriz de AVDs e migração entre certificados não estão validados. APK distribuído separadamente, fora do Git.
 8. **Validação comunitária:** não há entrevistas, aprovação assistencial ou impacto medido inventados. Aplicativo de desenvolvimento não homologado para saúde; usar dados fictícios.
 
 ## Próximos passos priorizados
 
-Prioridade imediata: reproduzir a instalação em outra máquina/AVD, conferir os fluxos conectados do APK release e validar exportação/recuperação de dados. Falhas observadas devem ser corrigidas e testadas, mantendo o registro das condições executadas.
+Prioridade imediata: reproduzir a instalação em outra máquina, detalhar os fluxos exercitados no APK release e validar exportação/recuperação de dados. Falhas observadas devem ser corrigidas e testadas, mantendo o registro das condições executadas.
 
 Depois da entrega: ampliar matriz física Android e acessibilidade com usuários mediante consentimento, avaliar infraestrutura permanente/segurança/retentiva, obter decisão de custos e configuração antes de deploy, validar FCM/Tasks/Scheduler reais e comunicação entre aparelhos, e desenvolver/homologar iOS em ambiente apropriado.
 

@@ -45,6 +45,6 @@ Arquivos `integration_test/` e `test_driver/` foram preservados. Exemplo SOS seg
 .\scripts\Build-Delivery.ps1 -DeviceId ID
 ```
 
-O segundo restaura o aplicativo após a fixture instrumentada. Não realizar chamadas automatizadas nem conceder permissões via shell. Provas anteriores de notificações/agenda precisam das permissões concedidas manualmente. Não executar em aparelho com dados reais. TalkBack etapa 8 foi confirmado pelo usuário; repetição no APK de entrega, instalação limpa, modo avião físico, Doze/reinício e AVD são resultados separados até nova evidência.
+O segundo restaura o aplicativo após a fixture instrumentada. Não realizar chamadas automatizadas nem conceder permissões via shell. Provas anteriores de notificações/agenda precisam das permissões concedidas manualmente. Não executar em aparelho com dados reais. TalkBack etapa 8 foi confirmado pelo usuário. Em 02/12, houve relato de sucesso no preparo de nova cópia no mesmo computador e teste básico em emulador; isso não comprova repetição do TalkBack no release, instalação em outro computador limpo, modo avião físico, Doze/reinício ou todos os cenários de AVD.
 
 O matcher de contraste raster ficou bloqueado na etapa 8 e não foi aprovado; cálculo numérico nas cores do botão SOS passou. Guidelines de toque/rótulos e fonte ampliada não substituem auditoria visual completa.
