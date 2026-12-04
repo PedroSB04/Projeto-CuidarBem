@@ -100,7 +100,7 @@ Artefato: `build/app/outputs/flutter-apk/app-release.apk`, ARM64 + x86_64, modo 
 
 Inclui domínio, análise Flutter, testes unitários/widgets, sintaxe Node, unitários e Firebase isolado para regras/Functions/HTTP/Tasks. Testes HTTP completos exigem configuração de cliente local ignorada; detalhes em [Testes](docs/TESTES_ENTREGA.md). Não concedem permissões nem realizam ligações. Suítes nativas Android são separadas.
 
-Etapa 9: **91 testes Flutter, 26 testes de domínio, 13 unitários Node e 41 cenários locais de backend aprovados**, com análise estática sem apontamentos. Etapa 8 registrou três provas nativas SOS sem chamadas e TalkBack manual confirmado pelo usuário. Esses números não aprovam integralmente todos os CTs: [resultados da etapa 9](docs/RELATORIO_ENTREGA.md) distinguem o que foi repetido, falhou, foi corrigido ou permanece pendente.
+**91 testes Flutter, 26 testes de domínio, 13 unitários Node e 41 cenários locais de backend aprovados**, com análise estática sem apontamentos. Há registro de três provas nativas SOS sem chamadas e sucesso relatado em roteiro manual com TalkBack. Esses números não aprovam integralmente todos os CTs: o [relatório de testes e limitações](docs/RELATORIO_ENTREGA.md) distingue o que foi executado e o que permanece pendente.
 
 ## Organização do código
 
@@ -121,7 +121,7 @@ scripts/             # Instalação local, build, execução e testes
 docs/                # Documentação de instalação, arquitetura e manutenção
 ```
 
-`prompt.md` é a especificação original preservada. Decisões vigentes estão em [DECISOES_TECNICAS.md](docs/DECISOES_TECNICAS.md), regras detalhadas em [CONTRATO_FUNCIONAL.md](docs/CONTRATO_FUNCIONAL.md) e pendências em [PROGRESSO.md](docs/PROGRESSO.md). Os planos, guias e relatórios por etapa foram removidos da entrega; permanecem recuperáveis pelo Git até `c679b0c`. O índice de leitura é a tabela “Comece aqui” deste README.
+`prompt.md` é a especificação original preservada. Decisões vigentes estão em [DECISOES_TECNICAS.md](docs/DECISOES_TECNICAS.md), regras detalhadas em [CONTRATO_FUNCIONAL.md](docs/CONTRATO_FUNCIONAL.md) e pendências em [PROGRESSO.md](docs/PROGRESSO.md). O índice de leitura é a tabela “Comece aqui” deste README.
 
 ## Segurança e limites
 

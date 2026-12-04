@@ -1,75 +1,70 @@
-# Relatório de estabilização e entrega — etapa 9
+# Relatório de estabilização e entrega
 
-Execução iniciada em 01/12/2026; fechamento técnico em 02/12/2026. Esta revisão abrange estabilização, APK release, organização do repositório e documentação operacional. Publicação em lojas, faturamento e mudança de arquitetura permanecem fora do escopo autorizado.
+Este relatório consolida a implementação, os resultados de testes, a distribuição e as limitações da versão Android com backend local.
 
-## Resultado implementado
+## Implementação
 
-- Interface com mensagens comuns de carregamento, falha e sincronização. Retiradas orientações sobre scripts, servidor local e etapas futuras das telas. Avisos de operações pendentes, conexão, autorização, permissões e contato desatualizado permanecem, em linguagem de tarefa. A limpeza visual não apresenta operação local como sincronizada.
-- Build release de desenvolvimento com ARM64 e x86_64, sem modo de depuração, assinatura local de desenvolvimento. Exceção de HTTP limitada a 127.0.0.1 para backend local via ADB; não libera tráfego claro geral. Sem credencial administrativa ou chave de publicação.
-- Script de conexão aceita aparelho USB e AVD externo já iniciado. O agente não instalou AVD; houve ensaio manual posterior pelo usuário, descrito abaixo. `Build-Delivery.ps1` compila, informa hash e opcionalmente instala; `Test-Delivery.ps1` centraliza validação de domínio/aplicativo/backend.
-- README reestruturado como índice, guias de instalação/testes, arquitetura/modelo conceitual, roteiro de demonstração e plano de implantação. Limpeza final de 02/12 removeu 33 documentos redundantes, incluindo planos/guias/relatórios por etapa, mantendo dez documentos consolidados. Decisões e pendências foram resumidas; limitações ficaram neste relatório e instruções úteis foram incorporadas aos guias finais. Histórico recuperável pelo Git até c679b0c.
-- Removidos `probes/` e seis scripts exclusivos do diagnóstico inicial; código recuperável no histórico até e5e9ae7. Mantidos domínio, fontes atuais Android/iOS, testes, fixtures seguras e evidências de etapas. Configuração IDE/análise não aponta mais para o diagnóstico removido.
+- Interface com mensagens comuns de carregamento, falha e sincronização. Avisos de pendência, autorização, permissões e contato desatualizado preservados. Registro local não é apresentado como sincronizado.
+- APK release com código Flutter ARM64/x86_64, sem modo de depuração, assinado com certificado de desenvolvimento. HTTP restrito a 127.0.0.1 para backend via ADB; sem credencial administrativa ou chave de publicação.
+- Conexão por USB ou AVD externo já iniciado. `Build-Delivery.ps1` compila e opcionalmente instala; `Test-Delivery.ps1` centraliza validações.
+- README como índice e nove documentos consolidados de instalação, arquitetura, contrato funcional, decisões, testes, rastreabilidade, implantação, estado e relatório. Diagnóstico redundante e documentos intermediários removidos; testes e políticas reutilizáveis preservados.
 
-## Testes da revisão
+## Testes realizados
 
-| Verificação | Situação |
+| Verificação | Resultado |
 | --- | --- |
 | Domínio: análise e testes | **Aprovados**, sem apontamentos e 26 testes |
-| Flutter: análise e testes | **Aprovados**, sem apontamentos e 91 testes na última execução após todos os ajustes de interface |
+| Flutter: análise e testes | **Aprovados**, sem apontamentos e 91 testes |
 | Node: sintaxe e unitários | **Aprovados**, 13 testes |
-| Backend/regras/HTTP/Tasks isolados | **Aprovados**, 41 cenários, zero falhas/skips, runner terminou com código 0 |
-| APK release | **Aprovados build, assinatura v2, inspeção e instalação com `adb install -r`**; hash do pacote instalado coincide com o artefato, abertura da atividade concluída |
-| TalkBack | Roteiro manual confirmado pelo usuário na etapa 8; não repetido ainda no release |
-| Provas nativas SOS/agenda | Resultados anteriores preservados nos relatórios, não reclassificados como repetidos nesta etapa |
-| AVD externo / nova cópia no mesmo computador | **Sucesso relatado pelo usuário em 02/12** após acompanhamento do preparo; escopo básico, sem lista detalhada de fluxos/CTs |
+| Backend/regras/HTTP/Tasks isolados | **Aprovados**, 41 cenários, sem falhas ou skips |
+| APK release | Build, assinatura v2, instalação com `adb install -r`, hash coincidente no pacote instalado e comando de abertura conferidos |
+| TalkBack | Navegação/rótulos com sucesso relatado em roteiro manual no APK anterior ao release; sem auditoria exaustiva ou repetição documentada no release |
+| SOS/agenda nativos | Três cenários SOS sem chamada e prova de agenda registrados; não repetidos na revisão documental |
+| Emulador / nova cópia no mesmo computador | Sucesso de execução básica relatado em ensaio manual assistido; sem lista detalhada de fluxos/CTs |
 | Instalação limpa em outro computador | **Não executada** |
-| Telefonia real, iOS/VoiceOver, nuvem/FCM real | **Não executados** |
+| Telefonia real, iOS/VoiceOver e nuvem/FCM real | **Não executados** |
 
-Primeira execução após trocar mensagens: análise passou e 89 testes Flutter passaram, um falhou por procurar o texto antigo “Sem resposta do servidor”. Corrigida a expectativa para o novo texto, preservadas as verificações de formulário e envio único. A suíte completa seguinte passou com 90 testes e executou domínio/backend. Na revisão final foi acrescentado o caso de erro interno sem código técnico visível; uma vírgula indevida na mensagem de perfil foi detectada pela análise e corrigida. A última análise passou e os 91 testes Flutter passaram. Nenhuma regra de segurança foi relaxada.
+As contagens são de suítes diferentes; não equivalem a todos os CTs integralmente aprovados. Escopo e lacunas em [RASTREABILIDADE.md](RASTREABILIDADE.md). Nenhuma ligação foi realizada pelos testes. Revisões exclusivamente textuais não repetem testes de produto nem representam novas aprovações.
 
-Primeiro build release falhou por registrador debug reaproveitado com plugin de integração ausente no release; removido `--no-pub` dos scripts de build para o Flutter regenerar metadados por variante. Segunda tentativa chegou ao lint Android, que exigiu `includeSubdomains` explícito: configurado `false` para loopback, mantendo lint e bloqueio base de HTTP. SDK e fontes geradas não foram editados para contornar o erro. Aviso conhecido KGP/flutter_tts permanece, a acompanhar antes de atualizações futuras.
+## Correções e evidências
 
-Os números são de suítes diferentes; não equivalem a todos os CTs aprovados. [Rastreabilidade](RASTREABILIDADE.md) mantém lacunas por requisito. Fonte ampliada e semântica automatizadas não substituem observação completa no dispositivo. Nenhuma ligação foi realizada pelos testes.
+- Expectativa de teste ajustada após alteração do texto de erro, mantendo verificações de formulário preservado/envio único. Cenário de falha interna verifica que o código técnico não aparece na interface. Última suíte Flutter aprovada com 91 testes.
+- Build release passou após regeneração oficial dos metadados de plugins por variante, sem `--no-pub`. Lint exigiu `includeSubdomains` explícito, definido como false. SDK e regras de segurança não foram alterados para contornar erros.
+- Aviso KGP/flutter_tts permanece e deve ser acompanhado antes de futuras atualizações.
+- Matcher de contraste raster ficou bloqueado e não foi aprovado. Contraste numérico das cores reais do botão SOS, guidelines de toque/rótulos e widgets com fonte ampliada passaram; não substituem auditoria visual completa.
+- Ensaio manual de nova cópia: versões Node/JDK/CLI e serviços locais conferidos, emulador identificado por ADB e dois ciclos de reconciliação concluídos após falha inicial de carga da função. Execução básica do APK relatada como bem-sucedida. Esse escopo não comprova individualmente áudio, alarmes, permissões, SOS ou todos os fluxos conectados.
 
-## APK release
+## APK e distribuição
 
-Distribuição: [Release v0.1.0](https://github.com/PedroSB04/Projeto-CuidarBem/releases/tag/v0.1.0), publicada como pré-lançamento em 02/12/2026. Assets `CuidarBem-0.1.0.apk` e `SHA256SUMS.txt`; código-fonte da tag disponível como ZIP. Revisão da tag: `06569025b2b628688ed967609a618f7bd4d1f74d`, com código executável inalterado desde c679b0c. Tamanho e digest dos dois assets conferidos pela API; APK baixado publicamente e hash verificado, ZIP baixado com arquivos essenciais do backend presentes. Isso valida a distribuição dos arquivos, sem homologar AVD ou instalação limpa. Guia: [INSTALACAO.md](INSTALACAO.md).
+[Release v0.1.0](https://github.com/PedroSB04/Projeto-CuidarBem/releases/tag/v0.1.0), marcada como pré-lançamento, com `CuidarBem-0.1.0.apk`, `SHA256SUMS.txt` e código-fonte em ZIP. Tamanho/digest dos arquivos conferidos pela API; APK baixado publicamente e hash verificado; ZIP com arquivos essenciais do backend presentes. Guia atual: [INSTALACAO.md](INSTALACAO.md).
 
-- Arquivo: `build/app/outputs/flutter-apk/app-release.apk`, ignorado pelo Git.
+- Artefato local: `build/app/outputs/flutter-apk/app-release.apk`, ignorado pelo Git.
 - Tamanho: **73.095.907 bytes**; versão **0.1.0+1**; pacote `local.cuidarbem.cuidarbem`.
 - SHA-256: **`63C0317A9D3FCEDA58FEC744CBCCDAFC377E97A750125387FC1CF61146F6F92E`**.
-- Compilado em 01/12/2026; instalado no Samsung Android 13/API 33 em 02/12/2026, preservando dados. O comando de instalação retornou `Success`; hash conferido no próprio pacote instalado e comando de abertura da atividade concluído.
-- `apksigner verify --verbose`: assinatura v2 válida, um signatário local. Manifesto sem flag DEBUGGABLE; kernel Dart de debug ausente. Código AOT `libapp.so` presente para ARM64 e x86_64. Há bibliotecas JNI auxiliares armeabi-v7a, mas não existe aplicação Flutter ARM32: essa arquitetura não é suportada por este APK.
-- SDK mínimo 24, alvo 36 e compilação 37, conforme inspeção do pacote. Esses números não homologam todas as versões/dispositivos Android.
-- Configuração de rede compilada inspecionada: tráfego claro bloqueado na base e permitido somente para `127.0.0.1`, sem subdomínios. Não foi desligada validação de certificados.
+- Instalação no Samsung Android 13/API 33 com dados preservados: `Success`, hash coincidente e comando de abertura concluído.
+- Assinatura v2 válida, manifesto sem DEBUGGABLE e kernel Dart de debug ausente. `libapp.so` para ARM64/x86_64; bibliotecas JNI auxiliares ARM32 não conferem suporte a aplicação Flutter ARM32.
+- SDK mínimo 24, alvo 36 e compilação 37; não homologam todos os dispositivos/versões.
+- Configuração de rede compilada: tráfego claro bloqueado na base e permitido exclusivamente para 127.0.0.1 sem subdomínios. Validação de certificados não desabilitada.
 
-A primeira tentativa de instalação pelo wrapper parou no preflight porque os servidores locais estavam desligados. **O build já havia passado**. Instalado depois diretamente por ADB, sem reiniciar servidor vazio nem apagar cadastros. Esse registro de instalação no Samsung não comprovava fluxos conectados. Posteriormente, em 02/12, o usuário preparou uma nova cópia no disco D, iniciou os serviços locais e a reconciliação, identificou o emulador e informou que conseguiu testar o APK e que “funcionou tudo”. É evidência manual de execução básica; não aprova cada fluxo, permissões, áudio, alarmes ou SOS individualmente. Instalação em outro computador limpo continua não executada.
+## Limitações
 
-## Limitações atuais
+1. **Backend local:** computador/serviços ativos e encaminhamento ADB necessários às operações conectadas. APK não fornece operação independente pela internet. Intenção local não significa recebimento pelo backend.
+2. **Automação:** Watch-LocalCare executa reconciliação local. Tasks emulado pode antecipar dispatch; handler revalida prazo/versão. Sem prova de pontualidade, IAM ou infraestrutura em nuvem.
+3. **Push:** painel e notificações locais não comprovam FCM/APNs real. Não há garantia de aviso remoto com app fechado neste ambiente.
+4. **Android:** permissões, bateria, bloqueio, Doze, reinício/parada forçada e áudio dependem do SO/fabricante. Voz offline pt-BR precisa de dados instalados. Matriz completa não homologada.
+5. **SOS:** titularidade/disponibilidade da linha não verificadas. Intent não comprova chamada conectada/atendida. Contato offline pode estar desatualizado após revogação. Sinal aceito pelo mecanismo não comprova audibilidade percebida. Conferir áudio pelo controle sem ligação.
+6. **iOS:** estrutura preservada, sem build/assinatura/VoiceOver ou SOS homologados. Requer Mac/Xcode e ensaios próprios.
+7. **Distribuição:** certificado de desenvolvimento, não chave de publicação. Execução básica em AVD possui relato manual; ARM32, instalação limpa externa, matriz de AVDs e migração de certificados não validadas.
+8. **Uso assistencial:** sem homologação para saúde, validação comunitária ou impacto medido comprovado. Utilizar dados fictícios nos testes.
 
-1. **Backend local:** PC e serviços precisam estar ativos para autenticação, novas configurações e sincronização. APK não oferece operação independente pela internet. Sem sincronização, intenções locais não chegaram ao backend.
-2. **Automação local:** Watch-LocalCare substitui acionamento periódico de Scheduler no ambiente de demonstração; Tasks local pode antecipar dispatch e o handler revalida prazo/versão. Não é prova de pontualidade nem de IAM/infraestrutura em nuvem.
-3. **Push:** painel e notificações locais não comprovam push FCM/APNs real. Não há promessa de aviso remoto ao cuidador com app fechado neste ambiente.
-4. **Android:** notificações, precisão, tela bloqueada, bateria, Doze, reinício/parada forçada e áudio dependem de permissões/SO/fabricante e não foram homologados em todas as combinações. Voz offline pt-BR precisa ser instalada no dispositivo.
-5. **SOS:** linha não tem titularidade/disponibilidade verificada. Intent de chamada não comprova conexão/atendimento. Contato offline pode estar desatualizado, inclusive após revogação remota. Sinal aceito pelo mecanismo de áudio não comprova audibilidade percebida. Demonstração segura pelo botão de sinal sem ligação.
-6. **iOS:** estrutura arquitetural preservada, sem compilação/assinatura/VoiceOver ou ponte SOS homologados. Exige Mac/Xcode e provas próprias; evolução futura.
-7. **Distribuição:** o APK release usa certificado de desenvolvimento (debug), não uma chave de publicação. Execução básica em AVD foi relatada pelo usuário; ARM32, instalação limpa em outra máquina, matriz de AVDs e migração entre certificados não estão validados. APK distribuído separadamente, fora do Git.
-8. **Validação comunitária:** não há entrevistas, aprovação assistencial ou impacto medido inventados. Aplicativo de desenvolvimento não homologado para saúde; usar dados fictícios.
+## Próximos passos e implantação
 
-## Próximos passos priorizados
+Reproduzir instalação em outra máquina, detalhar fluxos exercitados e testar exportação/recuperação. Ampliar matriz física Android/acessibilidade e falhas. Avaliar infraestrutura permanente, segurança/retentiva e custos antes de deploy; validar FCM/Tasks/Scheduler reais e comunicação entre aparelhos. Evoluir iOS em ambiente apropriado.
 
-Prioridade imediata: reproduzir a instalação em outra máquina, detalhar os fluxos exercitados no APK release e validar exportação/recuperação de dados. Falhas observadas devem ser corrigidas e testadas, mantendo o registro das condições executadas.
+Passos, responsáveis, riscos e recuperação em [IMPLANTACAO.md](IMPLANTACAO.md). Não houve publicação em lojas, deploy Firebase ou habilitação de faturamento.
 
-Depois da entrega: ampliar matriz física Android e acessibilidade com usuários mediante consentimento, avaliar infraestrutura permanente/segurança/retentiva, obter decisão de custos e configuração antes de deploy, validar FCM/Tasks/Scheduler reais e comunicação entre aparelhos, e desenvolver/homologar iOS em ambiente apropriado.
+## Revisão documental
 
-## Plano de implantação
+Links locais e blocos PowerShell conferidos, diff sem erros, dependências e lockfiles preservados. Varredura textual por padrões de segredos e valores reais conhecidos sem achados; não constitui auditoria de segurança exaustiva. APK, ferramentas, dados e configurações privadas ignorados pelo Git.
 
-Sequência com passos, responsáveis, critérios, riscos e recuperação em [IMPLANTACAO.md](IMPLANTACAO.md). Procedimento operacional em [INSTALACAO.md](INSTALACAO.md). A Release inclui o checksum do APK. Não houve publicação em lojas, alteração externa Firebase ou habilitação de faturamento.
-
-## Auditoria de fechamento
-
-Limpeza documental de 02/12: removidos 33 documentos redundantes e dois JSONs do diagnóstico inicial; dez documentos finais mantidos. Inventário resultante de 239 arquivos versionáveis, varredura textual sem achados dos padrões/valores conhecidos pesquisados e 34 links locais válidos. Código/APK não alterados; nenhuma nova execução de testes de produto foi alegada nessa limpeza. Relatórios históricos recuperáveis no Git até c679b0c. A auditoria abaixo registra o fechamento anterior à redução documental.
-
-Inventário de 274 arquivos versionáveis, com varredura textual por padrões de chaves privadas/tokens e valores reais de configuração conhecidos, sem achados nessas verificações; 96 links locais conferidos sem destino ausente. Binários e lockfiles não foram examinados como texto nessa varredura. Parser dos quatro scripts de build/teste/conexão revisados aprovado e diff sem erros. Dependências/lockfiles preservados. Essa varredura não é auditoria de segurança exaustiva.
-
-`prompt.md` permanece byte a byte com SHA-256 `883934E104551C4BA4D2372722BE1CE36EFFC455FEC854202E8E093EA92EA272`. APK, ferramentas, dados e configurações privadas continuam ignorados. As pendências de backend/revisão manual e instalação externa continuam explícitas, sem declaração de homologação integral.
+`prompt.md` preservado byte a byte, SHA-256 `883934E104551C4BA4D2372722BE1CE36EFFC455FEC854202E8E093EA92EA272`.

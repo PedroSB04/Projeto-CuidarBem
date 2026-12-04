@@ -15,7 +15,7 @@ O funcionamento envolve duas partes:
 
 O emulador Android é um celular virtual. Ele substitui o aparelho físico, mas não substitui o backend. O computador deve manter os serviços descritos abaixo em execução. Não há contratação de nuvem ou habilitação de faturamento neste procedimento.
 
-O guia principal é para **Windows x64 com APK pronto**. Ele não exige Flutter. Em 02/12/2026, o usuário seguiu a preparação em uma nova cópia do projeto no mesmo computador, executou o backend e relatou sucesso no teste do APK em emulador Android. Isso não valida uma instalação em outro computador limpo nem todos os cenários de alarme, áudio, telefonia e permissões. Veja o escopo em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md).
+O guia principal é para **Windows x64 com APK pronto**. Ele não exige Flutter. Há registro de sucesso em ensaio manual assistido de nova cópia do projeto no mesmo computador, com backend local e execução básica do APK em emulador. Isso não valida instalação em outro computador limpo nem todos os cenários de alarme, áudio, telefonia e permissões. Veja o escopo em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md).
 
 ### Como ler os comandos
 

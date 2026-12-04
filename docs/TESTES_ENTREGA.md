@@ -34,7 +34,7 @@ Isso não executa as regras/integração completas. Os servidores isolados ocupa
 | Integração Android | Plugins e persistência reais no aparelho | Todos os fabricantes/estados de energia |
 | Manual | Observação humana do roteiro | Cobertura exaustiva ou impacto comunitário |
 
-CT-01 a CT-13, testes e lacunas: [RASTREABILIDADE.md](RASTREABILIDADE.md). Resultados consolidados em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md); registros antigos recuperáveis pelo Git até c679b0c. Não somar contagens como número de requisitos aprovados.
+CT-01 a CT-13, testes e lacunas: [RASTREABILIDADE.md](RASTREABILIDADE.md). Resultados consolidados em [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md). Não somar contagens como número de requisitos aprovados.
 
 ## Provas Android
 
@@ -45,6 +45,6 @@ Arquivos `integration_test/` e `test_driver/` foram preservados. Exemplo SOS seg
 .\scripts\Build-Delivery.ps1 -DeviceId ID
 ```
 
-O segundo restaura o aplicativo após a fixture instrumentada. Não realizar chamadas automatizadas nem conceder permissões via shell. Provas anteriores de notificações/agenda precisam das permissões concedidas manualmente. Não executar em aparelho com dados reais. TalkBack etapa 8 foi confirmado pelo usuário. Em 02/12, houve relato de sucesso no preparo de nova cópia no mesmo computador e teste básico em emulador; isso não comprova repetição do TalkBack no release, instalação em outro computador limpo, modo avião físico, Doze/reinício ou todos os cenários de AVD.
+O segundo restaura o aplicativo após a fixture instrumentada. Não realizar chamadas automatizadas nem conceder permissões via shell. Provas de notificações/agenda precisam das permissões concedidas manualmente. Não executar em aparelho com dados reais. Há relato de sucesso em roteiro manual com TalkBack no APK anterior ao release e em preparo de nova cópia no mesmo computador com execução básica em emulador. Isso não comprova repetição do TalkBack no release, instalação em outro computador limpo, modo avião físico, Doze/reinício ou todos os cenários de AVD.
 
 O matcher de contraste raster ficou bloqueado na etapa 8 e não foi aprovado; cálculo numérico nas cores do botão SOS passou. Guidelines de toque/rótulos e fonte ampliada não substituem auditoria visual completa.

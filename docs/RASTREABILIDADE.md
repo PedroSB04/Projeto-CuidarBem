@@ -1,6 +1,6 @@
 # Rastreabilidade de requisitos e testes
 
-Posição: 02/12/2026. CTs seguem a especificação original `prompt.md`, com decisões aprovadas. A suíte final aprovou 26 testes de domínio, 91 Flutter, 13 Node e 41 cenários locais. Evidência parcial não aprova integralmente um CT. Comandos e resultados: [TESTES_ENTREGA.md](TESTES_ENTREGA.md) e [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md).
+CTs seguem a especificação original `prompt.md`, com decisões técnicas vigentes. A suíte final aprovou 26 testes de domínio, 91 Flutter, 13 Node e 41 cenários locais. Evidência parcial não aprova integralmente um CT. Comandos e resultados: [TESTES_ENTREGA.md](TESTES_ENTREGA.md) e [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md).
 
 | Requisito | Implementação / testes localizáveis | Evidência e limitação |
 | --- | --- | --- |
@@ -15,9 +15,9 @@ Posição: 02/12/2026. CTs seguem a especificação original `prompt.md`, com de
 | CT-09 Consultas | `test/appointment_test.dart`, widgets, testes appointment do backend e `appointment_native_test.dart` | Planejamento/edição/cancelamento/regras/HTTP e transporte nativo em segundos; sem espera real de 24h/2h |
 | CT-10 Exames/jejum | Mesmos testes da agenda | Jejum explícito, sem avisos retroativos/pós-exame; noite/manhã físicas, background e bloqueio pendentes |
 | CT-11 Fonte ampliada | `emergency_widgets_test.dart`, `task_flows_test.dart`, navegação e formulário | Escalas 1/4 e guidelines; fonte máxima real de todas as telas/contraste raster completo pendentes |
-| CT-12 Leitores de tela | Semântica contextual, widgets e roteiro manual | Usuário confirmou TalkBack no APK anterior ao release; sem auditoria exaustiva ou VoiceOver |
+| CT-12 Leitores de tela | Semântica contextual, widgets e roteiro manual | Sucesso relatado em roteiro manual com TalkBack no APK anterior ao release; sem auditoria exaustiva ou VoiceOver |
 | CT-13 SOS | Testes emergency do Flutter/backend, regras/HTTP e `sos_native_test.dart` | Três provas nativas sem chamadas: validação antes do intent, sinal aceito e cache reaberto. Ligação/atendimento/audibilidade percebida não testados |
 
-Segurança: regras negativas, autorização, origem, vínculo vigente, concorrência e replay fazem parte dos testes executados; não constituem auditoria de produção. APK release: build, assinatura, instalação, abertura da atividade e hash coincidente conferidos. Usuário relatou sucesso ao preparar nova cópia no mesmo computador e testar em emulador em 02/12, sem lista detalhada de fluxos; isso não aprova todos os CTs da tabela. Instalação em outro computador limpo permanece pendente. iOS é evolução futura, sem build homologado.
+Segurança: regras negativas, autorização, origem, vínculo vigente, concorrência e replay fazem parte dos testes executados; não constituem auditoria de produção. APK release: build, assinatura, instalação, abertura da atividade e hash coincidente conferidos. Ensaio manual assistido de nova cópia no mesmo computador e execução básica em emulador tem sucesso relatado, sem lista detalhada de fluxos; isso não aprova todos os CTs da tabela. Instalação em outro computador limpo permanece pendente. iOS é evolução futura, sem build homologado.
 
-Nomes sem caminho completo nas linhas de backend referem-se a `functions/test/`; testes do domínio ficam em `packages/cuidarbem_domain/test/`. Arquivo de teste existente não significa que toda execução possível foi realizada. Registros detalhados antigos permanecem no histórico Git até c679b0c; os resultados finais e limites foram consolidados, sem novas alegações de aprovação.
+Nomes sem caminho completo nas linhas de backend referem-se a `functions/test/`; testes do domínio ficam em `packages/cuidarbem_domain/test/`. Arquivo de teste existente não significa que toda execução possível foi realizada. Resultados e limites estão consolidados, sem novas alegações de aprovação.

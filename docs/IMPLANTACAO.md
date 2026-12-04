@@ -1,12 +1,12 @@
 # Plano de implantação
 
-Posição: 01/12/2026. Entrega 04/12/2026, ambiente local aprovado. Plano é orientação com responsáveis; não comprova execução em outro computador. Procedimento operacional: [INSTALACAO.md](INSTALACAO.md). APK e resultados: [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md).
+Plano para o ambiente local, com responsáveis e critérios verificáveis. Não comprova execução em outro computador. Procedimento operacional: [INSTALACAO.md](INSTALACAO.md). APK e resultados: [RELATORIO_ENTREGA.md](RELATORIO_ENTREGA.md).
 
 ## Responsáveis e sequência
 
 | Passo | Responsável | Critério verificável |
 | --- | --- | --- |
-| Congelar código | Equipe de desenvolvimento | Commit identificado, análise/testes registrados, prompt intacto e segredos excluídos |
+| Congelar versão | Equipe de desenvolvimento | Versão identificada, análise/testes registrados, prompt intacto e segredos excluídos |
 | Preparar ambiente de execução | Operador | Clone, toolchain/dependências restaurados, doctor Android sem erros bloqueantes, espaço disponível |
 | Iniciar dados locais | Operador | Auth/Firestore/Functions locais saudáveis em loopback; sem serviços expostos na internet |
 | Iniciar reconciliação | Operador | Watch-LocalCare ativo e ciclo local concluído; limitações de Tasks explícitas |
@@ -41,4 +41,4 @@ Rollback: manter APK anterior com checksum e revisão correspondente em canal pr
 
 ## Evolução futura
 
-Implantação permanente exige nova decisão de ambiente, configuração Firebase/Google Cloud, segurança, IAM, App Check, regras/índices, retenção/backup, transporte Tasks/FCM/Scheduler e ensaios entre dispositivos. Custos e pré-requisitos devem ser avaliados pelo titular antes de qualquer habilitação. Alternativas Spark foram analisadas e não adotadas; discussão histórica recuperável pelo Git até c679b0c. Nenhum faturamento foi habilitado.
+Implantação permanente exige nova decisão de ambiente, configuração Firebase/Google Cloud, segurança, IAM, App Check, regras/índices, retenção/backup, transporte Tasks/FCM/Scheduler e ensaios entre dispositivos. Custos e pré-requisitos devem ser avaliados pelo titular antes de qualquer habilitação. Alternativas Spark não foram adotadas. Nenhum faturamento foi habilitado.

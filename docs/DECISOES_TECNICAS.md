@@ -1,10 +1,10 @@
 # Decisões técnicas vigentes
 
-Estas decisões aprovadas prevalecem sobre divergências de `prompt.md`, preservado integralmente. Histórico de discussão e documentos por etapa: Git até `c679b0c`. A entrega mantém apenas a documentação consolidada.
+Estas decisões técnicas prevalecem sobre divergências de `prompt.md`, preservado integralmente. A documentação consolida a arquitetura e as regras vigentes.
 
 | Tema | Decisão |
 | --- | --- |
-| Escopo de desenvolvimento | Android prioritário; iOS futuro, sem lojas ou homologação assistencial. Prazo 04/12/2026. Dados fictícios, sem alegações de impacto não comprovadas |
+| Escopo de desenvolvimento | Android prioritário; iOS futuro, sem lojas ou homologação assistencial. Dados fictícios, sem alegações de impacto não comprovadas |
 | Ambiente | Arquitetura original com backend local. Alternativas Spark/processador/cliente direto foram avaliadas e não adotadas. Não habilitar faturamento, publicar ou fazer deploy sem autorização |
 | Aplicativo | Flutter, Cubit/flutter_bloc, separação entre apresentação, aplicação, modelos e repositórios. Políticas independentes no pacote de domínio |
 | Segurança | Auth verificado, autorização por identidade/vínculo no servidor e regras; escritas clínicas privilegiadas somente no backend. Sem credencial administrativa no APK |
