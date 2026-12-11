@@ -2,23 +2,23 @@
 
 ## Escopo e precedência
 - `prompt.md` é a especificação original: preservar seu conteúdo byte a byte.
-- Em 02/12/2026 o usuário autorizou publicar o APK existente com checksum em uma Release do GitHub e atualizar/enviar os guias necessários. Não inclui deploy Firebase, faturamento ou lojas. Identificar revisão de código, conferir artefatos e registrar limites; não declarar AVD ou instalação limpa testados sem execução.
-- Limpeza final autorizada em 02/12/2026: não recriar planos, guias ou relatórios por etapa nem roteiro de apresentação. README é o índice; manter nove documentos consolidados em docs, com linguagem profissional e limitações explícitas. Histórico permanece no Git.
+- A publicação do APK existente com checksum em uma Release do GitHub e a atualização/envio dos guias estão autorizadas. Essa autorização não inclui deploy Firebase, faturamento ou lojas. Conferir artefatos e registrar limites; não declarar AVD ou instalação limpa testados sem execução.
+- Não recriar planos, guias ou relatórios por etapa nem roteiro de apresentação. README é o índice; manter nove documentos consolidados em docs, com linguagem profissional e limitações explícitas, sem datas de aprovação, referências pessoais ou identificadores de commits.
 - As decisões aprovadas na conversa e registradas em `docs/DECISOES_TECNICAS.md` prevalecem sobre divergências do prompt.
-- Executar as etapas em ordem. Etapa 9 autorizada em 01/12/2026 após sucesso da etapa 8: estabilização, APK de desenvolvimento, instalação USB/emulador externo e documentação. Usuário escolheu manter o plano original/backend local após avaliar Spark; não implementar alternativas A/B. Faturamento e publicação continuam sem autorização.
-- Em 30/11/2026 o usuário autorizou reorganizar a interface antes da etapa 6, preservando funcionalidades e contratos do servidor. Não antecipar funcionalidades ainda não implementadas com botões fictícios.
+- O escopo vigente abrange estabilização, APK de desenvolvimento, instalação USB/emulador externo e documentação, mantendo a arquitetura original e o backend local. Não implementar alternativas Spark com processador ou mutações privilegiadas diretas pelo cliente sem decisão arquitetural específica.
+- Reorganizações da interface devem preservar funcionalidades e contratos do servidor. Não antecipar funcionalidades ainda não implementadas com botões fictícios.
 - Não apresentar protótipos, testes locais ou mocks como aplicativo final ou homologação em dispositivos.
 
 ## Arquitetura
 - Aplicativo Flutter Android/iOS; priorizar Android nesta máquina Windows. Estado com flutter_bloc/Cubit.
-- Preservar os caminhos `lib/models`, `lib/services`, `lib/views/idoso`, `lib/views/cuidador` e `functions/index.js` quando o aplicativo for criado.
+- Preservar os caminhos `lib/models`, `lib/services`, `lib/views/idoso`, `lib/views/cuidador` e `functions/index.js`.
 - Separar apresentação, casos de uso, repositórios e integrações. Políticas independentes de Flutter/Firebase devem ser testáveis sem serviços externos.
 - Backend Node.js/JavaScript modular, Firebase Authentication, Firestore, Functions, FCM, Cloud Tasks e rotina de reconciliação com Cloud Scheduler.
 - Nunca substituir definitivamente uma integração real por dados simulados.
 
-## Entrega de desenvolvimento — atualização de 30/11/2026
+## Entrega de desenvolvimento
 - Priorizar APK Android; iOS é evolução futura, sem condicionar a entrega à sua compilação/homologação. Não publicar em lojas nesta etapa.
-- Decisão final de 01/12/2026: manter a arquitetura original e demonstração Android com backend local. Spark/processador e cliente direto foram avaliados, não aprovados. Internet entre dispositivos e implantação em nuvem ficam como evolução futura explícita. Análises históricas recuperáveis pelo Git; decisões vigentes consolidadas em docs/DECISOES_TECNICAS.md.
+- Manter a arquitetura original e execução Android com backend local. Internet entre dispositivos e implantação em nuvem são evolução futura explícita. Decisões vigentes estão consolidadas em `docs/DECISOES_TECNICAS.md`.
 - Não habilitar Blaze nem expor emuladores Firebase na internet. Nenhuma chave administrativa no aplicativo, repositório ou chat. Configurações reais e permissões externas exigem titular; não implantar sem revisar destino/regras e obter autorização correspondente.
 - Preservar contratos e funcionalidades. Propor alternativas gratuitas e limitações; não relaxar autorização, idempotência, estoque ou vínculos para eliminar Functions/Tasks.
 - Entrega: código organizado, README, APK Android, arquitetura, testes, rastreabilidade, implantação e limitações no relatório final. Usar dados fictícios em testes; nenhuma validação, impacto ou teste pode ser inventado. Não apresentar a versão como sistema de saúde homologado.
@@ -49,10 +49,10 @@
 
 ## Ambiente, validação e versionamento
 - Instalar ferramentas preferencialmente em `.tools/`, ignorada pelo Git, com caches locais. Não alterar PATH/registro/configurações globais sem autorização.
-- Por decisão do usuário em 25/11/2026, não instalar, criar ou iniciar emulador Android, imagem de sistema ou AVD neste repositório. Usar dispositivo de teste já iniciado externamente pelo usuário. Preservar ferramentas de compilação; verificar espaço e tamanho antes de novos downloads grandes.
+- Não instalar, criar ou iniciar emulador Android, imagem de sistema ou AVD neste repositório. Usar dispositivo de teste já iniciado externamente pelo operador. Preservar ferramentas de compilação; verificar espaço e tamanho antes de novos downloads grandes.
 - Entrega de desenvolvimento deve incluir instruções opcionais para emulador Android instalado externamente pelo operador e APK com arquitetura compatível; não autoriza reinstalar AVD neste computador nem declarar ensaio não executado.
-- Em 26/11/2026 o usuário escolheu celular Android por USB como alvo de testes. Solicitar autorização RSA no próprio aparelho; não conceder permissões via shell nem realizar chamadas automatizadas. Builds avulsos usam ARM64 por padrão; `flutter run -d ID` seleciona a arquitetura do aparelho.
-- O usuário autorizou expressamente em 24/11/2026 o aceite das licenças dos componentes Android estáveis necessários à instalação local. Não alterar virtualização nem autorizar aparelho físico automaticamente. Documentar passos manuais quando necessários.
+- Para testes em celular Android por USB, solicitar autorização RSA no próprio aparelho; não conceder permissões via shell nem realizar chamadas automatizadas. Builds avulsos usam ARM64 por padrão; `flutter run -d ID` seleciona a arquitetura do aparelho.
+- O aceite das licenças dos componentes Android estáveis necessários à instalação local está autorizado. Não alterar virtualização nem autorizar aparelho físico automaticamente. Documentar passos manuais quando necessários.
 - Conferir versões e hashes de downloads oficiais. Fixar versões resolvidas das dependências.
 - Nunca habilitar faturamento, serviços pagos, fazer deploy/publicar ou mudar arquitetura para contornar custo sem autorização explícita.
 - Finalidade comunitária não elimina pré-requisitos de implantação do provedor. Emuladores não equivalem a Functions/FCM/Tasks em produção.

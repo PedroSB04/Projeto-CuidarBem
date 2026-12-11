@@ -20,3 +20,5 @@
 Próximo passo: detalhar os fluxos e condições exercitados, ampliar testes restantes e reproduzir o [guia](INSTALACAO.md) em outra máquina. A documentação atualizada está na branch main; o APK publicado permanece inalterado.
 
 Validação documental: 32 links locais conferidos, diff sem erros, prompt original preservado e hash do APK inalterado. Revisão exclusivamente textual, sem nova execução de testes de produto.
+
+Diretrizes de manutenção consolidadas no AGENTS.md com linguagem impessoal, sem cronologia de aprovações. Regras técnicas, segurança e limites de publicação preservados.
